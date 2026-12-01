@@ -1,3 +1,4 @@
+import { validKartLaps } from "./kart-game";
 import { renderSVG } from "uqr";
 import {
   AuthError,
@@ -248,6 +249,7 @@ async function createRoom(request: Request, env: Env, origin: string): Promise<R
       image?: string;
     }>;
     durationSeconds?: number;
+    kartLaps?: number;
     questionCount?: number;
     allowLateJoin?: boolean;
     shuffleQuestions?: boolean;
@@ -257,6 +259,9 @@ async function createRoom(request: Request, env: Env, origin: string): Promise<R
   const mode = body.mode ?? "score_race";
   if (!(ACTIVE_ROOM_MODES as readonly string[]).includes(mode)) {
     throw new HttpError(400, "INVALID_MODE", "Choose a valid game mode.");
+  }
+  if (body.kartLaps !== undefined && (mode !== "grammar_kart" || !validKartLaps(body.kartLaps))) {
+    throw new HttpError(400, "INVALID_KART_LAPS", "Choose 1, 3, or 5 laps.");
   }
   const playStyle = body.playStyle ?? "individual";
   if (playStyle !== "individual" && playStyle !== "team") {
@@ -330,6 +335,7 @@ async function createRoom(request: Request, env: Env, origin: string): Promise<R
         unitKey,
         setTitle,
         durationSeconds: body.durationSeconds,
+        kartLaps: body.kartLaps,
         allowLateJoin,
         shuffleQuestions,
         allowSteal: body.allowSteal ?? true,

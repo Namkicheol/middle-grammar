@@ -42,9 +42,10 @@ assert.deepEqual(elements['answer-zone'].children,[],'old arranged words must be
 assert.equal(elements.feedback.textContent,'','old feedback must be removed');
 
 const removedListeners=[];
-let ghostRemoved=false,previewCleared=false;
+let ghostRemoved=false,previewCleared=false,cancelledFrame=0;
 const dragContext={
-  dragState:{ghost:{remove(){ghostRemoved=true}}},moveDrag(){},endDrag(){},
+  dragState:{frame:42,ghost:{remove(){ghostRemoved=true}}},moveDrag(){},endDrag(){},
+  cancelAnimationFrame(frame){cancelledFrame=frame},
   clearPreview(){previewCleared=true},
   document:{removeEventListener(type,handler){removedListeners.push([type,handler])}}
 };
@@ -53,7 +54,26 @@ vm.runInContext(`${functionSource('cancelDrag')};cancelDrag()`,dragContext);
 assert.equal(dragContext.dragState,null,'cancelled drag state must be discarded');
 assert.equal(ghostRemoved,true,'cancelled drag ghost must be removed');
 assert.equal(previewCleared,true,'cancelled drag preview must be cleared');
+assert.equal(cancelledFrame,42,'drag cleanup must cancel its pending visual update');
 assert.deepEqual(removedListeners.map(([type])=>type),['pointermove','pointerup','pointercancel'],'all drag listeners must be removed');
+
+const drops=[];
+const releaseContext={
+  dragState:{pointerId:1,target:18},phase:'play',
+  cancelDrag(){releaseContext.dragState=null},
+  dragTarget(_drag,event){return event.clientX},
+  placeAt(index){drops.push(index)}
+};
+vm.createContext(releaseContext);
+vm.runInContext(functionSource('endDrag'),releaseContext);
+releaseContext.endDrag({type:'pointerup',pointerId:2,clientX:19});
+assert.equal(releaseContext.dragState?.pointerId,1,'a second finger must not end the active drag');
+assert.deepEqual(drops,[],'a second finger must not place a block');
+releaseContext.endDrag({type:'pointerup',pointerId:1,clientX:20});
+assert.deepEqual(drops,[20],'the release coordinates must override the last rendered preview');
+releaseContext.dragState={pointerId:1,target:18};
+releaseContext.endDrag({type:'pointercancel',pointerId:1,clientX:18});
+assert.deepEqual(drops,[20],'cancelled touches must not place a block');
 
 for(const name of ['openChallenge','closeChallenge','finish']){
   assert.match(functionSource(name),/clearChallengeState\(\)/,`${name} must clear challenge state`);

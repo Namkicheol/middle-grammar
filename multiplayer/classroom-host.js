@@ -71,7 +71,9 @@ export class ClassroomHost {
       <header class="classroom-hud"><div><small>대회 점수</small><strong data-classroom-score>0점</strong></div><div><small>현재 순위</small><strong data-classroom-rank>-위</strong></div><div><small>남은 시간</small><strong data-classroom-time>0:00</strong></div><button class="game-sound-toggle in-game" type="button" data-game-sound-toggle aria-pressed="false">🔊 소리</button></header>
       <p class="classroom-score-note">게임마다 승리 조건을 확인하고 시작하세요.</p>
       <div class="classroom-frame-wrap"><iframe class="classroom-frame" title="${this.mode}" src="${this.url.href}" allow="autoplay; fullscreen" referrerpolicy="strict-origin"></iframe></div>
-      <details class="classroom-ranks"><summary>내 주변 순위</summary><ol data-classroom-ranks></ol></details>
+      ${this.mode === "sentence_blast"
+        ? '<aside class="blast-rivals" aria-label="내 주변 친구 점수"><strong>친구 점수</strong><ol data-classroom-ranks></ol></aside>'
+        : '<details class="classroom-ranks"><summary>내 주변 순위</summary><ol data-classroom-ranks></ol></details>'}
     </section>`;
     this.iframe = this.mount.querySelector(".classroom-frame");
   }
@@ -149,7 +151,13 @@ export class ClassroomHost {
     this.mount.querySelector("[data-classroom-rank]").textContent = rank ? `${rank}위` : "-위";
     this.updateTimer();
     const ranks = this.mount.querySelector("[data-classroom-ranks]");
-    ranks.innerHTML = (leaderboard || []).slice(0, 5).map((entry) => `<li><span>${escapeHtml(entry.name || entry.nickname || "학생")}</span><strong>${Number(entry.score || 0).toLocaleString()}점</strong></li>`).join("");
+    if (this.mode === "sentence_blast") {
+      const rivals = (leaderboard || []).filter(entry => !entry.isSelf).sort((a, b) => a.rank - b.rank);
+      ranks.innerHTML = rivals.map(entry => `<li><b>${Number(entry.rank)}위</b><span>${escapeHtml(entry.nickname || entry.name || "학생")}</span><strong>${Number(entry.score || 0).toLocaleString()}점</strong></li>`).join("")
+        || '<li class="blast-rivals-empty">참가한 친구가 아직 없어요</li>';
+    } else {
+      ranks.innerHTML = (leaderboard || []).slice(0, 5).map((entry) => `<li><span>${escapeHtml(entry.name || entry.nickname || "학생")}</span><strong>${Number(entry.score || 0).toLocaleString()}점</strong></li>`).join("");
+    }
     if (connected === false) this.connectionChanged(false);
   }
 

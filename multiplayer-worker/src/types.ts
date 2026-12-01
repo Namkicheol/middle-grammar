@@ -41,6 +41,7 @@ export interface RoomInitBody {
   unitKey: string;
   setTitle?: string;
   durationSeconds: number;
+  kartLaps?: number;
   allowLateJoin: boolean;
   shuffleQuestions: boolean;
   mode?: RoomMode;

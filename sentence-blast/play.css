@@ -23,3 +23,37 @@ body{min-height:100vh;color:var(--blast-ink);background:var(--blast-paper);font-
 @media(max-width:360px){.top{padding-inline:10px}.board-wrap{padding-inline:10px}.board{gap:3px;padding:7px}.mission{margin-inline:10px}.mission span{display:none}.tray{padding-inline:10px;gap:6px}.mini i{width:16px;height:16px}}
 @media(max-height:650px){.top{padding-top:5px;padding-bottom:5px}.top-row{min-height:50px}.score-head b{font-size:1.8rem}.stats{margin-top:3px}.phase{height:24px;line-height:24px}.mission{margin-block:6px}.board-wrap{width:min(calc(100% - 20px),calc(100vh - 282px));min-width:238px;margin:auto;padding:0}.blast-flash{inset:0}.tray-title{padding-top:7px}.tray{min-height:74px}.piece{min-height:68px}.tip{padding-bottom:5px}}
 @media(prefers-reduced-motion:reduce){.piece,.cell{transition:none}.board.line-clear,.blast-flash.on,.blast-flash.on::after{animation:none!important}}
+
+/* Keep the entire board and all three choices in reach on a landscape tablet. */
+@media (orientation: landscape) and (min-width: 768px) and (min-height: 440px) {
+  .app {
+    --mini-track: clamp(15px, 1.9vw, 20px);
+    display: grid;
+    grid-template-columns: min(56vw, 640px, calc(100dvh - 32px)) minmax(0, 360px);
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+    column-gap: clamp(12px, 2vw, 24px);
+    justify-content: center;
+    width: min(100%, 1060px);
+    min-height: 100dvh;
+    padding: 16px;
+  }
+  .app > * { grid-column: 2; }
+  .board-wrap {
+    grid-area: 1 / 1 / 7 / 2;
+    align-self: center;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .impact-layer, .blast-flash { inset: 0; }
+  .top { grid-row: 1; align-self: end; border-radius: 12px 12px 0 0; }
+  .top-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px; }
+  .phase { grid-row: 2; }
+  .mission { grid-row: 3; }
+  .tray-title { grid-row: 4; }
+  .tray { grid-row: 5; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mini { gap: 3px; }
+  .mini i { width: var(--mini-track); height: var(--mini-track); }
+  .tip { grid-row: 6; align-self: start; }
+}

@@ -9,7 +9,7 @@ import {
   type MazeRival as MazeRivalV2,
 } from "./maze-game";
 import { createEscapeRooms, expectedEscapeCode, revealEscapeHotspot, publicEscapeRoom } from "./escape-game";
-import { advanceKart, createKart, kartView, rewardKart, steerKart, useKartItem, useKartWeapon, KART_COLORS, KART_DESIGNS, KART_QUESTION_MARKS, type KartState, type KartWeapon } from "./kart-game";
+import { advanceKart, createKart, kartView, rewardKart, steerKart, useKartItem, useKartWeapon, KART_COLORS, KART_DESIGNS, kartQuestionMark, validKartLaps, type KartState, type KartWeapon } from "./kart-game";
 
 export interface Question {
   id: string;
@@ -325,6 +325,7 @@ export interface RoomState {
   teacherEmail: string;
   status: RoomStatus;
   durationSeconds: number;
+  kartLaps?: number;
   allowLateJoin: boolean;
   shuffleQuestions: boolean;
   allowSteal: boolean;
@@ -393,6 +394,7 @@ export interface CreateRoomInput {
   code: string;
   teacherEmail: string;
   durationSeconds: number;
+  kartLaps?: number;
   allowLateJoin?: boolean;
   shuffleQuestions?: boolean;
   allowSteal?: boolean;
@@ -561,6 +563,7 @@ export interface PublicRoomView {
   code: string;
   status: RoomStatus;
   durationSeconds: number;
+  kartLaps?: number;
   allowLateJoin: boolean;
   shuffleQuestions: boolean;
   mode: RoomMode;
@@ -593,6 +596,7 @@ export interface TeacherRoomView {
   code: string;
   status: RoomStatus;
   durationSeconds: number;
+  kartLaps?: number;
   allowLateJoin: boolean;
   shuffleQuestions: boolean;
   mode: RoomMode;
@@ -619,6 +623,7 @@ export function createRoomState(input: CreateRoomInput): RoomState {
     (input.shuffleQuestions !== undefined && typeof input.shuffleQuestions !== "boolean") ||
     (input.allowSteal !== undefined && typeof input.allowSteal !== "boolean") ||
     (input.allowScoreSwap !== undefined && typeof input.allowScoreSwap !== "boolean") ||
+    (input.kartLaps !== undefined && (input.mode !== "grammar_kart" || !validKartLaps(input.kartLaps))) ||
     (input.mode !== undefined && !(ROOM_MODES as readonly string[]).includes(input.mode)) ||
     (input.playStyle !== undefined && input.playStyle !== "individual" && input.playStyle !== "team") ||
     (input.playStyle === "team" && (!Number.isInteger(input.teamCount) || input.teamCount! < 2 || input.teamCount! > 4)) ||
@@ -652,6 +657,7 @@ export function createRoomState(input: CreateRoomInput): RoomState {
     teacherEmail,
     status: "lobby",
     durationSeconds: input.durationSeconds,
+    ...(input.mode === "grammar_kart" ? { kartLaps: input.kartLaps ?? 3 } : {}),
     allowLateJoin: input.allowLateJoin ?? true,
     shuffleQuestions: input.shuffleQuestions ?? true,
     allowSteal: input.allowSteal ?? true,
@@ -725,7 +731,7 @@ export function joinPlayer(
       ? createMazePlayer(Object.keys(state.players).length)
       : undefined,
     space: state.mode === "space_raiders" ? createSpaceState() : undefined,
-    kart: state.mode === "grammar_kart" ? createKart(state.status === "playing" ? input.joinedAt : state.createdAt, kartDesign, kartColor) : undefined,
+    kart: state.mode === "grammar_kart" ? createKart(state.status === "playing" ? input.joinedAt : state.createdAt, kartDesign, kartColor, state.kartLaps ?? 1) : undefined,
   };
 
   const escapeRuns = state.mode === "grammar_escape"
@@ -761,7 +767,7 @@ export function startRoom(state: RoomState, startedAt: number): RoomState {
         questionStartedAt: startedAt,
         maze: player.maze ? { ...player.maze } : undefined,
         space: player.space ? cloneSpaceState(player.space) : undefined,
-        kart: player.kart ? createKart(startedAt, player.kart.design, player.kart.color) : undefined,
+        kart: player.kart ? createKart(startedAt, player.kart.design, player.kart.color, state.kartLaps ?? 1) : undefined,
       },
     ]),
   );
@@ -818,8 +824,8 @@ export function submitAnswer(
       "The submitted question is not the player's current question.",
     );
   }
-  if (state.mode === "grammar_kart" && (!player.kart || player.questionIndex >= KART_QUESTION_MARKS.length ||
-    advanceKart(player.kart, input.serverNow).distance < KART_QUESTION_MARKS[player.questionIndex])) {
+  if (state.mode === "grammar_kart" && (!player.kart ||
+    advanceKart(player.kart, input.serverNow).distance < kartQuestionMark(player.questionIndex, state.kartLaps))) {
     throw new EngineError("NOT_CURRENT_QUESTION", "Reach the next checkpoint before answering.");
   }
   const question = state.questions.find((candidate) => candidate.id === input.questionId);
@@ -1003,12 +1009,12 @@ export function kartAction(state: RoomState, input: { playerId: string; action: 
   if (input.action === "weapon" && weapon === "missile") {
     if (ahead) {
       const blocked = input.serverNow < ahead.kart.shieldUntil || input.serverNow < ahead.kart.hitUntil;
-      kart.lastCue = { kind: "missile", at: input.serverNow, from: player.id, target: ahead.other.id };
+      kart.lastCue = { kind: "missile", at: input.serverNow, from: player.id, target: ahead.other.id, blocked };
       nextState.players[player.id] = { ...nextState.players[player.id], kart };
       nextState.players[ahead.other.id] = { ...ahead.other, kart: { ...ahead.kart,
         slowUntil: blocked ? ahead.kart.slowUntil : input.serverNow + 2500,
-        hitUntil: input.serverNow + 1600,
-        lastCue: { kind: blocked ? "shield_block" : "missile_hit", at: input.serverNow, from: player.id, target: ahead.other.id } } };
+        hitUntil: blocked ? ahead.kart.hitUntil : input.serverNow + 1600,
+        lastCue: { kind: blocked ? "shield_block" : "missile_hit", at: input.serverNow, from: player.id, target: ahead.other.id, blocked } } };
     }
   }
   nextState = settleKartRace(nextState, input.serverNow,
@@ -1760,6 +1766,7 @@ export function publicRoomState(
     code: state.code,
     status: state.status,
     durationSeconds: state.durationSeconds,
+    ...(state.mode === "grammar_kart" ? { kartLaps: state.kartLaps ?? 1 } : {}),
     allowLateJoin: state.allowLateJoin,
     shuffleQuestions: state.shuffleQuestions,
     mode: state.mode,
@@ -1805,6 +1812,7 @@ export function teacherRoomState(state: RoomState): TeacherRoomView {
     code: state.code,
     status: state.status,
     durationSeconds: state.durationSeconds,
+    ...(state.mode === "grammar_kart" ? { kartLaps: state.kartLaps ?? 1 } : {}),
     allowLateJoin: state.allowLateJoin,
     shuffleQuestions: state.shuffleQuestions,
     mode: state.mode,
@@ -1868,8 +1876,8 @@ function mazePlayerView(state: RoomState, player: PlayerState, now: number): Maz
 
 function currentSafeQuestion(state: RoomState, player: PlayerState): SafeQuestion | undefined {
   if (state.status !== "playing") return undefined;
-  if (state.mode === "grammar_kart" && (player.questionIndex >= KART_QUESTION_MARKS.length || !player.kart ||
-    (kartViewFor(state, player)?.distance ?? 0) < KART_QUESTION_MARKS[player.questionIndex])) return undefined;
+  if (state.mode === "grammar_kart" && (!player.kart ||
+    (kartViewFor(state, player)?.distance ?? 0) < kartQuestionMark(player.questionIndex, state.kartLaps))) return undefined;
   if (state.mode === "grammar_escape" && escapeRunForPlayer(state, player)?.escapedAt !== undefined) {
     return undefined;
   }

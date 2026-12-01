@@ -207,6 +207,11 @@ describe("teacher quiz sets", () => {
 });
 
 describe("room routes", () => {
+  it("creates a five-lap kart room with a one-minute time limit", async () => {
+    const { response, body } = await createRoom(TEACHER, { mode: "grammar_kart", kartLaps: 5, durationSeconds: 60 });
+    expect(response.status).toBe(201);
+    expect(body.state).toMatchObject({ kartLaps: 5, durationSeconds: 60 });
+  });
   it.each(ACTIVE_ROOM_MODES)("uses the verb forms pool in %s rooms", async (mode) => {
     const { response, body } = await createRoom(TEACHER, {
       grade: "g1",

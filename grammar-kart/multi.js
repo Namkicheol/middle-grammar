@@ -53,20 +53,31 @@
     send({ type: 'grammar-kart-answer-request', questionId: id.join(':'), occurrenceIndex: Number(index), answer: choice, timedOut });
     for (const b of document.querySelectorAll('.choices button')) b.disabled = true;
   }
+  function updateDistance(distance, laps) {
+    const lapLength = window.GrammarKart.distance;
+    const total = lapLength * laps;
+    const currentLap = Math.min(laps, Math.floor(distance / lapLength) + 1);
+    $('meters').textContent = `${currentLap}/${laps}랩 · ${distance} / ${total} m`;
+    $('bar').style.width = `${distance / total * 100}%`;
+  }
   function sync(room) {
     if (!room || room.mode !== 'grammar_kart') return;
+    const laps = room.kartLaps ?? 1;
     const me = room.self;
     if (!me?.kart) return;
     if (me.kart.hit && !wasHit && !me.kart.lastCue) { audio('hit'); toast(me.kart.slipping ? '🍌 미끄러짐!' : '🚀 미사일 피격!'); }
     wasHit = Boolean(me.kart.hit);
     if (!race) {
-      race = window.GrammarKart.createRace({ canvas: $('track'), lesson: '', mode: 'multi', playerId,
+      race = window.GrammarKart.createRace({ canvas: $('track'), lesson: '', mode: 'multi', laps, playerId,
         kartDesign: me.kart.design, kartColor: me.kart.color,
-        playerName: me.nickname || '나', onEvent: event => { if (['drift','offroad'].includes(event.kind)) audio('skid'); }, onProgress: state => {
+        playerName: me.nickname || '나', onEvent: event => {
+          if (['drift', 'offroad'].includes(event.kind)) audio('skid');
+          if (event.kind === 'missile_hit') { audio('hit'); toast('🚀 미사일 피격!'); }
+          if (event.kind === 'missile_block') { audio('item'); toast('🛡 방어 성공!'); }
+        }, onProgress: state => {
           window.KartAudio?.setEngineSpeed?.(state.speed, state.boosted);
           $('speed').textContent = state.speed;
-          $('meters').textContent = `${state.distance} / 1800 m`;
-          $('bar').style.width = `${state.distance / 18}%`;
+          updateDistance(state.distance, laps);
           $('time').textContent = fmt(Math.max(0, (Date.now() - startedAt) / 1000));
           const now = performance.now();
           if (questionKey && !pending) {
@@ -94,13 +105,12 @@
       if (me.kart.lastCue.at !== lastCueAt) {
         lastCueAt = me.kart.lastCue.at;
         const cue = me.kart.lastCue.kind;
-        if (['missile_hit','banana_hit','contact'].includes(cue)) { audio(cue === 'banana_hit' ? 'skid' : 'hit'); toast(cue === 'banana_hit' ? '🍌 미끄러짐!' : cue === 'contact' ? '💥 카트 충돌!' : '🚀 미사일 피격!'); }
-        else if (cue === 'shield_block') { audio('item'); toast('🛡 방어 성공!'); }
+        if (['banana_hit','contact'].includes(cue)) { audio(cue === 'banana_hit' ? 'skid' : 'hit'); toast(cue === 'banana_hit' ? '🍌 미끄러짐!' : '💥 카트 충돌!'); }
+        else if (cue === 'shield_block' && me.kart.lastCue.blocked === undefined) { audio('item'); toast('🛡 방어 성공!'); }
       }
     }
     $('speed').textContent = me.kart.speed;
-    $('meters').textContent = `${me.kart.distance} / 1800 m`;
-    $('bar').style.width = `${me.kart.distance / 18}%`;
+    updateDistance(me.kart.distance, laps);
     $('place').textContent = `#${me.rank}`;
     $('item').textContent = me.kart.boostStock ? `부스터 ×${me.kart.boostStock}` : me.kart.charge >= 3 ? '부스터 준비' : `${Math.round(me.kart.charge / 3 * 100)}%`;
     $('item').style.setProperty('--meter', `${Math.round(me.kart.charge / 3 * 100)}%`);

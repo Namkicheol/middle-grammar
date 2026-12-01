@@ -5,8 +5,18 @@ export const KART_COLORS = ["cyan", "coral", "gold", "violet", "lime", "pink"] a
 export type KartEvent = "hit" | "pad" | "star" | "box" | "banana";
 export type KartWeapon = "banana" | "missile" | "shield";
 export const KART_QUESTION_MARKS = [550, 1100, 1650];
-export type KartCue = { kind: "reward_boost" | "reward_missile" | "reward_shield" | "boost" | "missile" | "missile_hit" | "shield_block" | "banana_hit" | "contact"; at: number; from?: string; target?: string };
+const recommendedDurationByLaps = new Map([[1, 180], [3, 300], [5, 600]]);
+export function validKartLaps(value: number): boolean { return recommendedDurationByLaps.has(value); }
+export function recommendedKartDuration(laps = 3): number { return recommendedDurationByLaps.get(laps) ?? 300; }
+
+export function kartQuestionMark(index: number, laps = 1): number {
+  if (index >= laps * KART_QUESTION_MARKS.length) return Infinity;
+  return Math.floor(index / KART_QUESTION_MARKS.length) * KART_DISTANCE + KART_QUESTION_MARKS[index % KART_QUESTION_MARKS.length];
+}
+
+export type KartCue = { kind: "reward_boost" | "reward_missile" | "reward_shield" | "boost" | "missile" | "missile_hit" | "shield_block" | "banana_hit" | "contact"; at: number; from?: string; target?: string; blocked?: boolean };
 export interface KartState {
+  laps?: number;
   design: string;
   color: string;
   lane: number;
@@ -55,8 +65,8 @@ export const KART_COURSE: { at: number; lane: number; kind: KartEvent }[] = Arra
 
 const limit = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
-export function createKart(now: number, design = "teal", color = "cyan"): KartState {
-  return { design, color, lane: 0, distance: 0, speed: 0, updatedAt: now, boostUntil: 0, slowUntil: 0,
+export function createKart(now: number, design = "teal", color = "cyan", laps = 1): KartState {
+  return { laps, design, color, lane: 0, distance: 0, speed: 0, updatedAt: now, boostUntil: 0, slowUntil: 0,
     shieldUntil: 0, hitUntil: 0, charge: 0, boostStock: 0, missiles: 0, shields: 0, rewardsGiven: 0, checkpointsAt: [],
     boxes: 0, slipUntil: 0, driftMs: 0, draftMs: 0, draftUntil: 0,
     itemReadyAt: 0, nextEvent: 0, seq: 0, hits: 0, pads: 0, stars: 0 };
@@ -69,6 +79,8 @@ export function advanceKart(source: KartState, now: number): KartState {
     slipUntil: source.slipUntil ?? 0, driftMs: source.driftMs ?? 0, draftMs: source.draftMs ?? 0,
     draftUntil: source.draftUntil ?? 0 };
   if (source.finishedAt || now <= source.updatedAt) return kart;
+  const laps = kart.laps ?? 1;
+  const total = laps * KART_DISTANCE;
   let at = source.updatedAt;
   while (at < now && !kart.finishedAt) {
     const step = Math.min(100, now - at);
@@ -76,15 +88,17 @@ export function advanceKart(source: KartState, now: number): KartState {
     const target = at < kart.slowUntil ? 11 : at < kart.boostUntil ? 32 : at < kart.draftUntil ? 25.5 : 23;
     kart.speed += (target - kart.speed) * Math.min(1, step / 1000 * 2.3);
     const before = kart.distance;
-    kart.distance = Math.min(KART_DISTANCE, kart.distance + kart.speed *
+    kart.distance = Math.min(total, kart.distance + kart.speed *
       (Math.abs(kart.lane) > .79 && at >= kart.shieldUntil ? .66 : 1) * step / 1000);
-    while (kart.checkpointsAt.length < KART_QUESTION_MARKS.length &&
-      before < KART_QUESTION_MARKS[kart.checkpointsAt.length] && kart.distance >= KART_QUESTION_MARKS[kart.checkpointsAt.length]) {
+    while (kart.distance >= kartQuestionMark(kart.checkpointsAt.length, laps)) {
       kart.checkpointsAt = [...kart.checkpointsAt, at];
     }
-    while (kart.nextEvent < KART_COURSE.length && KART_COURSE[kart.nextEvent].at <= kart.distance) {
-      const event = KART_COURSE[kart.nextEvent++];
-      if (event.at <= before || Math.abs(kart.lane - event.lane) > (event.kind === "box" ? .36 : .28)) continue;
+    while (kart.nextEvent < KART_COURSE.length * laps) {
+      const event = KART_COURSE[kart.nextEvent % KART_COURSE.length];
+      const eventAt = Math.floor(kart.nextEvent / KART_COURSE.length) * KART_DISTANCE + event.at;
+      if (eventAt > kart.distance) break;
+      kart.nextEvent++;
+      if (eventAt <= before || Math.abs(kart.lane - event.lane) > (event.kind === "box" ? .36 : .28)) continue;
       if ((event.kind === "hit" || event.kind === "banana") && at >= kart.hitUntil && at >= kart.shieldUntil) {
         kart.hits++; kart.hitUntil = at + 1400; kart.slowUntil = Math.max(kart.slowUntil, at + 2100);
         if (event.kind === "banana") { kart.slipUntil = at + 1700; kart.lastCue = { kind: "banana_hit", at }; }
@@ -96,7 +110,7 @@ export function advanceKart(source: KartState, now: number): KartState {
         kart.heldItem = "banana"; kart.boxes++;
       }
     }
-    if (kart.distance >= KART_DISTANCE) kart.finishedAt = at;
+    if (kart.distance >= total) kart.finishedAt = at;
   }
   kart.updatedAt = now;
   return kart;

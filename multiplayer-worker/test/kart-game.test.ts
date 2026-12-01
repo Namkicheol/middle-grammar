@@ -1,11 +1,60 @@
 import { describe, expect, it, vi } from "vitest";
-import { advanceKart, createKart, KART_COURSE, rewardKart, steerKart, useKartItem } from "../src/kart-game";
+import { advanceKart, createKart, KART_COURSE, KART_DISTANCE, recommendedKartDuration, rewardKart, steerKart, useKartItem } from "../src/kart-game";
 import { createRoomState, joinPlayer, publicRoomState, startRoom, teacherRoomState, kartAction, settleKartRace, submitAnswer, type Question } from "../src/room-engine";
 
 const startedAt = 1_000_000;
 const question: Question = { id: "q1", kor: "나는 학생이다.", eng: "I ___ a student.", ans: "am", opts: ["am", "is", "are", "be"], level: 1 };
 
 describe("grammar kart authoritative race", () => {
+  const newKartRoom = (laps?: number, durationSeconds = laps === 5 ? 600 : 300) =>
+    createRoomState({ code: "654320", teacherEmail: "teacher@example.com", durationSeconds,
+      kartLaps: laps, mode: "grammar_kart", playStyle: "individual", questions: [question], createdAt: startedAt - 1000 });
+
+  it.each([1, 3, 5])("finishes a %i-lap race within the recommended time", (laps) => {
+    const limit = recommendedKartDuration(laps);
+    const room = newKartRoom(laps, limit);
+    expect(teacherRoomState(room).kartLaps).toBe(laps);
+    expect(publicRoomState(room).kartLaps).toBe(laps);
+    const kart = advanceKart(createKart(startedAt, "teal", "cyan", laps), startedAt + limit * 1000);
+    expect(kart.finishedAt).toBeLessThan(startedAt + limit * 1000);
+    expect(kart.distance).toBe(laps * KART_DISTANCE);
+    expect(kart.checkpointsAt).toHaveLength(laps * 3);
+    expect(kart.nextEvent).toBe(laps * KART_COURSE.length);
+  });
+
+  it("uses three laps for new rooms, validates choices and starts legacy rooms with one lap", () => {
+    const room = newKartRoom();
+    expect(room.kartLaps).toBe(3);
+    expect(() => newKartRoom(2)).toThrow();
+    expect(newKartRoom(5, 60).durationSeconds).toBe(60);
+    expect(newKartRoom(5, 420).durationSeconds).toBe(420);
+    delete room.kartLaps;
+    const legacy = startRoom(joinPlayer(room, { id: "p0", nickname: "A", resumeTokenHash: "a", joinedAt: startedAt - 500 }).state, startedAt);
+    expect(teacherRoomState(legacy).kartLaps).toBe(1);
+    expect(advanceKart(legacy.players.p0.kart!, startedAt + 180_000).distance).toBe(KART_DISTANCE);
+  });
+
+  it("serves the fourth question at the first checkpoint of lap two", () => {
+    vi.useFakeTimers();
+    try {
+      let room = startRoom(joinPlayer(newKartRoom(), { id: "p0", nickname: "A", resumeTokenHash: "a", joinedAt: startedAt - 500 }).state, startedAt);
+      for (const [idx, meter] of [550, 1100, 1650, 2350].entries()) {
+        const now = startedAt + (idx + 1) * 1000;
+        vi.setSystemTime(now);
+        const player = room.players.p0;
+        player.kart = { ...player.kart!, distance: meter - 1, updatedAt: now };
+        expect(publicRoomState(room, "p0").self?.currentQuestion).toBeUndefined();
+        player.kart.distance = meter;
+        const current = publicRoomState(room, "p0").self?.currentQuestion;
+        expect(current?.occurrenceIndex).toBe(idx);
+        room = submitAnswer(room, { playerId: "p0", questionId: current!.id,
+          occurrenceIndex: idx, answer: "am", serverNow: now }).state;
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("makes steering around cones measurably faster than idling in the middle", () => {
     let idle = createKart(startedAt);
     let driver = createKart(startedAt);
@@ -145,8 +194,9 @@ describe("grammar kart authoritative race", () => {
     expect(room.players.p1.kart).toMatchObject({ shields: 0 });
     room = kartAction(room, { playerId: "p0", action: "weapon", weapon: "missile", serverNow: startedAt + 200 }).state;
     expect(room.players.p0.kart).toMatchObject({ missiles: 0 });
-    expect(room.players.p0.kart?.lastCue?.kind).toBe("missile");
+    expect(room.players.p0.kart?.lastCue).toMatchObject({ kind: "missile", from: "p0", target: "p1", blocked: true });
     expect(room.players.p1.kart?.lastCue?.kind).toBe("shield_block");
+    expect(room.players.p1.kart?.hitUntil).toBe(0);
     expect(room.players.p1.kart?.slowUntil).toBe(0);
   });
 

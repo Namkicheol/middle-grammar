@@ -87,6 +87,10 @@
 
   function makeRace(options) {
     const { canvas, lesson, mode = 'solo', onProgress = () => {}, onAnswer = () => {}, onFinish = () => {}, onQuestion = () => {} } = options;
+    const laps = mode === 'multi' && [1, 3, 5].includes(options.laps) ? options.laps : 1;
+    const total = TOTAL * laps;
+    const course = laps === 1 ? COURSE : Array.from({ length: laps }, (_, lap) =>
+      COURSE.map(event => ({ ...event, at: event.at + TOTAL * lap }))).flat();
     const ctx = canvas.getContext('2d');
     const asphaltGrain = surfacePattern(ctx, false), grassGrain = surfacePattern(ctx, true);
     const pool = ((typeof GAME_QUESTIONS !== 'undefined' && GAME_QUESTIONS[lesson]?.questions) || [])
@@ -223,13 +227,17 @@
       onProgress(getState());
       return true;
     }
+    const missileFlightSeconds = .72;
+    function racerFor(id) {
+      return id === options.playerId ? { id, name: options.playerName, distance, lane } : opponents.find(racer => racer.id === id);
+    }
     function setOpponents(rows) {
       if (mode !== 'multi') return;
       bananas = rows.filter(row => row.banana).map(row => ({ ...row.banana, owner: row.id, until: elapsed + 1.5 }));
       opponents = rows.filter(row => row.id !== options.playerId).map((row, i) => ({
         id: row.id, name: row.name || `RACER ${i + 1}`, color: row.color || COLORS[(i + 1) % COLORS.length],
         design: row.design || 'teal', kartColor: row.kartColor || 'cyan',
-        lane: clamp(Number(row.lane) || 0, -.88, .88), distance: clamp(Number(row.distance) || 0, 0, TOTAL),
+        lane: clamp(Number(row.lane) || 0, -.88, .88), distance: clamp(Number(row.distance) || 0, 0, total),
         finished: !!row.finished, hit: !!row.hit
       }));
       for (const row of rows) if (row.lastCue?.kind === 'missile') playCue(row.lastCue);
@@ -238,7 +246,7 @@
       const standings = [{ id: options.playerId || 'me', name: options.playerName || '나', distance, elapsed, me: true },
         ...opponents.map(o => ({ id: o.id, name: o.name, distance: o.distance, elapsed: o.elapsed || 0, me: false }))]
         .sort((a, b) => b.distance - a.distance || a.elapsed - b.elapsed);
-      return { distance: Math.round(distance), total: TOTAL, speed: Math.round(speed * 3.6), lane: +lane.toFixed(2), obstaclesHit, padsTaken, starsTaken,
+      return { distance: Math.round(distance), total: total, speed: Math.round(speed * 3.6), lane: +lane.toFixed(2), obstaclesHit, padsTaken, starsTaken,
         elapsed: +elapsed.toFixed(1), questionRemaining: question ? Math.max(0, Math.ceil(questionDeadline - elapsed)) : null,
         charge, boostStock, missiles, shields, heldItem, correct, asked, rank: standings.findIndex(s => s.me) + 1,
         standings, boosted: elapsed < boostUntil, shielded: elapsed < shieldUntil, finished };
@@ -422,7 +430,7 @@
           }
         }
       }
-      for (const event of COURSE) {
+      for (const event of course) {
         const delta = event.at - distance;
         if (delta < -18 || delta > viewDepth) continue;
         const t = clamp(1 - delta / viewDepth, 0, 1.04), p = roadPoint(t, event.lane * .65), y = p.y;
@@ -450,7 +458,34 @@
           ctx.drawImage(art.obstacles, 384, 0, 192, 192, p.x-width/2,p.y-width*164/192,width,width);
         } else { ctx.textAlign = 'center'; ctx.font = `${Math.max(11, 38*p.scale)}px sans-serif`; ctx.fillText('🍌', p.x, p.y); }
       }
+      const racerPoint = (racer, minimumAhead = 45) => {
+        if (racer.id === options.playerId) return { ...roadPoint(1, racer.lane * .65), y: h * .88 };
+        return roadPoint(1 - Math.max(minimumAhead, racer.distance - distance) / viewDepth, racer.lane * .65);
+      };
       for (const shot of missilesInFlight) {
+        if (shot.visualOnly) {
+          const source = racerFor(shot.fromId), target = racerFor(shot.targetId);
+          if (!source || !target || source.distance - distance > viewDepth || target.distance + 30 < distance) continue;
+          const from = racerPoint(source, source.distance < distance ? -22 : 45), to = racerPoint(target);
+          const flight = clamp((elapsed - shot.start) / missileFlightSeconds, 0, 1);
+          const point = progress => ({
+            x: from.x + (to.x - from.x) * progress,
+            y: from.y + (to.y - from.y) * progress - Math.sin(Math.PI * progress) * h * .115
+          });
+          const head = point(flight), tail = point(Math.max(0, flight - .23));
+          const width = clamp(w * .065 * (from.scale + (to.scale - from.scale) * flight), 14, 55);
+          ctx.save();
+          ctx.strokeStyle = '#ff993da8'; ctx.lineWidth = width * .25; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); ctx.stroke();
+          ctx.strokeStyle = '#fff0b3'; ctx.lineWidth = width * .09;
+          ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); ctx.stroke();
+          ctx.translate(head.x, head.y);
+          ctx.rotate(Math.atan2(head.y - tail.y, head.x - tail.x));
+          if (art.items?.complete && art.items.naturalWidth) ctx.drawImage(art.items, 256, 0, 128, 128, -width / 2, -width / 2, width, width);
+          else { ctx.fillStyle = '#fff6cf'; ctx.fillRect(-width / 2, -width / 7, width, width / 3.5); }
+          ctx.restore();
+          continue;
+        }
         const target = opponents.find(o => o.id === shot.targetId);
         if (!target) continue;
         const flight = clamp((elapsed-shot.start)/.72,0,1);
@@ -463,18 +498,22 @@
         ctx.strokeStyle = '#ffda89aa'; ctx.lineWidth = Math.max(1,width*.13); ctx.beginPath(); ctx.moveTo(p.x,p.y+width*.1); ctx.lineTo(p.x,p.y+width*.9); ctx.stroke();
       }
       for (const impact of impacts) {
-        const delta = impact.targetId ? Math.max(45, impact.at-distance) : impact.at-distance;
-        const p=roadPoint(1-delta/viewDepth, impact.lane*.65), life=clamp((impact.until-elapsed)/.55,0,1), width=170*p.scale*(1.3-life*.3);
+        const target = impact.racerId && racerFor(impact.racerId);
+        const delta = target && target.id === options.playerId ? 0 : impact.targetId ? Math.max(45, (target?.distance ?? impact.at) - distance) : impact.at-distance;
+        const p = target ? racerPoint(target) : roadPoint(1-delta/viewDepth, impact.lane*.65), life=clamp((impact.until-elapsed)/.55,0,1), width=170*p.scale*(1.3-life*.3);
         if (delta < -10 || delta > viewDepth) continue;
         ctx.save(); ctx.globalAlpha=life;
-        if (art.items?.complete && art.items.naturalWidth) ctx.drawImage(art.items,512,0,128,128,p.x-width/2,p.y-width*.85,width,width);
+        if (impact.blocked) {
+          ctx.fillStyle = '#6ff6ff55'; ctx.beginPath(); ctx.arc(p.x, p.y - width * .3, width * .36, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#bdfaff'; ctx.lineWidth = Math.max(2, width * .05); ctx.stroke();
+        } else if (art.items?.complete && art.items.naturalWidth) ctx.drawImage(art.items,512,0,128,128,p.x-width/2,p.y-width*.85,width,width);
         else { ctx.fillStyle='#ffb863';ctx.beginPath();ctx.arc(p.x,p.y-width*.3,width*.4,0,7);ctx.fill(); }
-        ctx.strokeStyle='#fff5c9'; ctx.lineWidth=Math.max(2,3*p.scale); ctx.beginPath();
+        ctx.strokeStyle = impact.blocked ? '#bdfaff' : '#fff5c9'; ctx.lineWidth=Math.max(2,3*p.scale); ctx.beginPath();
         ctx.ellipse(p.x,p.y-width*.33,width*(.22+(1-life)*.13),width*(.16+(1-life)*.08),0,0,7);ctx.stroke();
         ctx.restore();
       }
-      if (distance > TOTAL - 100) {
-        const p = roadPoint(1 - (TOTAL - distance) / viewDepth), y = p.y, width = w * p.scale * 1.3;
+      if (distance > total - 100) {
+        const p = roadPoint(1 - (total - distance) / viewDepth), y = p.y, width = w * p.scale * 1.3;
         if (y < h) { ctx.fillStyle = '#fff'; ctx.fillRect(p.x - width / 2, y, width, Math.max(5,p.scale*12)); ctx.fillStyle = '#17263a'; for(let x=0;x<12;x+=2)ctx.fillRect(p.x-width/2+x*width/12,y,width/12,Math.max(5,p.scale*12)/2); }
       }
       const targetIds = new Set([...missilesInFlight.map(shot => shot.targetId), ...impacts.map(impact => impact.targetId)]);
@@ -513,13 +552,23 @@
       for (const fx of effects) { const life = (fx.until - elapsed) / .9; ctx.globalAlpha = clamp(life, 0, 1); ctx.fillStyle = fx.color; ctx.font = `900 ${Math.min(32,w/14)}px 'Black Han Sans'`; ctx.textAlign = 'center'; ctx.fillText(fx.text, w/2, h*.45 - (1-life)*35); ctx.globalAlpha = 1; }
     }
     function updateProjectiles() {
-      for (const shot of missilesInFlight) if (elapsed-shot.start >= .72) {
-        const target=opponents.find(o=>o.id===shot.targetId);
+      for (const shot of missilesInFlight) if (elapsed - shot.start >= missileFlightSeconds) {
+        const target = racerFor(shot.targetId);
+        if (shot.visualOnly) {
+          if (!target || (target.id !== options.playerId && (target.distance < distance - 30 || target.distance > distance + 500))) continue;
+          impacts.push({ at: target.distance, lane: target.lane, targetId: target.id, racerId: target.id, blocked: shot.blocked, until: elapsed + .55 });
+          if (target.id === options.playerId) {
+            if (!shot.blocked) hitUntil = Math.max(hitUntil, elapsed + .7);
+            options.onEvent?.({ kind: shot.blocked ? 'missile_block' : 'missile_hit' });
+          }
+          else effects.push({ text: shot.blocked ? '방어막으로 막았어요!' : `${target.name} 명중!`, until: elapsed + .9, color: shot.blocked ? '#bdfaff' : '#ffb693' });
+          continue;
+        }
         if (target) { if (!shot.visualOnly) { target.slowUntil=elapsed+2.5;target.hitUntil=elapsed+1.6; }
           impacts.push({at:target.distance,lane:target.lane,targetId:target.id,until:elapsed+.55});
           effects.push({text:`${target.name} HIT!`,until:elapsed+.9,color:'#ffb693'}); }
       }
-      missilesInFlight=missilesInFlight.filter(shot=>elapsed-shot.start<.72);
+      missilesInFlight=missilesInFlight.filter(shot => elapsed - shot.start < missileFlightSeconds);
       impacts=impacts.filter(impact=>impact.until>elapsed);
       bananas=bananas.filter(b=>b.until>elapsed);
     }
@@ -541,7 +590,7 @@
       if (offRoad && !wasOffRoad) { effects.push({ text: '노견! 감속', until: elapsed + .8, color: '#ffda9b' }); options.onEvent?.({ kind: 'offroad', distance: Math.round(distance) }); }
       wasOffRoad = offRoad;
       if (mode === 'multi') {
-        if (!finished) distance = Math.min(TOTAL, distance + speed * dt);
+        if (!finished) distance = Math.min(total, distance + speed * dt);
         updateProjectiles();
         if (elapsed - progressAt > .2) { progressAt = elapsed; onProgress(getState()); }
         effects = effects.filter(fx => fx.until > elapsed);
@@ -551,8 +600,8 @@
       speed += (target - speed) * Math.min(1, dt * 2.3);
       if (speed > 14 && Math.abs(lean) > .3) charge = Math.min(3, charge + Math.abs(lane - oldLane) * .45);
       const before = distance;
-      distance = Math.min(TOTAL, distance + speed * (offRoad ? .66 : 1) * dt);
-      for (const event of COURSE) {
+      distance = Math.min(total, distance + speed * (offRoad ? .66 : 1) * dt);
+      for (const event of course) {
         if (event.at <= before || event.at > distance || Math.abs(lane - event.lane) > (event.kind === 'box' ? .36 : .28)) continue;
         if ((event.kind === 'cone' || event.kind === 'banana') && elapsed >= hitUntil && elapsed >= shieldUntil) {
           obstaclesHit++; hitUntil = elapsed + 1.4; slowUntil = Math.max(slowUntil, elapsed + 2.1);
@@ -575,12 +624,12 @@
       }
       if (mode === 'solo') for (const o of ai) {
         const old = o.distance;
-        o.distance = Math.min(TOTAL, o.distance + (elapsed < (o.slowUntil || 0) ? 10 : o.base + Math.sin(elapsed * o.wobble + o.base) * 1.2) * dt);
+        o.distance = Math.min(total, o.distance + (elapsed < (o.slowUntil || 0) ? 10 : o.base + Math.sin(elapsed * o.wobble + o.base) * 1.2) * dt);
         for (const banana of bananas) if (banana.owner !== o.id && banana.at > old && banana.at <= o.distance && Math.abs(o.lane - banana.lane) < .3 && elapsed >= (o.hitUntil || 0)) {
           o.slowUntil = elapsed + 2.5; o.hitUntil = elapsed + 1.7; banana.until = 0;
           effects.push({ text: `${o.name} 미끄러짐!`, until: elapsed + .9, color: '#ffe36c' });
         }
-        for (const event of COURSE) if (event.kind === 'banana' && event.at > old && event.at <= o.distance && Math.abs(o.lane-event.lane)<.3 && elapsed >= (o.hitUntil||0)) {
+        for (const event of course) if (event.kind === 'banana' && event.at > old && event.at <= o.distance && Math.abs(o.lane-event.lane)<.3 && elapsed >= (o.hitUntil||0)) {
           o.slowUntil=elapsed+2.5; o.hitUntil=elapsed+1.7;
         }
         if (distance > 40 && Math.abs(o.distance-distance) < 3.5 && Math.abs(o.lane-lane) < .18 &&
@@ -603,7 +652,7 @@
       if (elapsed - progressAt > .2) { progressAt = elapsed; onProgress(getState()); }
       effects = effects.filter(fx => fx.until > elapsed);
       if (!document.hidden) draw();
-      if (distance >= TOTAL) {
+      if (distance >= total) {
         finished = true; playing = false;
         const state = getState(); onFinish(state); return;
       }
@@ -613,11 +662,11 @@
     function stop() { playing = false; cancelAnimationFrame(raf); }
     function destroy() { stop(); destroyed = true; observer?.disconnect(); window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVisibilityChange); }
     function setSteer(value) { steer = clamp(value, -1, 1); }
-    function setProgress(value) { distance = clamp(Number(value) || 0, 0, TOTAL); draw(); }
+    function setProgress(value) { distance = clamp(Number(value) || 0, 0, total); draw(); }
     function setRemoteState(kart) {
       if (!kart) return;
       if (!remoteInitialized) { lane = clamp(Number(kart.lane) || 0, -.88, .88); remoteInitialized = true; }
-      distance = clamp(Number(kart.distance) || 0, 0, TOTAL);
+      distance = clamp(Number(kart.distance) || 0, 0, total);
       speed = Math.max(0, (Number(kart.speed) || 0) / 3.6);
       charge = clamp(Number(kart.charge) || 0, 0, 3);
       boostStock = Math.max(0, Number(kart.boostStock) || 0);
@@ -627,7 +676,7 @@
       boostUntil = kart.boosted ? elapsed + 1.2 : 0;
       shieldUntil = kart.shielded ? elapsed + 1.2 : 0;
       slipUntil = kart.slipping ? elapsed + 1.2 : 0;
-      hitUntil = kart.hit ? elapsed + 1.1 : 0;
+      if (kart.hit && kart.lastCue?.kind !== 'missile_hit') hitUntil = elapsed + 1.1;
       if (kart.lastCue?.kind !== 'missile') playCue(kart.lastCue);
       finished = Boolean(kart.finishedAt);
       if (kart.finishedAt) speed = 0;
@@ -640,10 +689,10 @@
       seenCues.add(key);
       if (seenCues.size > 40) seenCues = new Set([key]);
       if (cue.kind === 'missile' && cue.target) {
-        const target = opponents.find(o => o.id === cue.target);
-        if (target) missilesInFlight.push({ targetId: target.id, start: elapsed, from: distance, to: target.distance, visualOnly: true });
+        const source = racerFor(cue.from), target = racerFor(cue.target);
+        if (source && target) missilesInFlight.push({ fromId: source.id, targetId: target.id, start: elapsed, visualOnly: true, blocked: cue.blocked });
       }
-      if (cue.kind === 'missile_hit' || cue.kind === 'shield_block' || cue.kind === 'banana_hit' || cue.kind === 'contact') {
+      if (cue.kind === 'banana_hit' || cue.kind === 'contact' || (cue.kind === 'shield_block' && cue.blocked === undefined)) {
         impacts.push({ at: distance + 12, lane, until: elapsed + .55 });
         hitUntil = Math.max(hitUntil, elapsed + .7);
         if (cue.kind === 'banana_hit' || cue.kind === 'contact') slipUntil = Math.max(slipUntil, elapsed + .9);

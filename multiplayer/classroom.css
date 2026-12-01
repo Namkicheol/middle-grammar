@@ -28,3 +28,12 @@ body:has(.classroom-host) > .status-message { position:fixed; z-index:20; top:10
   .classroom-hud strong { font-size:14px; }
   .classroom-frame-wrap { flex:1 1 auto; min-height:0; margin-top:6px; height:auto; }
 }
+
+.blast-rivals { display:flex; align-items:center; gap:10px; flex:0 0 auto; padding:5px 10px calc(5px + env(safe-area-inset-bottom)); color:#123e3b; background:#f2faf7; }
+.blast-rivals > strong { flex:none; font-size:12px; }
+.blast-rivals ol { display:flex; gap:6px; min-width:0; margin:0; padding:0; list-style:none; }
+.blast-rivals li { display:flex; align-items:baseline; gap:5px; min-width:0; padding:3px 8px; border:1px solid #bdd8ce; border-radius:6px; background:#fff; font-size:12px; }
+.blast-rivals li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.blast-rivals li b, .blast-rivals li strong { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.blast-rivals li b { color:#277260; }
+.blast-rivals li.blast-rivals-empty { padding-inline:0; border:0; background:none; color:#4e665f; }

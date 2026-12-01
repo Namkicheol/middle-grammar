@@ -66,6 +66,25 @@ const q1={ id:"q1", occurrenceIndex:0, eng:"One", kor:"하나", opts:["A","B"] }
 const q2={ id:"q2", occurrenceIndex:1, eng:"Two", kor:"둘", opts:["A","B"] };
 const last1={ questionId:"q1", occurrenceIndex:0, correct:true, correctAnswer:"A", score:100 };
 
+// Blast keeps neighboring students and their official scores visible between answers.
+{
+  const host = parentHarness();
+  host.mode = "sentence_blast";
+  host.url = { href: "/sentence-blast/" };
+  host.renderShell();
+  assert.match(host.mount.innerHTML, /<aside class="blast-rivals"/);
+  const ranks = host.mount.querySelector("[data-classroom-ranks]");
+  const me = { rank: 4, nickname: "나", score: 50, isSelf: true };
+  const snapshot = leaderboard => host.update({ leaderboard, deadlineAt: Date.now() + 30_000 });
+  snapshot([me]);
+  assert.match(ranks.innerHTML, /참가한 친구가 아직 없어요/);
+  snapshot([me, { rank: 5, nickname: "지수", score: 0 }]);
+  assert.match(ranks.innerHTML, /5위.*지수.*0점/);
+  snapshot([{ rank: 3, nickname: "지수", score: 1100 }, me, { rank: 5, nickname: "<민준>", score: 10 }]);
+  assert.match(ranks.innerHTML, /3위.*지수.*1,100점.*5위.*&lt;민준&gt;.*10점/);
+  assert.doesNotMatch(ranks.innerHTML, />나</);
+}
+
 // answer_result then room_state must keep the completed old question consumed.
 {
   const host=parentHarness();

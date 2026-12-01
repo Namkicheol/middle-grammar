@@ -948,7 +948,7 @@ body .race-shell .track-wrap canvas, body .race-shell:not(.question-active) .tra
 body .race-shell .race-bottom, body .race-shell.question-active .race-bottom { display: block; }
 /* Reserve a separate panel throughout the race so the canvas stays fixed. */
 body .race-shell main,
-body .race-shell.classroom-race {
+body .race-shell:not(:has(main)) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
   grid-template-rows: auto minmax(0, 1fr) 4px auto 42px;
@@ -978,7 +978,7 @@ body .race-shell .question:not([hidden]) {
   box-shadow: 0 8px 28px #041b3b55;
 }
 body .race-shell:not(.question-active) main::after,
-body .race-shell.classroom-race:not(.question-active)::after {
+body .race-shell:not(.question-active):not(:has(main))::after {
   content: "다음 문제를 준비하고 있어요";
   grid-area: question;
   display: grid;
@@ -998,7 +998,7 @@ body .race-shell.question-active .race-hud { visibility: visible; }
 body .race-shell .question:not([hidden]) .choices button { min-height: 44px; }
 @media (max-width: 760px) {
   body .race-shell main,
-  body .race-shell.classroom-race {
+  body .race-shell:not(:has(main)) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto min(31dvh, 240px) minmax(100px, 1fr) 4px auto 42px;
     grid-template-areas: "top" "question" "track" "progress" "bottom" "hint";
@@ -1022,14 +1022,25 @@ body .race-shell .question.has-overflow .question-head::after {
   font-size: 11px;
   white-space: nowrap;
 }
-
-/* Fallback for browsers without dynamic viewport units. */
-@supports not (height: 100dvh) { body .shell.race-shell { height: 100vh; max-height: 100vh; } }
-
-@supports not (height: 100dvh) {
-  @media (max-width: 760px) {
-    body .race-shell main, body .race-shell.classroom-race {
-      grid-template-rows: auto min(31vh, 240px) minmax(100px, 1fr) 4px auto 42px;
-    }
-  }
+/* Keep each action reachable with the added freeze item. */
+body .race-shell .controls #ice::before{content:'❄️';font-size:19px;background:none}
+body .race-shell .controls .control.weapon:not(:disabled){box-shadow:inset 0 0 0 1px #9de9ff}
+@media(max-width:600px){body .race-shell .controls .control{min-height:40px}}
+/* Five item controls fit on one row so the track and question retain space. */
+body .race-shell .controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+body .race-shell .controls .control { min-height: 44px; }
+body .race-shell .controls #ice { padding: 29px 3px 6px; text-align: center; font-size: 11px; }
+@media (max-height: 520px) and (min-width: 761px) {
+  body .race-shell main { grid-template-rows: auto minmax(0, 1fr) 4px auto 39px; }
 }
+body .race-shell .controls { grid-template-columns:repeat(6,minmax(0,1fr)); }
+body .race-shell .controls .control { min-width:44px; min-height:44px; }
+body .race-shell .controls #cannon { padding:29px 3px 6px; text-align:center; font-size:11px; color:#fff0a8; }
+body .race-shell .controls #cannon::before { content:'💥'; font-size:19px; background:none; }
+body .race-shell .target-hint { color:#ffe795; font-size:11px; }
+@supports not (height:100dvh) { body .shell.race-shell { height:100vh; max-height:100vh; } }
+
+body .race-shell #question-progress { font-size:12px; }
+body .race-shell .controls { grid-template-columns:repeat(7,minmax(0,1fr)); }
+body .race-shell .controls #rocket { padding:29px 2px 6px; text-align:center; font-size:10px; color:#b8efff; }
+body .race-shell .controls #rocket::before { content:'🚀'; font-size:19px; background:none; }

@@ -1398,6 +1398,9 @@ function teacherSetupView() {
             ${choicePill("durationSeconds", "600", "10분")}
           </div>
         </fieldset>
+        ${selectedGame.value === "grammar_kart" ? `<fieldset class="setup-field"><legend>레이스 랩 수</legend>
+          <div class="choice-grid question-choices">${choicePill("kartLaps", "1", "1랩")}${choicePill("kartLaps", "3", "3랩", true)}${choicePill("kartLaps", "5", "5랩")}</div>
+          <p class="choice-help">한 바퀴는 1.8km예요. 권장 시간은 1랩 3분, 3랩 5분, 5랩 10분이에요. 짧은 시간으로도 달릴 수 있어요.</p></fieldset>` : ""}
         ${customSet ? "" : `<fieldset class="setup-field">
           <legend>문항 수</legend>
           <div class="choice-grid question-choices">
@@ -2182,6 +2185,8 @@ function teacherLiveView() {
 }
 
 function teacherKartLiveView() {
+  const laps = state.room?.kartLaps ?? 1;
+  const total = laps * 1800;
   const players = sortedPlayers();
   const clusters = new Map();
   players.forEach((player, index) => {
@@ -2191,7 +2196,7 @@ function teacherKartLiveView() {
     clusters.set(bucket, group);
   });
   const markers = [...clusters.values()].map((group) => {
-    const progress = Math.min(1, Math.max(0, Number(group[0].player.kart?.distance || 0) / 1800));
+    const progress = Math.min(1, Math.max(0, Number(group[0].player.kart?.distance || 0) / total));
     const angle = -Math.PI / 2 + progress * Math.PI * 2;
     const ring = 37;
     const x = 50 + ring * Math.cos(angle);
@@ -2204,7 +2209,7 @@ function teacherKartLiveView() {
   const ended = roomStatus() === "finished";
   return `<section class="screen kart-teacher" aria-labelledby="kart-live-title">
     <div class="panel-header"><div><p class="eyebrow">GRAMMAR GRAND PRIX · ${ended ? "RESULT" : "LIVE"}</p><h1 id="kart-live-title">${ended ? "교실 레이스 결과" : "교실 레이스 트랙"}</h1><p>${players.length}명 레이싱${ended ? " · 경기 종료" : ` · 남은 시간 <strong id="game-timer">${formatTime(remainingSeconds())}</strong>`}</p></div>${ended ? "" : `<button class="danger-button" type="button" data-action="finish-room" ${state.busy ? "disabled" : ""}>게임 종료</button>`}</div>
-    <div class="kart-teacher-grid"><div class="kart-teacher-track"><div class="kart-oval"><div class="kart-infield"><span>NEON CIRCUIT</span><b>🏁</b><small>1,800 m</small></div>${markers}</div><div class="kart-track-key">숫자 = 현재 순위 · 위치 = 1,800 m 트랙 진행률</div></div>
+    <div class="kart-teacher-grid"><div class="kart-teacher-track"><div class="kart-oval"><div class="kart-infield"><span>NEON CIRCUIT</span><b>🏁</b><small>${laps}랩 · ${total.toLocaleString()} m</small></div>${markers}</div><div class="kart-track-key">숫자 = 현재 순위 · 위치 = 전체 트랙 진행률</div></div>
     <div class="kart-teacher-board"><h2>🏆 실시간 순위</h2><ol>${rows}</ol></div></div>
   </section>`;
 }
@@ -2638,6 +2643,12 @@ function bindEvents() {
     if (event.target?.matches('input[name="unitKey"]')) refreshMissionSummary();
   });
   app.querySelectorAll('input[name="questionCount"], input[name="durationSeconds"]').forEach((input) => input.addEventListener("change", refreshMissionSummary));
+  app.querySelectorAll('input[name="kartLaps"]').forEach((input) => input.addEventListener("change", () => {
+    const recommended = { 1: "180", 3: "300", 5: "600" }[input.value];
+    const duration = document.querySelector(`#create-form input[name="durationSeconds"][value="${recommended}"]`);
+    if (duration) duration.checked = true;
+    refreshMissionSummary();
+  }));
   app.querySelectorAll('input[name="playStyle"]').forEach((input) => input.addEventListener("change", toggleTeamSettings));
   toggleTeamSettings();
   applyTeacherDraft();
@@ -3030,6 +3041,7 @@ async function createRoom(event) {
     playStyle,
     ...(playStyle === "team" ? { teamCount: Number(form.get("teamCount") || 2) } : {}),
     durationSeconds: Number(form.get("durationSeconds")),
+    ...(form.get("mode") === "grammar_kart" ? { kartLaps: Number(form.get("kartLaps") || 3) } : {}),
     questionCount: Number(form.get("questionCount")),
     allowLateJoin: form.get("allowLateJoin") === "on",
     shuffleQuestions: form.get("shuffleQuestions") === "on",

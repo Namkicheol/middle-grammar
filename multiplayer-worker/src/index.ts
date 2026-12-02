@@ -16,12 +16,13 @@ import {
 } from "./auth";
 import bundledQuestionBank from "./generated/questions.json";
 import { GameRoom } from "./room";
+import { PICTURE_WORD_LEVEL_COUNT, PictureWordRoom, parsePictureWordDeck, pictureWordSettings } from "./picture-word-room";
 import type { Env, QuestionBank, TeacherQuizSet } from "./types";
 import type { PlayStyle, Question, RoomMode } from "./room-engine";
 import { ACTIVE_ROOM_MODES } from "./room-engine";
 import { adminTeachers, banTeacher, unbanTeacher } from "./admin";
 
-export { GameRoom };
+export { GameRoom, PictureWordRoom };
 
 const ROOM_CODE = "(?<code>\\d{6})";
 
@@ -59,6 +60,9 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/admin/teachers") return await adminTeachers(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/teachers/ban") return await banTeacher(request, env);
       if (request.method === "POST" && url.pathname === "/api/admin/teachers/unban") return await unbanTeacher(request, env);
+      if (url.pathname === "/api/picture-word/rooms" || url.pathname.startsWith("/api/picture-word/rooms/")) {
+        return await pictureWordRoute(request, env, url);
+      }
       if (request.method === "POST" && url.pathname === "/api/teacher/rooms") {
         return await createRoom(request, env, url.origin);
       }
@@ -201,7 +205,12 @@ export default {
           assetUrl.pathname = "/index.html";
           return env.ASSETS.fetch(new Request(assetUrl, request));
         }
-        const assetPath = assetUrl.pathname.slice("/multiplayer".length) || "/";
+        if (url.pathname === "/multiplayer/picture-word") {
+          return Response.redirect(`${url.origin}/multiplayer/picture-word/${url.search}`, 308);
+        }
+        const assetPath = url.pathname === "/multiplayer/picture-word/"
+          ? "/picture-word/index.html"
+          : assetUrl.pathname.slice("/multiplayer".length) || "/";
         assetUrl.pathname = assetPath;
         return env.ASSETS.fetch(new Request(assetUrl, request));
       }
@@ -226,6 +235,90 @@ export default {
     await cleanupAuth(env);
   },
 } satisfies ExportedHandler<Env>;
+
+async function pictureWordRoute(request: Request, env: Env, url: URL): Promise<Response> {
+  const root = "/api/picture-word/rooms";
+  if (request.method === "POST" && url.pathname === root) {
+    const { email: teacherEmail } = await requireTeacherSession(request, env, "mutation");
+    const deck = parsePictureWordDeck(
+      env.PICTURE_WORD_DECK_JSON,
+      env.PICTURE_WORD_DECK_EXTRA_JSON,
+      env.PICTURE_WORD_DECK_PART_3_JSON,
+      env.PICTURE_WORD_DECK_PART_4_JSON,
+      env.PICTURE_WORD_DECK_PART_5_JSON,
+      env.PICTURE_WORD_DECK_PART_6_JSON,
+    );
+    if (!deck) return json({ error: "DECK_UNAVAILABLE", message: "Classroom puzzles are unavailable." }, 503);
+    const settings = pictureWordSettings(await pictureWordBody(request), deck.length);
+    if (!settings) return json({ error: "INVALID_SETTINGS", message: "Choose valid round and hint settings." }, 400);
+    const available = settings.level === undefined ? deck : deck.filter((puzzle) => puzzle.level === settings.level);
+    const puzzles = settings.lesson
+      ? Array.from({ length: PICTURE_WORD_LEVEL_COUNT }, (_, i) =>
+        randomSample(deck.filter((puzzle) => puzzle.level === i + 1), 1)).flat()
+      : randomSample(available, settings.rounds);
+    if (puzzles.length !== settings.rounds) {
+      return json({ error: "DECK_UNAVAILABLE", message: "Classroom puzzles are unavailable for these settings." }, 503);
+    }
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const code = randomCode();
+      const response = await env.PICTURE_WORD_ROOMS.getByName(code).fetch("https://room/initialize", {
+        method: "POST",
+        body: JSON.stringify({ settings, puzzles, code, teacherEmail }),
+      });
+      if (response.status !== 409) return response;
+    }
+    return json({ error: "ROOM_CREATE_FAILED", message: "A room code could not be assigned. Try again." }, 503);
+  }
+
+  const match = url.pathname.match(/^\/api\/picture-word\/rooms\/(\d{6})(?:\/(join|start|hint|next|end-round|guess))?$/);
+  if (!match) return json({ error: "NOT_FOUND" }, 404);
+  const [, code, action = "state"] = match;
+  if (request.method !== (action === "state" ? "GET" : "POST")) return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+
+  const headers = new Headers();
+  if (action === "start" || action === "hint" || action === "next" || action === "end-round") {
+    headers.set("x-picture-teacher", (await requireTeacherSession(request, env, "mutation")).email);
+  } else if (action === "state" || action === "guess") {
+    const authorization = request.headers.get("authorization");
+    if (authorization) {
+      const token = authorization.match(/^Bearer ([a-f0-9-]{36})$/i)?.[1];
+      if (!token) return json({ error: "PLAYER_TOKEN_INVALID", message: "Player session is invalid." }, 401);
+      headers.set("x-picture-player", token);
+    } else if (action === "state") {
+      try {
+        headers.set("x-picture-teacher", (await requireTeacherSession(request, env)).email);
+      } catch (error) {
+        if (!(error instanceof AuthError) || error.code !== "TEACHER_LOGIN_REQUIRED") throw error;
+      }
+    }
+  }
+  const body = request.method === "POST" ? JSON.stringify(await pictureWordBody(request)) : undefined;
+  return env.PICTURE_WORD_ROOMS.getByName(code).fetch(`https://room/${action}`, { method: request.method, headers, body });
+}
+
+async function pictureWordBody(request: Request): Promise<Record<string, unknown>> {
+  const limit = 2048;
+  assertContentLength(request, limit);
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new HttpError(413, "PAYLOAD_TOO_LARGE", "Request body is too large.");
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  text += decoder.decode();
+  const body: unknown = text ? JSON.parse(text) : {};
+  if (!isPlainObject(body)) throw new HttpError(400, "INVALID_REQUEST", "Send a JSON object.");
+  return body;
+}
 
 async function createRoom(request: Request, env: Env, origin: string): Promise<Response> {
   const teacherEmail = (await requireTeacherSession(request, env, "mutation")).email;

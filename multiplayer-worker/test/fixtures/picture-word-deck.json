@@ -1,0 +1,18 @@
+[
+  {
+    "id": "test_a",
+    "answer": "TENT",
+    "meaning": "천막",
+    "letters": "NCTPTIOEA",
+    "sheet": "assets/test_a.webp",
+    "clues": ["fixture photo one", "fixture photo two", "fixture photo three", "fixture photo four"]
+  },
+  {
+    "id": "test_b",
+    "answer": "PENCIL",
+    "meaning": "연필",
+    "letters": "PATLECRNIN",
+    "sheet": "assets/test_b.webp",
+    "clues": ["fixture photo one", "fixture photo two", "fixture photo three", "fixture photo four"]
+  }
+]

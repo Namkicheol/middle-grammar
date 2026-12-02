@@ -38,8 +38,10 @@ beforeEach(async () => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function begin(settings = config()) {
-  const start = await worker.fetch(new Request(`${origin}/api/auth/google/start`), settings);
+async function begin(settings = config(), returnTo?: string) {
+  const startUrl = new URL("/api/auth/google/start", origin);
+  if (returnTo) startUrl.searchParams.set("returnTo", returnTo);
+  const start = await worker.fetch(new Request(startUrl), settings);
   const state = new URL(start.headers.get("location")!).searchParams.get("state")!;
   const cookie = start.headers.get("set-cookie")!.split(";")[0];
   const saved = await env.REPORTS.prepare("SELECT nonce FROM oauth_states").first<{ nonce: string }>();
@@ -69,10 +71,11 @@ function mockGoogle(idToken: string) {
   });
 }
 
-async function authenticatedTeacher() {
-  const flow = await begin();
+async function authenticatedTeacher(returnTo?: string) {
+  const flow = await begin(config(), returnTo);
   mockGoogle(await token({ email, email_verified: true, nonce: flow.nonce }, { expiresAt: "5m" }));
   const callback = await finishGoogleAuth(new Request(`${origin}/api/auth/google/callback?state=${flow.state}&code=one-time`, { headers: { cookie: flow.cookie } }), flow.settings);
+  if (returnTo) expect(callback.headers.get("location")).toBe(origin + returnTo);
   const cookie = callback.headers.getSetCookie().find((value) => value.startsWith("__Host-mg_teacher="))!.split(";")[0];
   const session = await worker.fetch(new Request(`${origin}/api/auth/session`, { headers: { cookie, origin } }), flow.settings);
   const body = await session.json<any>();
@@ -80,6 +83,38 @@ async function authenticatedTeacher() {
 }
 
 describe("Google teacher authentication", () => {
+  it("allows the exact picture quiz return and protects room mutations with the teacher session and CSRF", async () => {
+    const returnTo = "/multiplayer/picture-word/";
+    const startUrl = `${origin}/api/auth/google/start?returnTo=`;
+    const allowed = await worker.fetch(new Request(startUrl + encodeURIComponent(returnTo)), config());
+    expect(allowed.status).toBe(302);
+    expect((await env.REPORTS.prepare("SELECT return_to FROM oauth_states").first<{ return_to: string }>())?.return_to).toBe(returnTo);
+    for (const value of [
+      "/multiplayer/picture-word", `${returnTo}?next=/`, `${returnTo}#host`,
+      `${returnTo}?teacher=0`, `${returnTo}?teacher=1&room=123456`, `https://evil.example${returnTo}?teacher=1`,
+    ]) {
+      const rejected = await worker.fetch(new Request(startUrl + encodeURIComponent(value)), config());
+      expect(rejected.status).toBe(400);
+    }
+
+    await env.REPORTS.exec("DELETE FROM oauth_states;");
+    const flow = await authenticatedTeacher(`${returnTo}?teacher=1`);
+    const base = `${origin}/api/picture-word/rooms`;
+    const create = (headers: HeadersInit) => worker.fetch(new Request(base, {
+      method: "POST", headers, body: JSON.stringify({ rounds: 1 }),
+    }), flow.settings);
+    expect((await create({ cookie: flow.cookie, origin })).status).toBe(403);
+    expect((await create({ cookie: flow.cookie, origin: "https://evil.example", "x-csrf-token": flow.csrfToken })).status).toBe(403);
+    const headers = { cookie: flow.cookie, origin, "x-csrf-token": flow.csrfToken };
+    const created = await create(headers);
+    expect(created.status).toBe(201);
+    const { code } = await created.json<{ code: string }>();
+    const mutation = (headers: HeadersInit) => worker.fetch(new Request(`${base}/${code}/start`, { method: "POST", headers }), flow.settings);
+    expect((await mutation({ cookie: flow.cookie, origin })).status).toBe(403);
+    await env.REPORTS.exec("UPDATE teacher_sessions SET revoked_at=1;");
+    expect((await mutation(headers)).status).toBe(401);
+  });
+
   it("allows only the exact admin page as an additional login return path", async () => {
     const allowed=await worker.fetch(new Request(`${origin}/api/auth/google/start?returnTo=${encodeURIComponent("/multiplayer/admin.html")}`),config());
     expect(allowed.status).toBe(302);

@@ -302,6 +302,7 @@ function assertAuthOrigin(request: Request, settings: AuthConfig): void {
 }
 
 function normalizeReturnTo(value: string | null): string {
+  if (value === "/multiplayer/picture-word/" || value === "/multiplayer/picture-word/?teacher=1") return value;
   const parsed = new URL(value || "/multiplayer/?teacher=1", "https://return.local");
   if (parsed.origin === "https://return.local" && parsed.pathname === "/multiplayer/admin.html" && !parsed.search && !parsed.hash) {
     return "/multiplayer/admin.html";

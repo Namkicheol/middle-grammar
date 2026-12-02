@@ -8,6 +8,13 @@ export interface QuestionBank {
 
 export interface Env {
   ROOMS: DurableObjectNamespace;
+  PICTURE_WORD_ROOMS: DurableObjectNamespace;
+  PICTURE_WORD_DECK_JSON?: string;
+  PICTURE_WORD_DECK_EXTRA_JSON?: string;
+  PICTURE_WORD_DECK_PART_3_JSON?: string;
+  PICTURE_WORD_DECK_PART_4_JSON?: string;
+  PICTURE_WORD_DECK_PART_5_JSON?: string;
+  PICTURE_WORD_DECK_PART_6_JSON?: string;
   REPORTS: D1Database;
   ASSETS?: Fetcher;
   ENVIRONMENT: "production" | "development" | "test";
@@ -81,6 +88,13 @@ declare global {
   namespace Cloudflare {
     interface Env {
       ROOMS: DurableObjectNamespace;
+  PICTURE_WORD_ROOMS: DurableObjectNamespace;
+  PICTURE_WORD_DECK_JSON?: string;
+  PICTURE_WORD_DECK_EXTRA_JSON?: string;
+  PICTURE_WORD_DECK_PART_3_JSON?: string;
+  PICTURE_WORD_DECK_PART_4_JSON?: string;
+  PICTURE_WORD_DECK_PART_5_JSON?: string;
+  PICTURE_WORD_DECK_PART_6_JSON?: string;
       REPORTS: D1Database;
       ASSETS?: Fetcher;
       ENVIRONMENT: "production" | "development" | "test";

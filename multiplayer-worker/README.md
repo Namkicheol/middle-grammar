@@ -16,6 +16,16 @@ npx wrangler dev --local --persist-to=.wrangler/state --var ENVIRONMENT:developm
 
 로컬 앱은 Wrangler가 제공하는 주소의 `/multiplayer/`에서 연다. 로컬 loopback 주소(`localhost`, `127.0.0.1`, `::1`)에서만 `X-Dev-Teacher-Email`과 교사 WebSocket의 `devTeacherEmail` 쿼리를 개발용으로 인정한다. preview·staging처럼 외부에 공개된 호스트에서는 `ENVIRONMENT=development`여도 두 값을 신뢰하지 않으며, 운영 환경에서도 모두 무시한다.
 
+## 사진 단어 퀴즈 교실 모드
+
+`/multiplayer/picture-word/`의 교실 방 생성에는 Worker 비밀값 `PICTURE_WORD_DECK_JSON`이 필요하다. 로컬에서는 배포용 정적 폴더 밖에 보관한 교실용 문항 JSON을 한 줄로 압축해 `multiplayer-worker/.dev.vars`에 `PICTURE_WORD_DECK_JSON='<문항 배열 JSON>'` 형태로 넣은 다음 Wrangler를 다시 시작한다. 각 문항에는 `id`, `answer`, `meaning`, `letters`, `sheet`, `clues`가 필요하다. `answer`와 `letters`는 대문자 영어이며, `sheet`는 `assets/` 아래의 WebP 상대 경로, `clues`는 사진마다 하나씩 총 4개다. Worker 테스트는 공개용 예시 문항으로 실행된다.
+
+교실전은 1~10단계에 각 10문제를 둔다. 문항 배열이 크면 첫 두 비밀값 `PICTURE_WORD_DECK_JSON`, `PICTURE_WORD_DECK_EXTRA_JSON`을 채운 후 `PICTURE_WORD_DECK_PART_3_JSON`, `PICTURE_WORD_DECK_PART_4_JSON`, `PICTURE_WORD_DECK_PART_5_JSON`, `PICTURE_WORD_DECK_PART_6_JSON` 순서로 나눠 넣는다. 각 JSON 배열은 UTF-8 기준 5,000바이트 이하여야 한다. 전체에서 `id`, `answer`, `sheet`는 각각 고유해야 한다.
+
+방 생성 API에 `level`을 지정하면 해당 단계에서 최대 3문항을 뽑고, `lesson: true`를 지정하면 각 단계에서 무작위 한 문항씩 뽑아 1~10단계 순서로 진행한다. 5분 수업에서는 정답 제출 시간 30초가 매 라운드 보장되며, 시간이 지나 결과가 표시되면 교사가 다음 라운드를 시작한다. 5분 수업의 힌트 간격 설정은 30초 미만이다.
+
+교실 방 생성은 기존 교사 세션과 CSRF 검증을 거친다. 학생은 방 코드와 닉네임으로 참가한다. 방 상태와 학생별 점수는 별도의 Durable Object에 보관하고 생성 3시간 뒤 정리한다. 같은 모드의 공개 연습용 문항은 교실용 문항과 별도로 관리한다.
+
 ## 방 설정과 게임 모드
 
 교사는 방을 만들 때 제한 시간을 1분, 3분, 5분, 7분, 10분 중에서 고를 수 있다.

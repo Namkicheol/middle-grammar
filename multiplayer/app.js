@@ -1294,6 +1294,7 @@ function roleChooser() {
         </button>
         <p class="teacher-access-note">처음 이용하면 교사 가입 · 기존 계정은 바로 로그인</p>
       </div>
+      <a class="entry-creator-link" href="./picture-word/">사진 속 한 단어 <span aria-hidden="true">→</span></a>
       <a class="entry-creator-link" href="./creator.html">내 문제로 게임 만들기 <span aria-hidden="true">↗</span></a>
       ${state.teacherSession?.teacher?.role === "admin" ? `<a class="entry-creator-link" href="./admin.html">교사 계정 관리 →</a>` : ""}
       ${state.roomCode ? `

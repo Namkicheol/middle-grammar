@@ -1,0 +1,602 @@
+const app = document.querySelector("#app");
+const API = "/api/picture-word/rooms";
+const roomErrors = {
+  ROOM_NOT_FOUND: "방을 찾을 수 없어요. 방 번호를 다시 확인해 주세요.",
+  GAME_STARTED: "이미 시작한 게임이에요.",
+  NO_PLAYERS: "학생이 한 명 이상 들어오면 시작할 수 있어요.",
+  ROOM_FULL: "이 방의 참가 인원이 다 찼어요.",
+  NAME_TAKEN: "이미 사용 중인 별명이에요. 다른 별명을 입력해 주세요.",
+  INVALID_NAME: "한글, 영문, 숫자로 별명을 입력해 주세요.",
+  NO_ATTEMPTS_LEFT: "이번 라운드의 제출 횟수를 모두 썼어요.",
+  ROUND_NOT_ACTIVE: "이번 문제가 끝났어요.",
+  STALE_ROUND: "문제가 바뀌었어요. 새 화면에서 다시 제출해 주세요.",
+  DECK_UNAVAILABLE: "교실용 문제를 불러올 수 없어요.",
+};
+const workerOrigin = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:8787"
+  : "https://middle-grammar-multiplayer.obangti.workers.dev";
+const onWorker =
+  location.hostname.endsWith("workers.dev") ||
+  (["localhost", "127.0.0.1"].includes(location.hostname) &&
+    location.port === "8787");
+let mode = "",
+  state = null,
+  token = "",
+  deck = [],
+  solo = null,
+  selected = [],
+  busy = false,
+  showAnswer = false,
+  roomClockDelta = 0,
+  poller = null,
+  ticker = null,
+  message = "",
+  soloSeconds = 45;
+const esc = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const button = (label, action, cls = "") =>
+  `<button type="button" class="button ${cls}" data-action="${action}">${label}</button>`;
+function stopTimers() {
+  clearInterval(poller);
+  clearInterval(ticker);
+  poller = ticker = null;
+}
+function home() {
+  stopTimers();
+  mode = "";
+  state = null;
+  token = "";
+  selected = [];
+  showAnswer = false;
+  message = "";
+  app.innerHTML = `
+    <section class="hero">
+      <div>
+        <h1 class="hero-title">그림 넷,<br><em>단어 하나.</em></h1>
+        <p class="lead">네 그림이 가리키는 영어 단어를 맞혀 봐요.</p>
+      </div>
+      <div class="hero-art" role="img" aria-label="초록 사과, 고사리, 브로콜리, 초록 신호등"><span></span><span></span><span></span><span></span></div>
+    </section>
+    <div class="modes">
+      <section class="card classroom-mode">
+        <h2>함께 풀기</h2>
+        <p>선생님이 알려 준 방 번호로 들어가요.</p>
+        ${button("코드로 입장하기", "join-form", "orange")}
+        ${button("선생님 방 만들기", "host-form", "ghost")}
+      </section>
+      <section class="card solo-mode">
+        <h2>혼자 연습하기</h2>
+        <p>원하는 단계를 골라 내 속도로 풀어요.</p>
+        ${button("혼자 시작하기", "solo-stages")}
+      </section>
+    </div>`;
+}
+function formPage(kind) {
+  if (!onWorker) {
+    location.href =
+      workerOrigin +
+      "/multiplayer/picture-word/" +
+      (kind === "join"
+        ? location.search.includes("room=")
+          ? location.search
+          : "?join=1"
+        : "?teacher=1");
+    return;
+  }
+  message = "";
+  if (kind === "join") {
+    app.innerHTML = `<div class="eyebrow">JOIN A ROOM</div><h1 class="section-title">친구들과 함께</h1><p class="sub">선생님이 알려 준 방 번호와 별명을 입력해요.</p><form id="join-form" class="card"><label class="field">방 번호<input name="code" required autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" value="${esc(new URLSearchParams(location.search).get("room") || "")}" placeholder="숫자 6자리"></label><label class="field">별명<input name="name" required maxlength="20" autocomplete="nickname" placeholder="별명 입력"></label><div class="error hidden" id="form-error" role="alert"></div><button class="button orange">입장하기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
+  } else {
+    app.innerHTML = `<div class="eyebrow">HOST A GAME</div><h1 class="section-title">우리 반 게임 만들기</h1><p class="sub">수업에 맞는 방식을 골라 주세요.</p><form id="host-form" class="card"><label class="field">게임 방식<select name="gameMode"><option value="lesson">5분 수업 · 단계별 1문제</option><option value="mixed">전체 섞기</option><option value="level">단계 집중 · 3문제</option></select></label><p id="lesson-info">1~10단계에서 한 문제씩, 문제당 30초예요. 각 문제 후 선생님이 다음 문제를 열어요.</p><label class="field hidden" id="level-field">단계 선택<select name="level">${Array.from({length:10}, (_, i) => `<option value="${i + 1}">${i + 1}단계</option>`).join("")}</select></label><div class="settings-grid hidden" id="round-settings"><label class="field" id="rounds-field">라운드 수<select name="rounds"><option>5</option><option>3</option><option>8</option><option>12</option><option>16</option><option>20</option></select></label><label class="field">문제당 시간<select name="roundSeconds"><option value="45">45초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option></select></label></div><label class="field">힌트 방식<select name="hintMode"><option value="manual">선생님이 직접 공개</option><option value="auto">일정 시간마다 자동 공개</option></select></label><label class="field hidden" id="interval-field">힌트 간격<select name="hintIntervalSeconds"><option value="10">10초</option><option value="5">5초</option><option value="15">15초</option><option value="20">20초</option></select></label><div class="error hidden" id="form-error"></div><button class="button orange">방 만들기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
+  }
+}
+async function request(path = "", options = {}, teacher = false) {
+  const headers = { "Content-Type": "application/json" };
+  if (
+    (teacher || (mode === "room" && state?.role === "teacher")) &&
+    ["localhost", "127.0.0.1", "::1"].includes(location.hostname)
+  )
+    headers["X-Dev-Teacher-Email"] = "teacher@local.test";
+  if (token && !teacher) headers.Authorization = `Bearer ${token}`;
+  if (teacher) {
+    const session = await fetch("/api/auth/session", {
+      credentials: "same-origin",
+      headers,
+    }).then((r) => r.json());
+    if (
+      !session.authenticated &&
+      !["localhost", "127.0.0.1", "::1"].includes(location.hostname)
+    ) {
+      location.href =
+        "/api/auth/google/start?" +
+        new URLSearchParams({
+          returnTo: "/multiplayer/picture-word/?teacher=1",
+        });
+      throw new Error("교사 로그인 후 다시 시도해 주세요.");
+    }
+    if (session.csrfToken) headers["X-CSRF-Token"] = session.csrfToken;
+  }
+  const res = await fetch(API + path, {
+    credentials: "same-origin",
+    ...options,
+    headers,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok)
+    throw new Error(
+      roomErrors[data.error] || "요청을 처리하지 못했어요. 다시 시도해 주세요.",
+    );
+  return data;
+}
+function errorText(err) {
+  const e = document.querySelector("#form-error");
+  if (e) {
+    e.textContent = err.message;
+    e.classList.remove("hidden");
+  } else {
+    message = err.message;
+    render();
+  }
+}
+function roomPath(action = "") {
+  return `/${encodeURIComponent(state.code)}${action ? "/" + action : ""}`;
+}
+function setRoomState(next) {
+  state = next;
+  roomClockDelta = Date.now() - next.serverNow;
+}
+function startPolling() {
+  clearInterval(poller);
+  poller = setInterval(async () => {
+    if (busy || !state) return;
+    const previous = state;
+    try {
+      const fresh = await request(roomPath());
+      if (mode !== "room" || busy || state !== previous) return;
+      const changed =
+        JSON.stringify({ ...fresh, serverNow: 0 }) !==
+        JSON.stringify({ ...state, serverNow: 0 });
+      if (fresh.roundNumber !== state.roundNumber) {
+        selected = [];
+        showAnswer = false;
+      } else if (fresh.puzzle?.hint !== state.puzzle?.hint && fresh.puzzle) {
+        applyHintToSelection(fresh.puzzle, fresh.puzzle.hint);
+      }
+      const focused = document.activeElement;
+      const focusSelector = focused?.dataset?.action
+        ? `[data-action="${focused.dataset.action}"]`
+        : focused?.dataset?.letter !== undefined
+          ? `[data-letter="${focused.dataset.letter}"]`
+          : null;
+      setRoomState(fresh);
+      if (changed) {
+        render();
+        if (focusSelector)
+          app.querySelector(focusSelector)?.focus({ preventScroll: true });
+      }
+    } catch (e) {
+      if (mode !== "room" || busy || state !== previous) return;
+      message = e.message;
+      render();
+    }
+  }, 2000);
+  clearInterval(ticker);
+  ticker = setInterval(updateTimer, 250);
+}
+function updateTimer() {
+  const el = document.querySelector("#timer");
+  if (!el) return;
+  const end = mode === "solo" ? solo.deadline : state.deadline + roomClockDelta;
+  const untimed = mode === "solo" && solo.deadline === null;
+  const seconds = untimed ? null : Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  el.textContent = untimed ? "시간 제한 없음" : `${seconds}초`;
+  el.classList.toggle("urgent", !untimed && seconds <= 10);
+  if (mode === "solo") {
+    const hint = document.querySelector("#solo-hint");
+    if (hint) {
+      const wait = Math.max(0, Math.ceil((solo.nextHint - Date.now()) / 1000));
+      const usedAll = solo.prefix.length >= deck[solo.index].answer.length - 1;
+      hint.disabled = wait > 0 || usedAll;
+      hint.textContent = usedAll ? "힌트 모두 사용" : wait > 0 ? `힌트까지 ${wait}초` : "힌트 보기";
+    }
+  }
+  if (mode === "solo" && !untimed && seconds <= 0 && !solo.ended) {
+    solo.ended = true;
+    solo.won = false;
+    render();
+  }
+}
+function photos(p) {
+  return `<div class="photo-grid" role="group" aria-label="공통 단어를 가리키는 그림 네 장">${[0, 1, 2, 3].map((i) => `<div class="photo" role="img" aria-label="${esc(p.clues?.[i] || `그림 ${i + 1}`)}" style="background-image:url('${esc(p.sheet)}')"></div>`).join("")}</div>`;
+}
+function reservedTiles(chars, prefix) {
+  const reserved = [];
+  for (const char of prefix) {
+    const i = chars.findIndex(
+      (c, index) =>
+        c.toUpperCase() === char.toUpperCase() && !reserved.includes(index),
+    );
+    if (i >= 0) reserved.push(i);
+  }
+  return reserved;
+}
+function applyHintToSelection(puzzle, prefix) {
+  const reserved = reservedTiles(Array.from(puzzle.letters), prefix);
+  const availableSlots = (puzzle.length || puzzle.answer.length) - prefix.length;
+  selected = selected.filter((index) => !reserved.includes(index)).slice(0, availableSlots);
+}
+function letters(p, prefix = "") {
+  const chars = Array.from(p.letters || "");
+  const reserved = reservedTiles(chars, prefix);
+  const len = p.length || p.answer?.length || chars.length;
+  return `<p class="prompt">그림 네 장의 공통 단어는?</p><div class="slots" aria-label="선택한 글자">${Array.from({ length: len }, (_, i) => `<span class="slot ${i < prefix.length ? "fixed" : ""}">${esc(i < prefix.length ? prefix[i] : chars[selected[i - prefix.length]] || "")}</span>`).join("")}</div><div class="letters">${chars.map((c, i) => `<button class="letter" type="button" data-letter="${i}" ${selected.includes(i) || reserved.includes(i) ? "disabled" : ""} aria-label="${esc(c)} 선택">${esc(c)}</button>`).join("")}</div><div class="tools"><button class="link-button" data-action="undo">한 글자 지우기</button><button class="link-button" data-action="clear">모두 지우기</button></div><div class="notice">${esc(message)}</div>${button("정답 제출", "submit", "orange")}`;
+}
+function leaderboard(list) {
+  return `<ol class="score-list">${(list || []).map((p) => `<li><span>${esc(p.rank)}위 &nbsp; ${esc(p.name)}</span><b>${esc(p.score)}점</b></li>`).join("")}</ol>`;
+}
+function render() {
+  if (mode === "solo") {
+    renderSolo();
+    return;
+  }
+  if (!state) return;
+  const s = state,
+    teacher = s.role === "teacher";
+  let html = `<div class="eyebrow">${teacher ? "TEACHER ROOM" : "CLASSROOM GAME"}</div>`;
+  if (s.phase === "lobby") {
+    html += `<h1 class="section-title">${teacher ? "학생들을 기다려요" : "입장 완료!"}</h1><p class="sub">${teacher ? "학생들에게 이 코드를 알려 주세요." : "선생님이 게임을 시작하면 문제가 나타나요."}</p><div class="card"><span class="eyebrow">ROOM CODE</span><div class="room-code">${esc(s.code)}</div>${teacher ? `<button type="button" class="link-button" data-action="copy-link">입장 링크 복사</button>` : ""}<div class="people">${s.players.map((p) => `<span class="person">${esc(p.name)}</span>`).join("") || '<span class="sub">아직 입장한 학생이 없어요.</span>'}</div><p>${s.players.length}명 입장 · ${s.settings.rounds}라운드 · 문제당 ${s.settings.roundSeconds}초</p>${teacher ? button("게임 시작", "start", "orange") : ""}</div>`;
+  } else if (s.phase === "round") {
+    const p = s.puzzle;
+    const progress = s.settings.lesson
+      ? `${p.level}단계 · 10단계 중`
+      : `${s.settings.level ? `${s.settings.level}단계 · ` : ""}${s.roundNumber} / ${s.settings.rounds}`;
+    html += `<div class="meta"><span class="pill">${progress}</span><span id="timer" class="timer"></span></div>${photos(p)}`;
+    if (teacher) {
+      const hintButton = s.settings.hintMode === "manual"
+        ? `<button type="button" class="button lime" data-action="hint" ${p.hint.length >= p.length - 1 ? "disabled" : ""}>첫 글자부터 하나 공개</button>`
+        : "";
+      html += `<p class="prompt">${s.solvedCount} / ${s.players.length}명 정답</p><div class="card"><h3>현재 공개된 힌트</h3><p>${esc(p.hint || "아직 공개된 글자가 없어요.")}</p>${hintButton}${s.settings.lesson ? "" : button("이번 문제 마치기", "end-round", "ghost")}${s.solution ? (showAnswer ? `<div class="answer">${esc(s.solution.answer)}</div><p>${esc(s.solution.meaning)}</p>` : button("정답 확인하기", "show-answer", "ghost")) : ""}</div>`;
+    } else if (s.me?.solved) {
+      const waiting = s.players.length - s.solvedCount;
+      const next = waiting ? `아직 ${waiting}명이 풀고 있어요.` : "시간이 끝나면 정답을 공개해요.";
+      html += `<div class="card"><h2>정답이에요! ✳</h2><p>${next}</p><b>현재 ${esc(s.me.score)}점</b></div>`;
+    } else html += letters(p, p.hint || "");
+  } else {
+    html += `<h1 class="section-title">${s.phase === "finished" ? "게임 끝!" : "이번 라운드 정답"}</h1><p class="sub">${s.phase === "finished" ? "모두 수고했어요. 최종 점수를 확인해요." : "네 그림의 공통 단어를 확인해요."}</p><div class="card">${s.solution ? `<div class="eyebrow">THE WORD</div><div class="answer">${esc(s.solution.answer)}</div><p>${esc(s.solution.meaning)}</p>` : ""}<h3>${s.phase === "finished" ? "최종 순위" : "현재 순위"}</h3>${leaderboard(s.leaderboard)}</div>${teacher && s.phase === "results" ? button(s.roundNumber >= s.settings.rounds ? "최종 결과 보기" : "다음 문제", "next", "orange") : ""}${s.phase === "finished" ? button("처음으로", "home", "ghost") : !teacher ? '<p class="hint-note">선생님이 다음 화면을 열 때까지 기다려 주세요.</p>' : ""}`;
+  }
+  app.innerHTML =
+    html +
+    (message && (s.phase !== "round" || teacher || s.me?.solved)
+      ? `<div class="notice" role="status">${esc(message)}</div>`
+      : "");
+  updateTimer();
+}
+const soloStageSize = 10;
+const soloStageCount = 30;
+const soloSeenByLevel = new Map();
+const unsavedSoloLevels = new Set();
+function readSoloScores(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+function soloBestKey() {
+  return `picture-word-level30-best-${soloSeconds}`;
+}
+function soloStages() {
+  stopTimers();
+  mode = "solo-stages";
+  const best = readSoloScores(soloBestKey());
+  const previous = readSoloScores(`picture-word-best-${soloSeconds}`);
+  const priorStages = readSoloScores(`picture-word-stage10-best-${soloSeconds}`);
+  const pastTen = [1, 2, 3].filter((i) => Number.isInteger(priorStages[i])).map(
+    (i) => `<li>${i}단계 · ${priorStages[i]} / 10</li>`
+  ).join("");
+  const history = Array.from({ length: 10 }, (_, i) => {
+    const score = previous[i + 1];
+    return Number.isInteger(score) && score >= 0 && score <= 3
+      ? `<li>${i + 1}단계 · ${score} / 3</li>` : "";
+  }).join("");
+  const times = [[30, "30초"], [45, "45초"], [60, "60초"], [0, "시간 제한 없음"]];
+  const options = times.map(([seconds, label]) =>
+    `<option value="${seconds}" ${soloSeconds === seconds ? "selected" : ""}>${label}</option>`
+  ).join("");
+  const stages = Array.from({ length: soloStageCount }, (_, i) => {
+    const level = i + 1;
+    const score = Number.isInteger(best[level]) ? `<small>최고 ${best[level]} / ${soloStageSize}</small>` : "";
+    return `<button type="button" class="stage" data-stage="${level}"><b>${level}단계</b>${score}</button>`;
+  }).join("");
+  app.innerHTML = `
+    <h1 class="section-title">혼자 연습하기</h1>
+    <p class="sub">한 판에 10문제예요. 같은 단계에 다시 도전하면 20문제를 모두 볼 때까지 새 문제가 나와요.</p>
+    <label class="field">문제당 시간<select id="solo-seconds">${options}</select></label>
+    <div class="stage-grid">${stages}</div>
+    ${pastTen ? `<details><summary>이전 3단계 코스 기록</summary><ul>${pastTen}</ul></details>` : ""}
+    ${history ? `<details><summary>이전 3문제 연습 기록</summary><ul>${history}</ul></details>` : ""}
+    <button class="link-button" data-action="home">← 처음으로</button>`;
+}
+async function startSolo(level) {
+  if (busy || level < 1 || level > soloStageCount) return;
+  busy = true;
+  try {
+    const res = await fetch("solo-deck.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error();
+    const all = await res.json();
+    const pool = all.filter((p) => p.level === level);
+    if (pool.length < soloStageSize) throw new Error();
+    deck = Array(soloStageSize);
+    mode = "solo";
+    solo = { level, pool, index: 0, wins: 0, prefix: "", ended: false, won: false };
+    selected = [];
+    message = "";
+    stopTimers();
+    ticker = setInterval(updateTimer, 250);
+    resetSoloRound();
+  } catch {
+    app.innerHTML = '<div class="error">문제를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</div>' + button("단계 선택", "solo-stages", "ghost");
+  } finally {
+    busy = false;
+  }
+}
+function saveSoloBest() {
+  try {
+    const best = readSoloScores(soloBestKey());
+    best[solo.level] = Math.max(best[solo.level] || 0, solo.wins);
+    localStorage.setItem(soloBestKey(), JSON.stringify(best));
+  } catch {}
+}
+function renderSolo() {
+  const p = deck[solo.index];
+  if (solo.complete) {
+    app.innerHTML = `<div class="eyebrow">PRACTICE COMPLETE</div><h1 class="section-title">${solo.level === soloStageCount ? "마지막 단계 완료!" : `${solo.level}단계 완료!`}</h1><p class="sub">10문제를 모두 풀었어요.</p><div class="card"><div class="eyebrow">YOUR SCORE</div><div class="answer">${solo.wins} / ${deck.length}</div><p>맞힌 문제</p></div>${solo.level < soloStageCount ? button("다음 단계 도전", "solo-next-stage", "orange") : ""}${button("이 단계 다시 하기", "solo-restart", "ghost")}${button("단계 선택", "solo-stages", "ghost")}`;
+    return;
+  }
+  if (solo.ended) {
+    app.innerHTML = `<div class="eyebrow">ROUND ${solo.index + 1} / ${deck.length}</div><h1 class="section-title">${solo.won ? "정답이에요! ✳" : "이번 단어는"}</h1><div class="card">${photos(p)}<div class="answer">${esc(p.answer)}</div><p>${esc(p.meaning)}</p></div>${button(solo.index === deck.length - 1 ? "결과 보기" : "다음 문제", "solo-next", "orange")}${!solo.won ? button("이 문제 다시 풀기", "solo-retry", "ghost") : ""}`;
+    return;
+  }
+  app.innerHTML = `<div class="meta"><span class="pill">${solo.level}단계 · ${solo.index + 1} / ${deck.length}</span><span id="timer" class="timer"></span></div>${photos(p)}${letters(p, solo.prefix)}<p class="hint-note">10초마다 첫 글자 힌트 하나를 열 수 있어요.</p><button type="button" class="button ghost" data-action="solo-hint" id="solo-hint" ${Date.now() < solo.nextHint || solo.prefix.length >= p.answer.length - 1 ? "disabled" : ""}>힌트 보기</button>`;
+  updateTimer();
+}
+function drawSoloPuzzle() {
+  const { level, pool } = solo;
+  const key = `picture-word-seen-${level}`;
+  let seen = soloSeenByLevel.get(level) || new Set();
+  try {
+    const stored = !unsavedSoloLevels.has(level) && JSON.parse(localStorage.getItem(key) || "null");
+    if (Array.isArray(stored)) seen = new Set(stored);
+  } catch {}
+  if (pool.every((p) => seen.has(p.id))) seen.clear();
+  const inSession = new Set(deck.filter(Boolean).map((p) => p.id));
+  const available = pool.filter((p) => !seen.has(p.id) && !inSession.has(p.id));
+  const puzzle = available[Math.floor(Math.random() * available.length)];
+  seen.add(puzzle.id);
+  soloSeenByLevel.set(level, seen);
+  try {
+    localStorage.setItem(key, JSON.stringify([...seen]));
+    unsavedSoloLevels.delete(level);
+  } catch {
+    unsavedSoloLevels.add(level);
+  }
+  return puzzle;
+}
+function resetSoloRound() {
+  if (!deck[solo.index]) deck[solo.index] = drawSoloPuzzle();
+  solo.deadline = soloSeconds ? Date.now() + soloSeconds * 1000 : null;
+  solo.nextHint = Date.now() + 10000;
+  solo.prefix = "";
+  solo.ended = false;
+  solo.won = false;
+  selected = [];
+  message = "";
+  render();
+}
+app.addEventListener("change", (e) => {
+  if (e.target.id === "solo-seconds") {
+    soloSeconds = Number(e.target.value);
+    soloStages();
+    document.querySelector("#solo-seconds").focus({ preventScroll: true });
+  }
+  if (e.target.name === "gameMode") {
+    const lesson = e.target.value === "lesson", level = e.target.value === "level";
+    document.querySelector("#lesson-info").classList.toggle("hidden", !lesson);
+    document.querySelector("#level-field").classList.toggle("hidden", !level);
+    document.querySelector("#round-settings").classList.toggle("hidden", lesson);
+    document.querySelector("#rounds-field").classList.toggle("hidden", level);
+  }
+  if (e.target.name === "hintMode")
+    document
+      .querySelector("#interval-field")
+      .classList.toggle("hidden", e.target.value !== "auto");
+});
+app.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (busy) return;
+  busy = true;
+  try {
+    const data = Object.fromEntries(new FormData(e.target));
+    if (e.target.id === "join-form") {
+      const out = await request(
+        "/" + encodeURIComponent(data.code.trim().toUpperCase()) + "/join",
+        { method: "POST", body: JSON.stringify({ name: data.name.trim() }) },
+      );
+      token = out.playerToken;
+      setRoomState(out.state);
+      mode = "room";
+      selected = [];
+      render();
+      startPolling();
+    } else if (e.target.id === "host-form") {
+      const gameMode = data.gameMode;
+      delete data.gameMode;
+      if (gameMode === "lesson") { data.lesson = true; delete data.level; }
+      else if (gameMode === "level") { data.level = Number(data.level); data.rounds = 3; }
+      else delete data.level;
+      for (const k of ["rounds", "roundSeconds", "hintIntervalSeconds"])
+        data[k] = Number(data[k]);
+      setRoomState(await request(
+        "",
+        { method: "POST", body: JSON.stringify(data) },
+        true,
+      ));
+      mode = "room";
+      render();
+      startPolling();
+    }
+  } catch (err) {
+    errorText(err);
+  } finally {
+    busy = false;
+  }
+});
+app.addEventListener("click", async (e) => {
+  const target = e.target.closest("[data-action],[data-letter],[data-stage]");
+  if (!target) return;
+  if (target.dataset.stage) { await startSolo(Number(target.dataset.stage)); return; }
+  if (target.dataset.letter !== undefined) {
+    const prefix = mode === "solo" ? solo.prefix : state.puzzle.hint || "";
+    const p = mode === "solo" ? deck[solo.index] : state.puzzle;
+    if (selected.length < (p.length || p.answer?.length) - prefix.length)
+      selected.push(Number(target.dataset.letter));
+    message = "";
+    render();
+    return;
+  }
+  const a = target.dataset.action;
+  if (a === "home") {
+    history.replaceState(null, "", location.pathname);
+    home();
+    return;
+  }
+  if (a === "copy-link") {
+    try {
+      await navigator.clipboard.writeText(
+        location.origin +
+          location.pathname +
+          "?room=" +
+          encodeURIComponent(state.code),
+      );
+      message = "입장 링크를 복사했어요.";
+    } catch {
+      message = "방 코드를 학생들에게 알려 주세요.";
+    }
+    render();
+    return;
+  }
+  if (a === "join-form" || a === "host-form") {
+    formPage(a === "join-form" ? "join" : "host");
+    return;
+  }
+  if (a === "solo-stages") {
+    soloStages();
+    return;
+  }
+  if (a === "solo-restart" || a === "solo-next-stage") {
+    await startSolo(solo.level + (a === "solo-next-stage" ? 1 : 0));
+    return;
+  }
+  if (a === "show-answer") {
+    showAnswer = true;
+    render();
+    return;
+  }
+  if (a === "undo") {
+    selected.pop();
+    message = "";
+    render();
+    return;
+  }
+  if (a === "clear") {
+    selected = [];
+    message = "";
+    render();
+    return;
+  }
+  if (a === "solo-next") {
+    if (solo.index === deck.length - 1) {
+      solo.complete = true;
+      saveSoloBest();
+      render();
+    } else {
+      solo.index++;
+      resetSoloRound();
+    }
+    return;
+  }
+  if (a === "solo-retry") {
+    resetSoloRound();
+    return;
+  }
+  if (a === "solo-hint") {
+    if (Date.now() < solo.nextHint) {
+      message = `${Math.ceil((solo.nextHint - Date.now()) / 1000)}초 후 힌트를 볼 수 있어요.`;
+    } else if (solo.prefix.length < deck[solo.index].answer.length - 1) {
+      solo.prefix = deck[solo.index].answer.slice(0, solo.prefix.length + 1);
+      solo.nextHint = Date.now() + 10000;
+      applyHintToSelection(deck[solo.index], solo.prefix);
+      message = "";
+    }
+    render();
+    return;
+  }
+  if (busy) return;
+  busy = true;
+  try {
+    if (a === "submit") {
+      const p = mode === "solo" ? deck[solo.index] : state.puzzle;
+      const prefix = mode === "solo" ? solo.prefix : p.hint || "";
+      const answer = prefix + selected.map((i) => p.letters[i]).join("");
+      if (answer.length !== (p.length || p.answer.length)) {
+        message = "빈칸을 모두 채워 주세요.";
+        render();
+      } else if (mode === "solo") {
+        if (answer.toUpperCase() === p.answer.toUpperCase()) {
+          solo.won = true;
+          solo.ended = true;
+          solo.wins++;
+          message = "";
+        } else {
+          message = "아쉬워요! 다시 생각해 볼까요?";
+        }
+        render();
+      } else {
+        setRoomState(await request(roomPath("guess"), {
+          method: "POST",
+          body: JSON.stringify({ answer, roundNumber: state.roundNumber }),
+        }));
+        message = state.me?.solved ? "" : "아쉬워요! 다시 생각해 볼까요?";
+        selected = [];
+        render();
+      }
+    } else if (["start", "hint", "next", "end-round"].includes(a)) {
+      showAnswer = false;
+      setRoomState(await request(
+        roomPath(a),
+        {
+          method: "POST",
+          body: JSON.stringify({ roundNumber: state.roundNumber }),
+        },
+        true,
+      ));
+      selected = [];
+      message = "";
+      render();
+    }
+  } catch (err) {
+    errorText(err);
+  } finally {
+    busy = false;
+  }
+});
+home();
+const initial = new URLSearchParams(location.search);
+if (initial.has("room") || initial.has("join")) formPage("join");
+else if (initial.has("teacher")) formPage("host");

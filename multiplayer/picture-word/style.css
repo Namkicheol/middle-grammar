@@ -560,3 +560,7 @@ button:active:not(:disabled) { transform: translateY(2px); }
   }
   main:has(> .photo-grid) > .prompt { margin-top: 0; }
 }
+
+@media (min-width: 820px) and (max-height: 760px) {
+  main:has(> .photo-grid) > .photo-grid { max-width: calc(100dvh - 170px); justify-self: center; }
+}

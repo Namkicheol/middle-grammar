@@ -2,6 +2,14 @@
   'use strict';
   const root = document.getElementById('kart-app');
   const app = { race: null, mode: 'solo', options: null };
+  const heldItems = {
+    banana: { label: '바나나', icon: '🍌', toast: 'BANANA DROP!' },
+    missile: { label: '미사일', icon: '🚀', toast: 'MISSILE!' },
+    shield: { label: '방어막', icon: '🛡️', toast: 'SHIELD!' },
+    ice: { label: '빙결', icon: '❄️', toast: 'FREEZE!' },
+    cannon: { label: '대포', icon: '💥', toast: 'CANNON!' },
+    skyrocket: { label: '로켓 비행', icon: '🚀', toast: 'FLY!' }
+  };
   const $ = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };
   const fmt = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}.${Math.floor((seconds % 1) * 10)}`;
   const audio = (name) => window.KartAudio?.play?.(name);
@@ -193,8 +201,10 @@
         ui.time.textContent = fmt(state.elapsed); ui.meters.textContent = `${state.distance} / ${state.total} m`; ui.bar.style.width = `${state.distance / state.total * 100}%`;
         ui.item.textContent = state.boostStock ? `부스터 ×${state.boostStock}` : state.charge >= 3 ? '부스터 준비' : `${Math.round(state.charge / 3 * 100)}%`;
         ui.item.style.setProperty('--meter', `${Math.round(state.charge / 3 * 100)}%`);
-        ui.weapon.textContent = state.heldItem ? ({ banana: '바나나', missile: '미사일', shield: '방어막', ice: '빙결', cannon: '대포', skyrocket: '로켓 비행' }[state.heldItem]) : '아이템 없음';
-        ui.weapon.disabled = !state.heldItem;
+        const heldItem = heldItems[state.heldItem];
+        ui.weapon.textContent = heldItem?.label || '아이템 없음';
+        ui.weapon.dataset.itemIcon = heldItem?.icon || '';
+        ui.weapon.disabled = !heldItem;
         const missileCount = (state.missiles || 0) + (state.heldItem === 'missile' ? 1 : 0);
         ui.missile.textContent = `미사일 ${missileCount}`; ui.missile.disabled = !missileCount;
         const shieldCount = (state.shields || 0) + (state.heldItem === 'shield' ? 1 : 0);
@@ -264,8 +274,17 @@
     app.race = race;
     function choose(value) { if (pendingAnswer || !race.question) return; race.selectGateLane(race.question.opts.indexOf(value)); }
     function useItem() { if (race.useItem()) { audio('boost'); toast('BOOST!'); } }
-    function useWeapon(kind) { const item = kind || race.getState().heldItem; if (race.useWeapon(kind)) { if (!['ice','cannon','skyrocket'].includes(item)) audio(item === 'missile' ? 'missile' : 'item'); toast(kind === 'missile' ? 'MISSILE!' : kind === 'shield' ? 'SHIELD!' : kind === 'ice' ? 'FREEZE!' : kind === 'cannon' ? 'CANNON!' : kind === 'skyrocket' ? 'FLY!' : 'ITEM!'); }
-      else if ((['missile','ice','cannon'].includes(kind)) && (race.getState().heldItem === kind || (kind === 'missile' && race.getState().missiles))) toast('앞차가 있을 때 발사!'); }
+    function useWeapon(kind) {
+      const state = race.getState();
+      const item = kind || state.heldItem;
+      if (!item) return;
+      if (race.useWeapon(item)) {
+        if (!['ice','cannon','skyrocket'].includes(item)) audio(item === 'missile' ? 'missile' : 'item');
+        toast(heldItems[item].toast);
+      } else if (['missile','ice','cannon'].includes(item) && (state.heldItem === item || (item === 'missile' && state.missiles))) {
+        toast('앞차가 있을 때 발사!');
+      }
+    }
     ui.item.addEventListener('click', useItem); ui.weapon.addEventListener('click', () => useWeapon());
     ui.missile.addEventListener('click', () => useWeapon('missile')); ui.shield.addEventListener('click', () => useWeapon('shield')); ui.ice.addEventListener('click', () => useWeapon('ice')); ui.cannon.addEventListener('click', () => useWeapon('cannon')); ui.rocket.addEventListener('click', () => useWeapon('skyrocket'));
     document.getElementById('leave').addEventListener('click', () => { race.stop(); window.KartAudio?.stopMusic?.(); showMenu(); });

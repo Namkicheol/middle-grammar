@@ -348,11 +348,17 @@ body .race-shell .control.weapon::before {
   transform: translateY(-50%);
 }
 
-body .race-shell #weapon::before,
 body .race-shell #kart-weapon::before,
-body .race-shell .controls .control:nth-child(2)::before {
+body .race-shell .controls .control:nth-child(2):not(#weapon)::before {
   background-image: url("assets/art/race-items-atlas.webp");
   background-position: 0 center;
+}
+
+body .race-shell #weapon::before {
+  content: attr(data-item-icon);
+  background: none;
+  font-size: 18px;
+  line-height: 23px;
 }
 
 body .race-shell #missile::before,

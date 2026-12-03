@@ -1322,8 +1322,8 @@ function studentJoinView() {
           <p id="room-help" class="muted">선생님 화면이나 QR 링크에서 번호를 확인하세요.</p>
         </div>
         <div class="field">
-          <label for="nickname">Name</label>
-          <input id="nickname" name="nickname" maxlength="20" autocomplete="off" placeholder="Name" required>
+          <label for="nickname">별명</label>
+          <input id="nickname" name="nickname" maxlength="20" autocomplete="off" placeholder="별명" required>
         </div>
         <fieldset class="kart-join-choice" id="kart-join-choice" ${kartJoinMode === "grammar_kart" ? "" : "hidden"}><legend>내 카트 만들기</legend><div class="kart-join-custom"><canvas id="kart-join-preview" width="180" height="180" aria-label="선택한 카트 미리보기"></canvas><div><span>디자인</span><div class="kart-join-design">${[["teal","NEON"],["red","BLAZE"],["yellow","BOLT"]].map(([id,label]) => `<button type="button" data-kart-design="${id}" aria-pressed="${kartJoinDesign === id}">${label}</button>`).join("")}</div><span>색상</span><div class="kart-join-colors">${Object.keys(kartPaint).map(id => `<button type="button" data-kart-color="${id}" aria-label="${id}" aria-pressed="${kartJoinColor === id}" style="--kart-paint:${kartPaint[id]}"></button>`).join("")}</div></div></div><p>디자인과 색상은 외형만 바뀌며 속도는 같아요.</p></fieldset>
         <button class="primary-button" type="submit" ${state.busy ? "disabled" : ""}>${state.busy ? "들어가는 중…" : "게임방 참가하기"}</button>
@@ -2978,7 +2978,7 @@ async function joinRoom(event) {
     return;
   }
   if (!nickname) {
-    setStatus("Name을 입력해 주세요.", "error");
+    setStatus("별명을 입력해 주세요.", "error");
     document.querySelector("#nickname")?.focus();
     return;
   }
@@ -2997,7 +2997,21 @@ async function joinRoom(event) {
   }
   setStatus("게임방을 확인하고 있어요…");
   try {
-    const roomPreview = kartJoinMode ? null : await roomApi.getRoomState(code);
+    let roomPreview = null;
+    if (!kartJoinMode) {
+      try {
+        roomPreview = await roomApi.getRoomState(code);
+      } catch (error) {
+        if (error.status !== 404) throw error;
+        const pictureResponse = await fetch(`/api/picture-word/rooms/${encodeURIComponent(code)}`, { credentials: "same-origin", cache: "no-store" });
+        if (!pictureResponse.ok) throw error;
+        const pictureRoom = await pictureResponse.json();
+        if (pictureRoom.code !== code) throw error;
+        try { sessionStorage.setItem("mg_picture_word_join", JSON.stringify({ code, name: nickname })); } catch (_) {}
+        location.assign(`./picture-word/?room=${encodeURIComponent(code)}`);
+        return;
+      }
+    }
     const selectedMode = kartJoinMode || roomPreview?.mode || roomPreview?.state?.mode;
     if (selectedMode === "grammar_kart" && kartJoinMode !== "grammar_kart") {
       kartJoinMode = "grammar_kart";

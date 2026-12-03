@@ -1,20 +1,21 @@
 (function () {
   var _injected = false;
 
-  function storageKey() {
-    return 'mg_score_' + location.pathname;
+  function storageKey(scope) {
+    if (!scope) return 'mg_score_' + location.pathname;
+    return 'mg_score_' + location.pathname.replace(/\/index\.html$/, '/') + ':' + scope;
   }
 
-  function getBest() {
-    try { var d = localStorage.getItem(storageKey()); return d ? JSON.parse(d) : null; }
+  function getBest(scope) {
+    try { var d = localStorage.getItem(storageKey(scope)); return d ? JSON.parse(d) : null; }
     catch (e) { return null; }
   }
 
-  function saveBest(sc, correct, total) {
+  function saveBest(sc, correct, total, scope) {
     try {
-      var prev = getBest();
-      if (!prev || sc >= prev.sc) {
-        localStorage.setItem(storageKey(), JSON.stringify({
+      var prev = getBest(scope);
+      if (!prev || sc > prev.sc) {
+        localStorage.setItem(storageKey(scope), JSON.stringify({
           sc: sc, correct: correct, total: total,
           date: new Date().toLocaleDateString('ko-KR')
         }));
@@ -251,6 +252,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    if (document.body.hasAttribute('data-hide-score-badge')) return;
     var prev = getBest();
     if (!prev) return;
     injectCSS();
@@ -263,9 +265,10 @@
   window.showScorePopup = function (correct, total, opts) {
     injectCSS();
     opts = opts || {};
-    var prev = getBest();
+    var scope = opts.recordScope;
+    var prev = getBest(scope);
     var sc = total > 0 ? Math.round(correct / total * 100) : 0;
-    var isNew = saveBest(sc, correct, total);
+    var isNew = saveBest(sc, correct, total, scope);
     var wrongItems = collectWrongItems(opts);
 
     var emoji, title;

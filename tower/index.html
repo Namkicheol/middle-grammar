@@ -1133,7 +1133,7 @@ function redirectToHub(){
 if(!classroomOn()&&!validUnitParam){redirectToHub();}
 buildUnitChips();
 refreshGate();
-if(!classroomOn()&&validUnitParam){startRun(gateMode);}
+if(!classroomOn()&&validUnitParam){document.documentElement.removeAttribute('data-solo-launch');}
 if(classroomOn()){
   classroom.onFinish(stopForClassroomFinish);
   classroom.ready.then(()=>{if(!classroomFinished)startRun(gateMode);}).catch(()=>{

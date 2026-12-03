@@ -1,8 +1,11 @@
 const app = document.querySelector("#app");
 const API = "/api/picture-word/rooms";
+const STUDENT_SESSION = "mg_picture_word_student";
+const JOIN_HANDOFF = "mg_picture_word_join";
 const roomErrors = {
   ROOM_NOT_FOUND: "방을 찾을 수 없어요. 방 번호를 다시 확인해 주세요.",
   GAME_STARTED: "이미 시작한 게임이에요.",
+  PLAYER_TOKEN_INVALID: "참가 정보가 만료됐어요. 선생님에게 새 방 번호를 확인해 주세요.",
   NO_PLAYERS: "학생이 한 명 이상 들어오면 시작할 수 있어요.",
   ROOM_FULL: "이 방의 참가 인원이 다 찼어요.",
   NAME_TAKEN: "이미 사용 중인 별명이에요. 다른 별명을 입력해 주세요.",
@@ -46,6 +49,18 @@ function stopTimers() {
   clearInterval(poller);
   clearInterval(ticker);
   poller = ticker = null;
+}
+function readSession(key) {
+  try {
+    return JSON.parse(sessionStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+function clearSession(key) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
 }
 function home() {
   stopTimers();
@@ -91,7 +106,11 @@ function formPage(kind) {
   }
   message = "";
   if (kind === "join") {
-    app.innerHTML = `<div class="eyebrow">JOIN A ROOM</div><h1 class="section-title">친구들과 함께</h1><p class="sub">선생님이 알려 준 방 번호와 별명을 입력해요.</p><form id="join-form" class="card"><label class="field">방 번호<input name="code" required autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" value="${esc(new URLSearchParams(location.search).get("room") || "")}" placeholder="숫자 6자리"></label><label class="field">별명<input name="name" required maxlength="20" autocomplete="nickname" placeholder="별명 입력"></label><div class="error hidden" id="form-error" role="alert"></div><button class="button orange">입장하기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
+    const code = new URLSearchParams(location.search).get("room") || "";
+    const handoff = readSession(JOIN_HANDOFF);
+    const name = handoff?.code === code ? handoff.name : "";
+    if (handoff?.code === code) clearSession(JOIN_HANDOFF);
+    app.innerHTML = `<div class="eyebrow">JOIN A ROOM</div><h1 class="section-title">친구들과 함께</h1><p class="sub">선생님이 알려 준 방 번호와 별명을 입력해요.</p><form id="join-form" class="card"><label class="field">방 번호<input name="code" required autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" value="${esc(code)}" placeholder="숫자 6자리"></label><label class="field">별명<input name="name" required maxlength="20" autocomplete="nickname" value="${esc(name)}" placeholder="별명 입력"></label><div class="error hidden" id="form-error" role="alert"></div><button class="button orange">입장하기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
   } else {
     app.innerHTML = `<div class="eyebrow">HOST A GAME</div><h1 class="section-title">우리 반 게임 만들기</h1><p class="sub">수업에 맞는 방식을 골라 주세요.</p><form id="host-form" class="card"><label class="field">게임 방식<select name="gameMode"><option value="lesson">5분 수업 · 단계별 1문제</option><option value="mixed">전체 섞기</option><option value="level">단계 집중 · 3문제</option></select></label><p id="lesson-info">1~10단계에서 한 문제씩, 문제당 30초예요. 각 문제 후 선생님이 다음 문제를 열어요.</p><label class="field hidden" id="level-field">단계 선택<select name="level">${Array.from({length:10}, (_, i) => `<option value="${i + 1}">${i + 1}단계</option>`).join("")}</select></label><div class="settings-grid hidden" id="round-settings"><label class="field" id="rounds-field">라운드 수<select name="rounds"><option>5</option><option>3</option><option>8</option><option>12</option><option>16</option><option>20</option></select></label><label class="field">문제당 시간<select name="roundSeconds"><option value="45">45초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option></select></label></div><label class="field">힌트 방식<select name="hintMode"><option value="manual">선생님이 직접 공개</option><option value="auto">일정 시간마다 자동 공개</option></select></label><label class="field hidden" id="interval-field">힌트 간격<select name="hintIntervalSeconds"><option value="10">10초</option><option value="5">5초</option><option value="15">15초</option><option value="20">20초</option></select></label><div class="error hidden" id="form-error"></div><button class="button orange">방 만들기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
   }
@@ -128,10 +147,13 @@ async function request(path = "", options = {}, teacher = false) {
     headers,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok)
-    throw new Error(
+  if (!res.ok) {
+    const error = new Error(
       roomErrors[data.error] || "요청을 처리하지 못했어요. 다시 시도해 주세요.",
     );
+    error.code = data.error;
+    throw error;
+  }
   return data;
 }
 function errorText(err) {
@@ -150,6 +172,46 @@ function roomPath(action = "") {
 function setRoomState(next) {
   state = next;
   roomClockDelta = Date.now() - next.serverNow;
+}
+function enterRoom(next) {
+  setRoomState(next);
+  mode = "room";
+  selected = [];
+  showAnswer = false;
+  message = "";
+  render();
+  startPolling();
+}
+async function resumeStudent(code) {
+  const session = readSession(STUDENT_SESSION);
+  if (!onWorker || !/^\d{6}$/.test(code || "") || session?.code !== code || !session.token) {
+    formPage("join");
+    return;
+  }
+  if (busy) return;
+  busy = true;
+  token = session.token;
+  app.innerHTML = '<section class="card"><p role="status">교실전에 다시 연결하는 중이에요.</p></section>';
+  try {
+    const next = await request("/" + encodeURIComponent(code));
+    if (next.role !== "player") {
+      const error = new Error(roomErrors.PLAYER_TOKEN_INVALID);
+      error.code = "PLAYER_TOKEN_INVALID";
+      throw error;
+    }
+    enterRoom(next);
+  } catch (err) {
+    token = "";
+    if (err.code === "ROOM_NOT_FOUND" || err.code === "PLAYER_TOKEN_INVALID") {
+      clearSession(STUDENT_SESSION);
+      formPage("join");
+      errorText(err);
+    } else {
+      app.innerHTML = `<section class="card"><p role="alert">교실전에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p>${button("다시 연결", "resume", "orange")}${button("처음으로", "home", "ghost")}</section>`;
+    }
+  } finally {
+    busy = false;
+  }
 }
 function startPolling() {
   clearInterval(poller);
@@ -429,11 +491,12 @@ app.addEventListener("submit", async (e) => {
         { method: "POST", body: JSON.stringify({ name: data.name.trim() }) },
       );
       token = out.playerToken;
-      setRoomState(out.state);
-      mode = "room";
-      selected = [];
-      render();
-      startPolling();
+      const code = out.state.code;
+      try {
+        sessionStorage.setItem(STUDENT_SESSION, JSON.stringify({ code, token }));
+      } catch {}
+      history.replaceState(null, "", location.pathname + "?" + new URLSearchParams({ room: code }));
+      enterRoom(out.state);
     } else if (e.target.id === "host-form") {
       const gameMode = data.gameMode;
       delete data.gameMode;
@@ -442,14 +505,11 @@ app.addEventListener("submit", async (e) => {
       else delete data.level;
       for (const k of ["rounds", "roundSeconds", "hintIntervalSeconds"])
         data[k] = Number(data[k]);
-      setRoomState(await request(
+      enterRoom(await request(
         "",
         { method: "POST", body: JSON.stringify(data) },
         true,
       ));
-      mode = "room";
-      render();
-      startPolling();
     }
   } catch (err) {
     errorText(err);
@@ -471,7 +531,12 @@ app.addEventListener("click", async (e) => {
     return;
   }
   const a = target.dataset.action;
+  if (a === "resume") {
+    await resumeStudent(new URLSearchParams(location.search).get("room"));
+    return;
+  }
   if (a === "home") {
+    if (mode === "room" && state?.role === "player") clearSession(STUDENT_SESSION);
     history.replaceState(null, "", location.pathname);
     home();
     return;
@@ -598,5 +663,6 @@ app.addEventListener("click", async (e) => {
 });
 home();
 const initial = new URLSearchParams(location.search);
-if (initial.has("room") || initial.has("join")) formPage("join");
+if (initial.has("room")) resumeStudent(initial.get("room"));
+else if (initial.has("join")) formPage("join");
 else if (initial.has("teacher")) formPage("host");

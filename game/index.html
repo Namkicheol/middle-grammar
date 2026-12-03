@@ -758,7 +758,9 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
 #game-screen #next-bubble-preview .nb-label{color:#dbfeff;font-size:.62rem;font-weight:650;letter-spacing:.08em;text-shadow:none}
 #quiz-overlay{background:#05294dcc;backdrop-filter:blur(4px)}
 #quiz-overlay #quiz-box{
-  max-width:410px;
+  max-width:480px;
+  max-height:100%;
+  overflow-y:auto;
   padding:18px;
   border:1px solid #9ce4e5;
   border-radius:20px;
@@ -766,10 +768,12 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
   box-shadow:0 20px 45px #03284f66;
 }
 #quiz-overlay #quiz-box::before{display:none}
+#quiz-overlay #quiz-box .quiz-projection{min-height:0;padding:clamp(14px,4vh,26px) clamp(18px,4vw,30px)}
 #quiz-overlay .quiz-chain{color:#1769aa;font-weight:650}
 #quiz-overlay .quiz-q{color:#123b5d;font-weight:650}
 #quiz-overlay .quiz-kor{color:#315f6d;background:#def7f5;border-color:#b8e5e2;font-weight:500}
-#quiz-overlay .quiz-opt{min-height:48px;border-radius:12px;font-weight:600}
+#quiz-overlay #quiz-opts{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:7px}
+#quiz-overlay .quiz-opt{min-height:54px;padding:22px 8px 10px;border-radius:12px;font-size:clamp(1rem,2.2vw,1.25rem);font-weight:600;overflow-wrap:break-word}
 #quiz-overlay .quiz-opt:nth-child(4n+1),#quiz-overlay .quiz-opt:nth-child(4n+2),#quiz-overlay .quiz-opt:nth-child(4n){color:#fffaf0;text-shadow:0 2px 3px #071c2c88}
 #quiz-overlay .quiz-opt:nth-child(4n+3){color:#17324b;text-shadow:0 1px 1px #fff8}
 #quiz-overlay .quiz-bonus{color:#16766c;font-weight:600}
@@ -788,6 +792,15 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
   #quiz-overlay{padding:12px}
   #quiz-overlay #quiz-box{padding:16px 14px}
   #quiz-overlay .quiz-opts{gap:7px}
+}
+@media(max-height:450px) and (orientation:landscape){
+  #quiz-overlay{padding:8px}
+  #quiz-overlay #quiz-box{padding:10px;gap:7px}
+  #quiz-overlay #quiz-box .quiz-projection{padding:12px 20px}
+  #quiz-overlay .quiz-q{font-size:1.2rem}
+  #quiz-overlay .quiz-kor{margin-bottom:6px}
+  #quiz-overlay .quiz-opt{min-height:46px;padding:17px 8px 7px}
+  #quiz-overlay .quiz-bonus{margin-top:0}
 }
 
 
@@ -880,11 +893,10 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
   #speed-screen .speed-options{gap:8px}
   #speed-screen .speed-opt{min-height:68px;padding:19px 8px 10px;font-size:1.25rem}
 }
-body:has(#speed-screen[style*="display: block"]) #sp-badge{display:none!important}
 </style>
 <link rel="stylesheet" href="../multiplayer/game-type.css">
 </head>
-<body>
+<body data-hide-score-badge>
 <div id="toast"></div>
 <div id="score-fx-layer"></div>
 <div id="landscape-warn">📱 세로 방향으로 돌려주세요!</div>
@@ -1249,7 +1261,7 @@ body:has(#speed-screen[style*="display: block"]) #sp-badge{display:none!importan
 
 <script src="./questions.js?v=verbs-20261124"></script>
 <script src="./solo-input.js"></script>
-<script src="../score-popup.js"></script>
+<script src="../score-popup.js?v=game-records-20261203"></script>
 <script src="../sounds.js"></script>
 <script src="./classroom-bridge.js"></script>
 <!-- Phaser는 보스전에서만 쓰여 첫 페인트를 막을 필요가 없다. 아래 인라인 스크립트에서 지연 로드한다. -->
@@ -1640,8 +1652,6 @@ function goStart() {
   document.getElementById('gameover-overlay').classList.remove('show');
   document.getElementById('quiz-overlay').classList.remove('show');
   document.getElementById('pause-overlay').classList.remove('show');
-  const scoreBadge = document.getElementById('sp-badge');
-  if (scoreBadge) scoreBadge.style.display = '';
   manualPause = false;
   updatePauseButton();
   renderUnitBestBadges();
@@ -1706,6 +1716,7 @@ function startSpeedQuiz(unitKey) {
   document.getElementById('game-screen').style.display = 'none';
   document.getElementById('boss-screen').style.display = 'none';
   document.getElementById('speed-screen').style.display = 'block';
+  window.scrollTo(0, 0);
   document.getElementById('gameover-overlay').classList.remove('show');
   document.getElementById('quiz-overlay').classList.remove('show');
   document.getElementById('pause-overlay').classList.remove('show');
@@ -1854,6 +1865,7 @@ function endSpeedQuiz(reason) {
   const title = reason === 'time' ? '시간 종료!' : '스피드 퀴즈 완료!';
   showToast(best.isNew ? '스피드 퀴즈 신기록!' : title, best.isNew ? 'ok' : '');
   showScorePopup(speedCorrect, speedTotal, {
+    recordScope: 'speed',
     nextText: '메인화면',
     onNextClick: goStart,
     wrongItems: speedWrongItems
@@ -3679,6 +3691,7 @@ function endBossBattle(clear, reason) {
   renderUnitBestBadges();
   showToast(clear ? (best.isNew ? '보스전 신기록!' : '보스 클리어!') : '보스전 종료', clear ? 'ok' : 'ng');
   showScorePopup(bossCorrect, bossTotal, {
+    recordScope: 'boss',
     nextText: '메인화면',
     onNextClick: goStart,
     wrongItems: bossWrongItems
@@ -3874,8 +3887,6 @@ async function startGame(unitKey, stage) {
   clearBossTimer();
   clearSpeedTimer();
   closeScorePopupOverlay();
-  const scoreBadge = document.getElementById('sp-badge');
-  if (scoreBadge) scoreBadge.style.display = 'none';
   currentUnit = unitKey;
   currentStage = Math.max(1, Math.min(MAX_STAGE, stage || 1));
   questionPool = stageQuestions(unitKey, currentStage);
@@ -4358,27 +4369,16 @@ function snapBubble(b, isMain) {
       grid[r][c] = null;
     });
 
-    const connected = findConnectedToTop();
-    const orphans = [];
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        if (grid[r][c] && !connected.has(r * 100 + c)) {
-          const color = grid[r][c] === '__angel__' ? '#fffde7' : grid[r][c];
-          orphans.push({ x: cellX(r,c), y: cellY(r), color, vy: 4 + Math.random() * 3, progress: 0 });
-          grid[r][c] = null;
-        }
-      }
-    }
-    fallingBubbles.push(...orphans);
+    const dropped = dropDisconnectedBubbles();
 
     const feverActive = feverPops > 0;
-    const bombScore = Math.round((blasted.length * 30 + orphans.length * 12) * (feverActive ? 1.5 : 1));
+    const bombScore = Math.round((blasted.length * 30 + dropped * 12) * (feverActive ? 1.5 : 1));
     if (feverActive) feverPops--;
     gameScore += bombScore;
     updateHUD();
     playPop();
     showScoreFx(`💣 BOOM! +${bombScore}`, 'combo');
-    showToast(`💣 ${blasted.length + orphans.length}개 제거! +${bombScore}점`, 'ok');
+    showToast(`💣 ${blasted.length + dropped}개 제거! +${bombScore}점`, 'ok');
 
     let anyBubble = false;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c]) anyBubble = true;
@@ -4408,6 +4408,7 @@ function snapBubble(b, isMain) {
       popAnimations.push({ x: cellX(ar,ac), y: cellY(ar), color: '#fffde7', progress: 0 });
       grid[ar][ac] = null;
     }
+    dropDisconnectedBubbles();
     const feverActive = isMain && feverPops > 0;
     const angelScore = Math.round(angelPops.length * 25 * (feverActive ? 1.5 : 1));
     if (feverActive) feverPops--;
@@ -4492,28 +4493,32 @@ function findConnectedToTop() {
   return visited;
 }
 
+function dropDisconnectedBubbles() {
+  const connected = findConnectedToTop();
+  let dropped = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (grid[r][c] && !connected.has(r*100+c)) {
+        const color = grid[r][c] === '__angel__' ? '#fffde7' : grid[r][c];
+        fallingBubbles.push({ x: cellX(r,c), y: cellY(r), color, vy: 4+Math.random()*3, progress: 0 });
+        grid[r][c] = null;
+        dropped++;
+      }
+    }
+  }
+  return dropped;
+}
+
 function popCluster(cluster, snapR, snapC, isMain) {
   // Animate pop
   for (const [r,c] of cluster) {
     popAnimations.push({ x: cellX(r,c), y: cellY(r), color: grid[r][c], progress: 0 });
     grid[r][c] = null;
   }
-
-  // Find orphans
-  const connected = findConnectedToTop();
-  const orphans = [];
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (grid[r][c] && !connected.has(r*100+c)) {
-        orphans.push({ x: cellX(r,c), y: cellY(r), color: grid[r][c], vy: 4+Math.random()*3, progress: 0 });
-        grid[r][c] = null;
-      }
-    }
-  }
-  fallingBubbles.push(...orphans);
+  const dropped = dropDisconnectedBubbles();
 
   // Score
-  const basePopScore = Math.round((cluster.length * 20 + orphans.length * 10) * stageConfig().scoreBonus);
+  const basePopScore = Math.round((cluster.length * 20 + dropped * 10) * stageConfig().scoreBonus);
   const feverActive = isMain && feverPops > 0;
   const multiplier = (1 + Math.min(answerStreak, 5) * 0.1) * (feverActive ? 1.5 : 1);
   const popScore = Math.round(basePopScore * multiplier);
@@ -4591,6 +4596,7 @@ function triggerGameOver(clear, reason, classroomEnded = false) {
 
     if (quizTotal > 0) {
       showScorePopup(quizCorrect, quizTotal, {
+        recordScope: classroomMode ? 'classroom-bubble' : 'bubble',
         nextText: hasNextStage ? `${currentStage + 1}단계로` : '메인화면',
         onNextClick: hasNextStage ? startNextStage : goStart,
         wrongItems: bubbleWrongItems

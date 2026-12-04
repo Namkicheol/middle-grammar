@@ -92,10 +92,10 @@ export function pictureWordSettings(body: Record<string, unknown>, deckSize: num
     (level !== undefined && (!integerBetween(level, 1, PICTURE_WORD_LEVEL_COUNT) || lesson))) return null;
   const { rounds: requestedRounds = level === undefined ? 5 : 3, roundSeconds: requestedSeconds = 45 } = body;
   const rounds = lesson ? PICTURE_WORD_LEVEL_COUNT : requestedRounds;
-  const roundSeconds = lesson ? LESSON_ROUND_SECONDS : requestedSeconds;
+  const roundSeconds = lesson ? body.lessonRoundSeconds ?? LESSON_ROUND_SECONDS : requestedSeconds;
   const maxRounds = lesson ? PICTURE_WORD_LEVEL_COUNT : level === undefined ? Math.min(20, deckSize) : 3;
   if (!integerBetween(rounds, 1, maxRounds) ||
-    !integerBetween(roundSeconds, 15, 120) ||
+    !integerBetween(roundSeconds, lesson ? 30 : 15, 120) ||
     (hintMode !== "manual" && hintMode !== "auto") ||
     !integerBetween(hintIntervalSeconds, 3, 60) ||
     ((lesson || hintMode === "auto") && hintIntervalSeconds >= roundSeconds)) return null;

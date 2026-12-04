@@ -148,6 +148,26 @@ describe("picture word classrooms", () => {
     expect(current).toMatchObject({ phase: "finished", roundNumber: 10 });
   });
 
+  it("avoids already shown puzzles and uses the selected lesson duration", async () => {
+    const unseen = leveledDeck.filter((_, i) => i % 3 === 2);
+    const history = leveledDeck.filter((_, i) => i % 3 !== 2).map(({ id }) => id);
+    for (const duration of [60, 90, 120]) {
+      const created = await request("", host, {
+        lesson: true, lessonRoundSeconds: duration, seenPuzzleIds: history,
+      }, leveledSecrets);
+      expect(created).toMatchObject({
+        status: 201, data: { settings: { rounds: 10, roundSeconds: duration, lesson: true } },
+      });
+      const room = `/${created.data.code}`;
+      await join(room, "Test");
+      const started = await request(`${room}/start`, host, {});
+      expect(started.data.puzzle.id).toBe(unseen[0].id);
+      expect(started.data.deadline - started.data.serverNow).toBe(duration * 1000);
+    }
+    expect(pictureWordSettings({ lesson: true, lessonRoundSeconds: 121 }, 30)).toBeNull();
+    expect(pictureWordSettings({ lesson: true, lessonRoundSeconds: 29 }, 30)).toBeNull();
+  });
+
   it("handles an absent or invalid classroom secret without providing an answer bank", async () => {
     for (const invalid of [undefined, "not json", "[]", JSON.stringify([{ ...deck[0], letters: "ABCD" }])]) {
       const result = await request("", host, { rounds: 1 }, { PICTURE_WORD_DECK_JSON: invalid });

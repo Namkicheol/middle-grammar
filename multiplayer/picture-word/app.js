@@ -43,6 +43,8 @@ const esc = (value) =>
         c
       ],
   );
+const LESSON_TIMES = { lesson: 30, "lesson-10": 60, "lesson-20": 120 };
+const CLASSROOM_SEEN = "pw-classroom-seen";
 const button = (label, action, cls = "") =>
   `<button type="button" class="button ${cls}" data-action="${action}">${label}</button>`;
 function stopTimers() {
@@ -63,6 +65,7 @@ function clearSession(key) {
   } catch {}
 }
 function home() {
+  globalThis.pictureWordMusic?.stop();
   stopTimers();
   mode = "";
   state = null;
@@ -112,7 +115,7 @@ function formPage(kind) {
     if (handoff?.code === code) clearSession(JOIN_HANDOFF);
     app.innerHTML = `<div class="eyebrow">JOIN A ROOM</div><h1 class="section-title">친구들과 함께</h1><p class="sub">선생님이 알려 준 방 번호와 별명을 입력해요.</p><form id="join-form" class="card"><label class="field">방 번호<input name="code" required autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" value="${esc(code)}" placeholder="숫자 6자리"></label><label class="field">별명<input name="name" required maxlength="20" autocomplete="nickname" value="${esc(name)}" placeholder="별명 입력"></label><div class="error hidden" id="form-error" role="alert"></div><button class="button orange">입장하기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
   } else {
-    app.innerHTML = `<div class="eyebrow">HOST A GAME</div><h1 class="section-title">우리 반 게임 만들기</h1><p class="sub">수업에 맞는 방식을 골라 주세요.</p><form id="host-form" class="card"><label class="field">게임 방식<select name="gameMode"><option value="lesson">5분 수업 · 단계별 1문제</option><option value="mixed">전체 섞기</option><option value="level">단계 집중 · 3문제</option></select></label><p id="lesson-info">1~10단계에서 한 문제씩, 문제당 30초예요. 각 문제 후 선생님이 다음 문제를 열어요.</p><label class="field hidden" id="level-field">단계 선택<select name="level">${Array.from({length:10}, (_, i) => `<option value="${i + 1}">${i + 1}단계</option>`).join("")}</select></label><div class="settings-grid hidden" id="round-settings"><label class="field" id="rounds-field">라운드 수<select name="rounds"><option>5</option><option>3</option><option>8</option><option>12</option><option>16</option><option>20</option></select></label><label class="field">문제당 시간<select name="roundSeconds"><option value="45">45초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option></select></label></div><label class="field">힌트 방식<select name="hintMode"><option value="manual">선생님이 직접 공개</option><option value="auto">일정 시간마다 자동 공개</option></select></label><label class="field hidden" id="interval-field">힌트 간격<select name="hintIntervalSeconds"><option value="10">10초</option><option value="5">5초</option><option value="15">15초</option><option value="20">20초</option></select></label><div class="error hidden" id="form-error"></div><button class="button orange">방 만들기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
+    app.innerHTML = `<div class="eyebrow">HOST A GAME</div><h1 class="section-title">우리 반 게임 만들기</h1><p class="sub">수업에 맞는 방식을 골라 주세요.</p><form id="host-form" class="card"><label class="field">게임 방식<select name="gameMode"><option value="lesson">5분 수업 · 총 10문제</option><option value="lesson-10">10분 수업 · 총 10문제</option><option value="lesson-20">20분 수업 · 총 10문제</option><option value="lesson-custom">단계별 수업 · 시간 직접 선택</option><option value="mixed">전체 섞기</option><option value="level">고른 단계에서 3문제</option></select></label><p id="lesson-info">쉬운 문제부터 어려운 문제까지 10문제를 풀어요. <span id="lesson-duration">한 문제에 30초예요. </span>선생님이 다음 문제를 열어요.</p><label class="field hidden" id="level-field">단계 선택<select name="level">${Array.from({length:10}, (_, i) => `<option value="${i + 1}">${i + 1}단계</option>`).join("")}</select></label><div class="settings-grid hidden" id="round-settings"><label class="field" id="rounds-field">라운드 수<select name="rounds"><option>5</option><option>3</option><option>8</option><option>12</option><option>16</option><option>20</option></select></label><label class="field">문제당 시간<select name="roundSeconds"><option value="45">45초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option></select></label></div><label class="field">힌트 방식<select name="hintMode"><option value="manual">선생님이 직접 공개</option><option value="auto">일정 시간마다 자동 공개</option></select></label><label class="field hidden" id="interval-field">힌트 간격<select name="hintIntervalSeconds"><option value="10">10초</option><option value="5">5초</option><option value="15">15초</option><option value="20">20초</option></select></label><div class="error hidden" id="form-error"></div><button class="button orange">방 만들기</button></form><button class="link-button" data-action="home">← 처음으로</button>`;
   }
 }
 async function request(path = "", options = {}, teacher = false) {
@@ -169,7 +172,30 @@ function errorText(err) {
 function roomPath(action = "") {
   return `/${encodeURIComponent(state.code)}${action ? "/" + action : ""}`;
 }
+function classroomSeen() {
+  const saved = readSoloScores(CLASSROOM_SEEN);
+  return Array.isArray(saved) ? saved : [];
+}
 function setRoomState(next) {
+  const sound = globalThis.pictureWordMusic;
+  const sameRoom = state?.code === next.code;
+  if (next.phase === "round") {
+    if (next.role === "teacher" && next.puzzle?.id && (!sameRoom || state.roundNumber !== next.roundNumber)) {
+      const id = next.puzzle.id;
+      try {
+        const seen = classroomSeen().filter((item) => item !== id);
+        localStorage.setItem(CLASSROOM_SEEN, JSON.stringify([...seen, id].slice(-1000)));
+      } catch {}
+    }
+    sound?.start(`room-${next.code}`, next.settings.level || next.puzzle?.level || 1, next.role === "teacher" ? "teacher" : "student");
+    if (sameRoom && state.roundNumber === next.roundNumber &&
+        (next.puzzle?.hint?.length || 0) > (state.puzzle?.hint?.length || 0)) {
+      sound?.feedback("hint");
+    }
+  } else if (next.phase === "finished") {
+    if (sameRoom && state.phase !== "finished") sound?.feedback("complete");
+    sound?.stop();
+  }
   state = next;
   roomClockDelta = Date.now() - next.serverNow;
 }
@@ -354,6 +380,7 @@ function soloBestKey() {
   return `picture-word-level30-best-${soloSeconds}`;
 }
 function soloStages() {
+  globalThis.pictureWordMusic?.stop();
   stopTimers();
   mode = "solo-stages";
   const best = readSoloScores(soloBestKey());
@@ -388,6 +415,7 @@ function soloStages() {
 async function startSolo(level) {
   if (busy || level < 1 || level > soloStageCount) return;
   busy = true;
+  globalThis.pictureWordMusic?.start(`solo-${level}`, level, "solo");
   try {
     const res = await fetch("solo-deck.json", { cache: "no-cache" });
     if (!res.ok) throw new Error();
@@ -403,6 +431,7 @@ async function startSolo(level) {
     ticker = setInterval(updateTimer, 250);
     resetSoloRound();
   } catch {
+    globalThis.pictureWordMusic?.stop();
     app.innerHTML = '<div class="error">문제를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</div>' + button("단계 선택", "solo-stages", "ghost");
   } finally {
     busy = false;
@@ -468,11 +497,17 @@ app.addEventListener("change", (e) => {
     document.querySelector("#solo-seconds").focus({ preventScroll: true });
   }
   if (e.target.name === "gameMode") {
-    const lesson = e.target.value === "lesson", level = e.target.value === "level";
+    const gameMode = e.target.value;
+    const fixedTime = LESSON_TIMES[gameMode];
+    const customLesson = gameMode === "lesson-custom";
+    const lesson = Boolean(fixedTime) || customLesson;
+    const level = gameMode === "level";
     document.querySelector("#lesson-info").classList.toggle("hidden", !lesson);
+    document.querySelector("#lesson-duration").textContent = fixedTime ? `한 문제에 ${fixedTime}초예요. ` : "";
     document.querySelector("#level-field").classList.toggle("hidden", !level);
-    document.querySelector("#round-settings").classList.toggle("hidden", lesson);
-    document.querySelector("#rounds-field").classList.toggle("hidden", level);
+    document.querySelector("#round-settings").classList.toggle("hidden", Boolean(fixedTime));
+    document.querySelector("#rounds-field").classList.toggle("hidden", level || lesson);
+    if (customLesson) document.querySelector('[name="roundSeconds"]').value = "60";
   }
   if (e.target.name === "hintMode")
     document
@@ -486,6 +521,7 @@ app.addEventListener("submit", async (e) => {
   try {
     const data = Object.fromEntries(new FormData(e.target));
     if (e.target.id === "join-form") {
+      globalThis.pictureWordMusic?.prepareStudentAudio();
       const out = await request(
         "/" + encodeURIComponent(data.code.trim().toUpperCase()) + "/join",
         { method: "POST", body: JSON.stringify({ name: data.name.trim() }) },
@@ -500,9 +536,16 @@ app.addEventListener("submit", async (e) => {
     } else if (e.target.id === "host-form") {
       const gameMode = data.gameMode;
       delete data.gameMode;
-      if (gameMode === "lesson") { data.lesson = true; delete data.level; }
-      else if (gameMode === "level") { data.level = Number(data.level); data.rounds = 3; }
-      else delete data.level;
+      const fixedTime = LESSON_TIMES[gameMode];
+      if (fixedTime || gameMode === "lesson-custom") {
+        data.lesson = true;
+        data.lessonRoundSeconds = fixedTime || Number(data.roundSeconds);
+        delete data.level;
+      } else if (gameMode === "level") {
+        data.level = Number(data.level);
+        data.rounds = 3;
+      } else delete data.level;
+      data.seenPuzzleIds = classroomSeen();
       for (const k of ["rounds", "roundSeconds", "hintIntervalSeconds"])
         data[k] = Number(data[k]);
       enterRoom(await request(
@@ -587,6 +630,8 @@ app.addEventListener("click", async (e) => {
   }
   if (a === "solo-next") {
     if (solo.index === deck.length - 1) {
+      globalThis.pictureWordMusic?.feedback("complete");
+      globalThis.pictureWordMusic?.stop();
       solo.complete = true;
       saveSoloBest();
       render();
@@ -607,6 +652,7 @@ app.addEventListener("click", async (e) => {
       solo.prefix = deck[solo.index].answer.slice(0, solo.prefix.length + 1);
       solo.nextHint = Date.now() + 10000;
       applyHintToSelection(deck[solo.index], solo.prefix);
+      globalThis.pictureWordMusic?.feedback("hint");
       message = "";
     }
     render();
@@ -627,21 +673,30 @@ app.addEventListener("click", async (e) => {
           solo.won = true;
           solo.ended = true;
           solo.wins++;
+          globalThis.pictureWordMusic?.feedback("correct");
           message = "";
         } else {
           message = "아쉬워요! 다시 생각해 볼까요?";
+          globalThis.pictureWordMusic?.feedback("wrong");
         }
         render();
       } else {
-        setRoomState(await request(roomPath("guess"), {
+        const previousAttempts = state.me?.attempts;
+        const next = await request(roomPath("guess"), {
           method: "POST",
           body: JSON.stringify({ answer, roundNumber: state.roundNumber }),
-        }));
+        });
+        if (next.me?.attempts > previousAttempts) {
+          globalThis.pictureWordMusic?.feedback(next.me.solved ? "correct" : "wrong");
+        }
+        setRoomState(next);
         message = state.me?.solved ? "" : "아쉬워요! 다시 생각해 볼까요?";
         selected = [];
         render();
       }
     } else if (["start", "hint", "next", "end-round"].includes(a)) {
+      if (a === "start" && (state.settings.level || state.settings.lesson))
+        globalThis.pictureWordMusic?.start(`room-${state.code}`, state.settings.level || 1, "teacher");
       showAnswer = false;
       setRoomState(await request(
         roomPath(a),
@@ -656,6 +711,7 @@ app.addEventListener("click", async (e) => {
       render();
     }
   } catch (err) {
+    if (a === "start") globalThis.pictureWordMusic?.stop();
     errorText(err);
   } finally {
     busy = false;

@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#fcf7e9" />
     <title>사진 속 한 단어</title>
-    <link rel="stylesheet" href="style.css?v=student-20261203" />
+    <link rel="stylesheet" href="style.css?v=20261204-sound" />
   </head>
   <body>
     <div class="page">
@@ -16,10 +16,16 @@
         <a class="brand" href="./" aria-label="사진 속 한 단어 처음으로"
           ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span
           ><span>사진 속<br /><b>한 단어</b></span></a
-        ><a class="back" href="../">교실 게임 ↗</a>
+        >
+        <div class="top-actions">
+          <button id="music-toggle" type="button" aria-label="게임 소리" aria-pressed="false" hidden>♫ 소리 켜기</button>
+          <a class="back" href="../">교실 게임 ↗</a>
+        </div>
       </header>
       <main id="app"></main>
     </div>
-    <script type="module" src="app.js?v=reconnect-20261203"></script>
+    <audio id="game-music" preload="none"></audio>
+    <script src="music.js?v=20261204-sound"></script>
+    <script type="module" src="app.js?v=20261204-sound"></script>
   </body>
 </html>

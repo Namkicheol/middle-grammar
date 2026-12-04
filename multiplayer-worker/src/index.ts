@@ -249,13 +249,27 @@ async function pictureWordRoute(request: Request, env: Env, url: URL): Promise<R
       env.PICTURE_WORD_DECK_PART_6_JSON,
     );
     if (!deck) return json({ error: "DECK_UNAVAILABLE", message: "Classroom puzzles are unavailable." }, 503);
-    const settings = pictureWordSettings(await pictureWordBody(request), deck.length);
+    const body = await pictureWordBody(request, 12 * 1024);
+    const settings = pictureWordSettings(body, deck.length);
     if (!settings) return json({ error: "INVALID_SETTINGS", message: "Choose valid round and hint settings." }, 400);
     const available = settings.level === undefined ? deck : deck.filter((puzzle) => puzzle.level === settings.level);
+    const seen = new Map<string, number>();
+    if (Array.isArray(body.seenPuzzleIds)) {
+      body.seenPuzzleIds.slice(-1000).forEach((id, i) => {
+        if (typeof id === "string") seen.set(id, i);
+      });
+    }
+    const draw = (pool: typeof deck, count: number) => {
+      const fresh = pool.filter((puzzle) => !seen.has(puzzle.id));
+      if (fresh.length >= count) return randomSample(fresh, count);
+      const oldest = pool.filter((puzzle) => seen.has(puzzle.id))
+        .sort((a, b) => seen.get(a.id)! - seen.get(b.id)!);
+      return randomSample([...fresh, ...oldest.slice(0, count - fresh.length)], count);
+    };
     const puzzles = settings.lesson
       ? Array.from({ length: PICTURE_WORD_LEVEL_COUNT }, (_, i) =>
-        randomSample(deck.filter((puzzle) => puzzle.level === i + 1), 1)).flat()
-      : randomSample(available, settings.rounds);
+        draw(deck.filter((puzzle) => puzzle.level === i + 1), 1)).flat()
+      : draw(available, settings.rounds);
     if (puzzles.length !== settings.rounds) {
       return json({ error: "DECK_UNAVAILABLE", message: "Classroom puzzles are unavailable for these settings." }, 503);
     }
@@ -296,8 +310,7 @@ async function pictureWordRoute(request: Request, env: Env, url: URL): Promise<R
   return env.PICTURE_WORD_ROOMS.getByName(code).fetch(`https://room/${action}`, { method: request.method, headers, body });
 }
 
-async function pictureWordBody(request: Request): Promise<Record<string, unknown>> {
-  const limit = 2048;
+async function pictureWordBody(request: Request, limit = 2048): Promise<Record<string, unknown>> {
   assertContentLength(request, limit);
   if (!request.body) return {};
   const reader = request.body.getReader();

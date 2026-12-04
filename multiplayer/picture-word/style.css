@@ -72,6 +72,25 @@ button {
   border-radius: 2px;
 }
 .brand-mark i:last-child { background: #df6437; }
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#music-toggle {
+  min-height: 44px;
+  padding: 4px 9px;
+  border: 1px solid #787c8b;
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+#music-toggle[aria-pressed="true"] {
+  background: #e5eaff;
+  color: var(--blue);
+}
 .back {
   font-size: 12px;
   color: #60665d;

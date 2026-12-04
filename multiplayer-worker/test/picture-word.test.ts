@@ -9,6 +9,7 @@ import type { Env } from "../src/types";
 const base = "/api/picture-word/rooms";
 const host = { "x-dev-teacher-email": "teacher@example.com" };
 const fixtureSecrets = {
+  ASSETS: undefined,
   PICTURE_WORD_DECK_JSON: JSON.stringify(deck),
   PICTURE_WORD_DECK_EXTRA_JSON: undefined,
   PICTURE_WORD_DECK_PART_3_JSON: undefined,
@@ -166,6 +167,29 @@ describe("picture word classrooms", () => {
     }
     expect(pictureWordSettings({ lesson: true, lessonRoundSeconds: 121 }, 30)).toBeNull();
     expect(pictureWordSettings({ lesson: true, lessonRoundSeconds: 29 }, 30)).toBeNull();
+  });
+
+  it("can draw a shared solo puzzle at its matching classroom level", async () => {
+    const solo = [{ ...deck[0], id: "solo-cover", sheet: "assets/solo-cover.webp", level: 30, answer: "COVER", letters: "XCEVRQO" }];
+    const assets = {
+      fetch: async (request: Request) => {
+        expect(new URL(request.url).pathname).toBe("/picture-word/solo-deck.json");
+        return Response.json(solo);
+      },
+    } as Fetcher;
+    const created = await request("", host, {
+      level: 10, rounds: 1, seenPuzzleIds: leveledDeck.map(({ id }) => id),
+    }, { ...leveledSecrets, ASSETS: assets });
+    expect(created.status).toBe(201);
+    const room = `/${created.data.code}`;
+    const player = await join(room, "Test");
+    await request(`${room}/start`, host, {});
+    const student = await request(room, player);
+    expect(student.data).toMatchObject({
+      puzzle: { id: "solo-cover", level: 10, length: 5 },
+      solution: null,
+    });
+    expect(student.data.puzzle).not.toHaveProperty("answer");
   });
 
   it("handles an absent or invalid classroom secret without providing an answer bank", async () => {

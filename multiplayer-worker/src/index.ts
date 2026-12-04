@@ -16,7 +16,7 @@ import {
 } from "./auth";
 import bundledQuestionBank from "./generated/questions.json";
 import { GameRoom } from "./room";
-import { PICTURE_WORD_LEVEL_COUNT, PictureWordRoom, parsePictureWordDeck, pictureWordSettings } from "./picture-word-room";
+import { PICTURE_WORD_LEVEL_COUNT, PictureWordRoom, combinePictureWordDecks, parsePictureWordDeck, pictureWordSettings } from "./picture-word-room";
 import type { Env, QuestionBank, TeacherQuizSet } from "./types";
 import type { PlayStyle, Question, RoomMode } from "./room-engine";
 import { ACTIVE_ROOM_MODES } from "./room-engine";
@@ -240,7 +240,7 @@ async function pictureWordRoute(request: Request, env: Env, url: URL): Promise<R
   const root = "/api/picture-word/rooms";
   if (request.method === "POST" && url.pathname === root) {
     const { email: teacherEmail } = await requireTeacherSession(request, env, "mutation");
-    const deck = parsePictureWordDeck(
+    const classroomDeck = parsePictureWordDeck(
       env.PICTURE_WORD_DECK_JSON,
       env.PICTURE_WORD_DECK_EXTRA_JSON,
       env.PICTURE_WORD_DECK_PART_3_JSON,
@@ -248,6 +248,11 @@ async function pictureWordRoute(request: Request, env: Env, url: URL): Promise<R
       env.PICTURE_WORD_DECK_PART_5_JSON,
       env.PICTURE_WORD_DECK_PART_6_JSON,
     );
+    let deck = classroomDeck;
+    if (classroomDeck && env.ASSETS) {
+      const shared = await env.ASSETS.fetch(new Request(new URL("/picture-word/solo-deck.json", url)));
+      deck = shared.ok ? combinePictureWordDecks(classroomDeck, await shared.json().catch(() => null)) : null;
+    }
     if (!deck) return json({ error: "DECK_UNAVAILABLE", message: "Classroom puzzles are unavailable." }, 503);
     const body = await pictureWordBody(request, 12 * 1024);
     const settings = pictureWordSettings(body, deck.length);

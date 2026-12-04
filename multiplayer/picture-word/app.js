@@ -405,7 +405,7 @@ function soloStages() {
   }).join("");
   app.innerHTML = `
     <h1 class="section-title">혼자 연습하기</h1>
-    <p class="sub">한 판에 10문제예요. 같은 단계에 다시 도전하면 20문제를 모두 볼 때까지 새 문제가 나와요.</p>
+    <p class="sub">한 판에 10문제예요. 같은 단계에 다시 도전하면 30문제를 모두 볼 때까지 새 문제가 나와요.</p>
     <label class="field">문제당 시간<select id="solo-seconds">${options}</select></label>
     <div class="stage-grid">${stages}</div>
     ${pastTen ? `<details><summary>이전 3단계 코스 기록</summary><ul>${pastTen}</ul></details>` : ""}

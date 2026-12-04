@@ -280,6 +280,146 @@
     "level": 1
   },
   {
+    "id": "s601",
+    "answer": "BLACK",
+    "meaning": "검은색",
+    "letters": "AKHDRBLCPW",
+    "sheet": "assets/s601.webp",
+    "clues": [
+      "검은 석탄",
+      "검은 피아노 건반",
+      "까마귀",
+      "검은 잉크병"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s602",
+    "answer": "BROWN",
+    "meaning": "갈색",
+    "letters": "RBZXCHANOW",
+    "sheet": "assets/s602.webp",
+    "clues": [
+      "갈색 밤송이 속 밤",
+      "갈색 가죽 벨트",
+      "밀크 초콜릿 판",
+      "갈색 곰"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s603",
+    "answer": "GRAY",
+    "meaning": "회색",
+    "letters": "WOGRAYCTJZ",
+    "sheet": "assets/s603.webp",
+    "clues": [
+      "회색 코끼리",
+      "회색 콘크리트 벽",
+      "회색 비둘기",
+      "회색 먹구름"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s604",
+    "answer": "WATER",
+    "meaning": "물",
+    "letters": "MAOERTWJCL",
+    "sheet": "assets/s604.webp",
+    "clues": [
+      "수도에서 흐르는 물",
+      "투명한 물방울",
+      "물컵에 물을 붓는 손",
+      "맑은 시냇물"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s605",
+    "answer": "FRUIT",
+    "meaning": "과일",
+    "letters": "LFMQGTDRUI",
+    "sheet": "assets/s605.webp",
+    "clues": [
+      "잘 익은 배",
+      "포도송이",
+      "키위 단면",
+      "체리 두 알"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s606",
+    "answer": "BREAD",
+    "meaning": "빵",
+    "letters": "LBNSDCAKER",
+    "sheet": "assets/s606.webp",
+    "clues": [
+      "긴 바게트",
+      "식빵 한 덩어리",
+      "바삭한 둥근 빵",
+      "빵을 굽는 제빵사"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s607",
+    "answer": "RICE",
+    "meaning": "쌀, 밥",
+    "letters": "ZHCJRIKMEB",
+    "sheet": "assets/s607.webp",
+    "clues": [
+      "벼 이삭",
+      "손바닥의 흰 쌀알",
+      "갓 지은 쌀밥",
+      "삼각형 주먹밥"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s608",
+    "answer": "CHEESE",
+    "meaning": "치즈",
+    "letters": "EISZECUVEH",
+    "sheet": "assets/s608.webp",
+    "clues": [
+      "구멍 난 노란 치즈",
+      "하얀 둥근 치즈",
+      "길게 늘어나는 피자 치즈",
+      "강판에 가는 치즈"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s609",
+    "answer": "HONEY",
+    "meaning": "꿀",
+    "letters": "VHPOYUDNEL",
+    "sheet": "assets/s609.webp",
+    "clues": [
+      "벌집에서 흐르는 꿀",
+      "꿀단지에 넣은 나무 스푼",
+      "꿀이 떨어지는 토스트",
+      "유리병의 황금빛 꿀"
+    ],
+    "level": 1
+  },
+  {
+    "id": "s610",
+    "answer": "SAND",
+    "meaning": "모래",
+    "letters": "FZADUNWESC",
+    "sheet": "assets/s610.webp",
+    "clues": [
+      "해변의 모래성",
+      "모래시계 안 작은 알갱이",
+      "사막의 모래 언덕",
+      "발가락 사이 모래"
+    ],
+    "level": 1
+  },
+  {
     "id": "s14",
     "answer": "SUN",
     "meaning": "태양, 해",
@@ -556,6 +696,146 @@
       "한 장의 정사각형 색종이",
       "네 변이 같은 액자",
       "정사각형 크래커"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s611",
+    "answer": "MORNING",
+    "meaning": "아침",
+    "letters": "BNJRMGIOYN",
+    "sheet": "assets/s611.webp",
+    "clues": [
+      "해돋이",
+      "아침 식탁",
+      "침대에서 기지개 켜는 아이",
+      "새벽에 우는 수탉"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s612",
+    "answer": "SUMMER",
+    "meaning": "여름",
+    "letters": "MSRTEYMDJU",
+    "sheet": "assets/s612.webp",
+    "clues": [
+      "해변의 파라솔",
+      "매미가 붙은 나무",
+      "수영장에서 노는 아이들",
+      "햇살 아래 자른 수박"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s613",
+    "answer": "WINTER",
+    "meaning": "겨울",
+    "letters": "SNHTVKERIW",
+    "sheet": "assets/s613.webp",
+    "clues": [
+      "눈 덮인 산장",
+      "두꺼운 겨울 장갑",
+      "호수에서 스케이트 타는 사람",
+      "눈 위의 눈사람"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s614",
+    "answer": "AUTUMN",
+    "meaning": "가을",
+    "letters": "MHAETOUWNU",
+    "sheet": "assets/s614.webp",
+    "clues": [
+      "단풍 물든 산",
+      "낙엽을 모으는 갈퀴",
+      "잘 익은 호박들",
+      "벼를 수확하는 농부"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s615",
+    "answer": "BABY",
+    "meaning": "아기",
+    "letters": "YRKBMPQATB",
+    "sheet": "assets/s615.webp",
+    "clues": [
+      "작은 아기 발",
+      "요람 속 아기",
+      "젖병과 턱받이",
+      "유모차에 누운 아기"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s616",
+    "answer": "FAMILY",
+    "meaning": "가족",
+    "letters": "MYPHRUALIF",
+    "sheet": "assets/s616.webp",
+    "clues": [
+      "부모와 아이의 가족사진",
+      "할머니와 손자들이 차린 식탁",
+      "어미 오리와 새끼들",
+      "손잡고 걷는 세 식구"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s617",
+    "answer": "SCHOOL",
+    "meaning": "학교",
+    "letters": "ZGOLBCOMSH",
+    "sheet": "assets/s617.webp",
+    "clues": [
+      "교실 책상",
+      "교문으로 들어가는 학생들",
+      "칠판 앞 교사",
+      "책가방을 멘 아이들이 탄 통학 버스"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s618",
+    "answer": "BEACH",
+    "meaning": "해변",
+    "letters": "AUBTHERKCD",
+    "sheet": "assets/s618.webp",
+    "clues": [
+      "모래 위 조개껍데기",
+      "파도에 닿는 맨발",
+      "해변 파라솔과 의자",
+      "해안의 인명구조대 감시대"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s619",
+    "answer": "PARK",
+    "meaning": "공원, 주차하다",
+    "letters": "EXCPBMIRAK",
+    "sheet": "assets/s619.webp",
+    "clues": [
+      "도시 공원의 벤치",
+      "공원 산책로",
+      "주차 칸에 들어가는 자동차",
+      "공원 놀이터"
+    ],
+    "level": 2
+  },
+  {
+    "id": "s620",
+    "answer": "CITY",
+    "meaning": "도시",
+    "letters": "CFMIQYRLXT",
+    "sheet": "assets/s620.webp",
+    "clues": [
+      "높은 빌딩이 많은 도심",
+      "붐비는 지하철 출입구",
+      "도시 중심가 횡단보도",
+      "밤하늘 아래 도시 전경"
     ],
     "level": 2
   },
@@ -840,6 +1120,146 @@
     "level": 3
   },
   {
+    "id": "s621",
+    "answer": "SIT",
+    "meaning": "앉다",
+    "letters": "IFPCHWOSGT",
+    "sheet": "assets/s621.webp",
+    "clues": [
+      "의자에 앉은 학생",
+      "공원 벤치에 앉은 어른",
+      "엉덩이를 붙이고 앉은 개",
+      "바닥에 책상다리로 앉은 아이"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s622",
+    "answer": "STAND",
+    "meaning": "서다, 받침대",
+    "letters": "FDTNAMBSYH",
+    "sheet": "assets/s622.webp",
+    "clues": [
+      "두 발로 선 학생",
+      "버스에서 서 있는 승객",
+      "마이크를 꽂은 받침대",
+      "태블릿을 세운 받침대"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s623",
+    "answer": "RUN",
+    "meaning": "달리다, 흐르다",
+    "letters": "UFTIZPRNCQ",
+    "sheet": "assets/s623.webp",
+    "clues": [
+      "운동장을 달리는 아이",
+      "조깅하는 사람",
+      "달리는 경주마",
+      "수도에서 계속 흐르는 물"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s624",
+    "answer": "SWIM",
+    "meaning": "헤엄치다",
+    "letters": "IHWFSTJGCM",
+    "sheet": "assets/s624.webp",
+    "clues": [
+      "자유형 수영 선수",
+      "연못을 헤엄치는 오리",
+      "물속을 헤엄치는 물고기",
+      "튜브를 끼고 발차기하는 아이"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s625",
+    "answer": "READ",
+    "meaning": "읽다",
+    "letters": "DUNRCHVAEG",
+    "sheet": "assets/s625.webp",
+    "clues": [
+      "책 읽는 아이",
+      "신문을 읽는 노인",
+      "확대경으로 편지를 읽는 손",
+      "손끝으로 점자를 읽는 사람"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s626",
+    "answer": "WRITE",
+    "meaning": "쓰다",
+    "letters": "LHFTRIEWQK",
+    "sheet": "assets/s626.webp",
+    "clues": [
+      "연필로 공책에 쓰는 손",
+      "깃펜으로 편지를 쓰는 손",
+      "칠판에 글씨 쓰는 교사",
+      "펜으로 엽서 쓰는 사람"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s627",
+    "answer": "DRAW",
+    "meaning": "그리다, 뽑다",
+    "letters": "DLWCPOTRAM",
+    "sheet": "assets/s627.webp",
+    "clues": [
+      "연필로 나무를 그리는 손",
+      "스케치북에 얼굴을 그리는 화가",
+      "상자에서 제비를 뽑는 손",
+      "원을 그리는 컴퍼스"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s628",
+    "answer": "SING",
+    "meaning": "노래하다",
+    "letters": "GYINHSFKBA",
+    "sheet": "assets/s628.webp",
+    "clues": [
+      "마이크를 잡은 가수",
+      "나란히 노래하는 합창단",
+      "기타를 치며 노래하는 사람",
+      "아침에 지저귀는 새"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s629",
+    "answer": "LAUGH",
+    "meaning": "웃다",
+    "letters": "IAMQHLGEFU",
+    "sheet": "assets/s629.webp",
+    "clues": [
+      "웃음이 터진 친구들",
+      "배를 잡고 웃는 아이",
+      "웃는 관객 앞 코미디언",
+      "까르르 웃는 아기"
+    ],
+    "level": 3
+  },
+  {
+    "id": "s630",
+    "answer": "CRY",
+    "meaning": "울다",
+    "letters": "UYGRNEHCWI",
+    "sheet": "assets/s630.webp",
+    "clues": [
+      "볼을 타고 흐르는 눈물",
+      "눈물 흘리는 아기",
+      "슬픈 영화를 보며 눈물을 닦는 관객",
+      "울고 있는 아이를 달래는 보호자"
+    ],
+    "level": 3
+  },
+  {
     "id": "s01",
     "answer": "GREEN",
     "meaning": "초록색",
@@ -1116,6 +1536,146 @@
       "팔을 높이 뻗는 체조 선수",
       "길게 늘어나는 피자 치즈",
       "기지개를 켜는 고양이"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s631",
+    "answer": "HIGH",
+    "meaning": "높은",
+    "letters": "QHEDGUHRJI",
+    "sheet": "assets/s631.webp",
+    "clues": [
+      "높은 장대 위 깃발",
+      "하늘 높이 나는 열기구",
+      "꼭대기가 구름에 닿은 산",
+      "높이뛰기 바를 넘는 선수"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s632",
+    "answer": "LOW",
+    "meaning": "낮은",
+    "letters": "YRUNWMOJQL",
+    "sheet": "assets/s632.webp",
+    "clues": [
+      "낮은 탁자",
+      "땅에 낮게 깔린 안개",
+      "지평선 가까이 내려온 해",
+      "낮은 천장 아래 몸을 숙인 사람"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s633",
+    "answer": "DEEP",
+    "meaning": "깊은",
+    "letters": "JEDTPSKEAN",
+    "sheet": "assets/s633.webp",
+    "clues": [
+      "우물 안을 들여다보는 사람",
+      "깊고 어두운 바닷속",
+      "깊게 파인 골짜기",
+      "깊게 판 땅속 구덩이"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s634",
+    "answer": "SHALLOW",
+    "meaning": "얕은",
+    "letters": "TLOLNZSWAH",
+    "sheet": "assets/s634.webp",
+    "clues": [
+      "바닥이 보이는 얕은 시냇물",
+      "발목까지 차는 물가",
+      "얕은 접시",
+      "모래에 살짝 파인 홈"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s635",
+    "answer": "WIDE",
+    "meaning": "넓은",
+    "letters": "XVOJKWDCIE",
+    "sheet": "assets/s635.webp",
+    "clues": [
+      "넓은 대로",
+      "양쪽으로 활짝 열린 넓은 대문",
+      "팔을 넓게 벌린 사람",
+      "드넓은 평원"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s636",
+    "answer": "NARROW",
+    "meaning": "좁은",
+    "letters": "ARSGWNICRO",
+    "sheet": "assets/s636.webp",
+    "clues": [
+      "좁은 골목",
+      "바위틈을 통과하는 등산객",
+      "한 사람만 건너는 좁은 다리",
+      "좁은 입구의 작은 병"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s637",
+    "answer": "THICK",
+    "meaning": "두꺼운, 짙은",
+    "letters": "LTIKGCHBNO",
+    "sheet": "assets/s637.webp",
+    "clues": [
+      "두꺼운 사전",
+      "두껍게 자른 식빵",
+      "두꺼운 겨울 코트",
+      "앞이 안 보이는 짙은 안개"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s638",
+    "answer": "LIGHTWEIGHT",
+    "meaning": "가벼운",
+    "letters": "TGHLIIHWKGCTEV",
+    "sheet": "assets/s638.webp",
+    "clues": [
+      "손가락에 올라간 깃털",
+      "두 손가락으로 든 스티로폼 상자",
+      "한 손에 든 초경량 자전거",
+      "바람에 떠오르는 얇은 천"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s639",
+    "answer": "DIRTY",
+    "meaning": "더러운",
+    "letters": "FYHIDMRTNO",
+    "sheet": "assets/s639.webp",
+    "clues": [
+      "진흙 묻은 운동화",
+      "얼룩진 셔츠",
+      "흙이 묻은 손",
+      "기름때가 낀 프라이팬"
+    ],
+    "level": 4
+  },
+  {
+    "id": "s640",
+    "answer": "BROKEN",
+    "meaning": "부서진, 고장 난",
+    "letters": "DNORPSKEBA",
+    "sheet": "assets/s640.webp",
+    "clues": [
+      "조각난 컵",
+      "금이 간 휴대폰 화면",
+      "부러진 연필",
+      "바퀴가 떨어진 장난감 차"
     ],
     "level": 4
   },
@@ -1400,6 +1960,146 @@
     "level": 5
   },
   {
+    "id": "s641",
+    "answer": "CARRY",
+    "meaning": "나르다, 들고 가다",
+    "letters": "YCRAKRLBXU",
+    "sheet": "assets/s641.webp",
+    "clues": [
+      "상자를 든 배달원",
+      "아기를 업은 부모",
+      "나뭇잎을 옮기는 개미",
+      "양손에 장바구니 든 사람"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s642",
+    "answer": "THROW",
+    "meaning": "던지다",
+    "letters": "JWOHTQGYMR",
+    "sheet": "assets/s642.webp",
+    "clues": [
+      "공을 던지는 투수",
+      "원반을 던지는 선수",
+      "종이비행기를 던지는 아이",
+      "눈덩이를 던지는 아이"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s643",
+    "answer": "CATCH",
+    "meaning": "잡다",
+    "letters": "ALCCHODTFE",
+    "sheet": "assets/s643.webp",
+    "clues": [
+      "날아온 야구공을 잡는 글러브",
+      "그물로 물고기를 잡는 어부",
+      "프리스비를 입으로 잡는 개",
+      "떨어지는 사과를 받는 손"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s644",
+    "answer": "CUT",
+    "meaning": "자르다, 베다",
+    "letters": "DITWUCRLPK",
+    "sheet": "assets/s644.webp",
+    "clues": [
+      "가위로 종이 자르기",
+      "가위로 머리 자르는 미용사",
+      "칼로 채소 자르는 손",
+      "톱으로 목재 자르기"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s645",
+    "answer": "WASH",
+    "meaning": "씻다, 빨다",
+    "letters": "HCONWLGSAM",
+    "sheet": "assets/s645.webp",
+    "clues": [
+      "비누로 씻는 손",
+      "세차 중인 자동차",
+      "대야에 옷을 빠는 손",
+      "흐르는 물에 씻는 채소"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s646",
+    "answer": "DRYING",
+    "meaning": "말리기, 마르는 중인",
+    "letters": "MXNYHIODGR",
+    "sheet": "assets/s646.webp",
+    "clues": [
+      "빨랫줄에 넌 젖은 빨래",
+      "헤어드라이어로 머리 말리기",
+      "햇빛 아래 말리는 고추",
+      "젖은 그릇을 둔 건조대"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s647",
+    "answer": "BRUSH",
+    "meaning": "솔, 솔질하다",
+    "letters": "UBDHWTSKRO",
+    "sheet": "assets/s647.webp",
+    "clues": [
+      "이를 닦는 칫솔",
+      "털을 빗는 반려동물용 솔",
+      "붓으로 벽을 칠하는 손",
+      "솔로 먼지를 터는 손"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s648",
+    "answer": "COMB",
+    "meaning": "빗, 빗다",
+    "letters": "BCIMOERTND",
+    "sheet": "assets/s648.webp",
+    "clues": [
+      "머리를 빗는 빗",
+      "빗살이 촘촘한 나무 빗",
+      "미용사가 빗으로 가르마를 타는 모습",
+      "강아지 털을 정돈하는 빗"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s649",
+    "answer": "SHAKE",
+    "meaning": "흔들다",
+    "letters": "STOCHEBAKM",
+    "sheet": "assets/s649.webp",
+    "clues": [
+      "딸랑이를 흔드는 아기",
+      "손을 맞잡고 악수하는 두 사람",
+      "물을 털어내는 개",
+      "내용물을 섞으려고 흔드는 병"
+    ],
+    "level": 5
+  },
+  {
+    "id": "s650",
+    "answer": "COUNT",
+    "meaning": "세다",
+    "letters": "QXDOCUTNML",
+    "sheet": "assets/s650.webp",
+    "clues": [
+      "손가락으로 수를 세는 아이",
+      "동전을 하나씩 세는 손",
+      "구슬을 밀어 세는 주판",
+      "점수를 세는 심판"
+    ],
+    "level": 5
+  },
+  {
     "id": "s20",
     "answer": "TREE",
     "meaning": "나무",
@@ -1676,6 +2376,146 @@
       "얼음꽃이 맺힌 창문",
       "서리 덮인 솔방울",
       "가장자리에 서리가 붙은 나뭇잎"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s651",
+    "answer": "HUNGRY",
+    "meaning": "배고픈",
+    "letters": "LNHYUGJRVW",
+    "sheet": "assets/s651.webp",
+    "clues": [
+      "빈 밥그릇 앞 강아지",
+      "점심 도시락을 기다리는 아이",
+      "먹이를 달라고 입을 벌린 아기새",
+      "빵집 창을 바라보며 배를 감싼 아이"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s652",
+    "answer": "THIRSTY",
+    "meaning": "목마른",
+    "letters": "RTSIPLYHTF",
+    "sheet": "assets/s652.webp",
+    "clues": [
+      "달리기 뒤 물을 찾는 선수",
+      "물그릇을 향한 개",
+      "더운 날 목을 축이는 아이",
+      "물가로 모인 사슴"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s653",
+    "answer": "TIRED",
+    "meaning": "피곤한",
+    "letters": "SIDAQTZERJ",
+    "sheet": "assets/s653.webp",
+    "clues": [
+      "하품하는 학생",
+      "소파에서 꾸벅꾸벅 조는 사람",
+      "결승선에서 숨 고르는 선수",
+      "피곤해 책상에 엎드린 사람"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s654",
+    "answer": "HAPPY",
+    "meaning": "행복한",
+    "letters": "JXDYPEHPKA",
+    "sheet": "assets/s654.webp",
+    "clues": [
+      "활짝 웃는 가족",
+      "선물을 받고 기뻐하는 아이",
+      "골을 넣고 환호하는 선수",
+      "친구를 만나 함박웃음 짓는 사람"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s655",
+    "answer": "SAD",
+    "meaning": "슬픈",
+    "letters": "NFQTDZJASV",
+    "sheet": "assets/s655.webp",
+    "clues": [
+      "눈물 맺힌 아이",
+      "비 오는 창밖을 보며 풀이 죽은 사람",
+      "부서진 장난감을 보고 울먹이는 아이",
+      "작별하는 친구들의 슬픈 표정"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s656",
+    "answer": "ANGRY",
+    "meaning": "화난",
+    "letters": "YJNAUHFSGR",
+    "sheet": "assets/s656.webp",
+    "clues": [
+      "눈썹을 찌푸린 아이",
+      "이빨을 드러내고 으르렁대는 개",
+      "얼굴이 상기되어 항의하는 사람",
+      "팔짱을 끼고 화난 표정을 지은 사람"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s657",
+    "answer": "SCARED",
+    "meaning": "겁이 난",
+    "letters": "VJEDASRBIC",
+    "sheet": "assets/s657.webp",
+    "clues": [
+      "천둥에 놀라 이불을 덮은 아이",
+      "책상 아래 숨은 강아지",
+      "공포 영화를 보며 눈을 가리는 관객",
+      "롤러코스터에서 겁에 질린 탑승객"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s658",
+    "answer": "BUSY",
+    "meaning": "바쁜",
+    "letters": "UPSTBRECYQ",
+    "sheet": "assets/s658.webp",
+    "clues": [
+      "주문을 처리하는 식당 주방",
+      "전화를 받으며 메모하는 직원",
+      "물건을 재빨리 나르는 일꾼들",
+      "분주한 교차로"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s659",
+    "answer": "ALONE",
+    "meaning": "혼자",
+    "letters": "BRPWELOSNA",
+    "sheet": "assets/s659.webp",
+    "clues": [
+      "넓은 극장의 홀로 앉은 관객",
+      "해변을 홀로 걷는 사람",
+      "빈 식당에서 혼자 먹는 사람",
+      "빈 운동장 가운데 혼자 선 아이"
+    ],
+    "level": 6
+  },
+  {
+    "id": "s660",
+    "answer": "TOGETHER",
+    "meaning": "함께",
+    "letters": "GFTOQREEHTB",
+    "sheet": "assets/s660.webp",
+    "clues": [
+      "함께 노를 젓는 두 사람",
+      "함께 상자를 드는 두 사람",
+      "함께 노래하는 아이들",
+      "함께 텐트를 세우는 가족"
     ],
     "level": 6
   },
@@ -1960,6 +2800,146 @@
     "level": 7
   },
   {
+    "id": "s661",
+    "answer": "DRUM",
+    "meaning": "북, 원통형 통",
+    "letters": "DPSMVRLUKZ",
+    "sheet": "assets/s661.webp",
+    "clues": [
+      "북채로 두드리는 큰북",
+      "드럼 세트",
+      "손으로 치는 젬베",
+      "금속 드럼통"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s662",
+    "answer": "ROPE",
+    "meaning": "밧줄",
+    "letters": "IEPOYRZUVA",
+    "sheet": "assets/s662.webp",
+    "clues": [
+      "부두에 묶인 굵은 밧줄",
+      "줄다리기 밧줄",
+      "암벽 등반용 밧줄",
+      "밧줄을 둥글게 감은 모습"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s663",
+    "answer": "CHAIN",
+    "meaning": "사슬, 이어진 것",
+    "letters": "ZIEUKNHCGA",
+    "sheet": "assets/s663.webp",
+    "clues": [
+      "쇠사슬",
+      "자전거 체인",
+      "둥근 종이 고리를 이은 장식",
+      "금색 목걸이 줄"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s664",
+    "answer": "TAPE",
+    "meaning": "테이프, 줄자",
+    "letters": "ZPCEVNRHAT",
+    "sheet": "assets/s664.webp",
+    "clues": [
+      "포장 테이프를 붙이는 손",
+      "카세트테이프",
+      "옷 치수를 재는 줄자",
+      "선수 손목에 붙이는 스포츠 테이프"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s665",
+    "answer": "STICK",
+    "meaning": "막대기, 붙이다",
+    "letters": "VTKWPCXLSI",
+    "sheet": "assets/s665.webp",
+    "clues": [
+      "숲에서 주운 나뭇가지 막대",
+      "막대 아이스크림 손잡이",
+      "하키 스틱",
+      "스티커를 붙이는 손"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s666",
+    "answer": "NET",
+    "meaning": "그물",
+    "letters": "UNBGECQKFT",
+    "sheet": "assets/s666.webp",
+    "clues": [
+      "물고기 잡는 어망",
+      "축구 골대 그물",
+      "테니스 네트",
+      "나비채의 그물"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s667",
+    "answer": "STRING",
+    "meaning": "끈, 현",
+    "letters": "WNSRBGPZIT",
+    "sheet": "assets/s667.webp",
+    "clues": [
+      "연에 매달린 실",
+      "기타의 현",
+      "꾸러미를 묶은 가는 끈",
+      "활시위를 팽팽히 당긴 모습"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s668",
+    "answer": "WAX",
+    "meaning": "밀랍, 왁스",
+    "letters": "WTCBJGAEXZ",
+    "sheet": "assets/s668.webp",
+    "clues": [
+      "녹아 흐르는 양초",
+      "밀랍 벌집",
+      "편지 봉인의 붉은 밀랍",
+      "차에 왁스를 바르는 손"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s669",
+    "answer": "FOAM",
+    "meaning": "거품, 발포재",
+    "letters": "CHFJEOUMAZ",
+    "sheet": "assets/s669.webp",
+    "clues": [
+      "욕조를 채운 비눗거품",
+      "커피 위 우유 거품",
+      "해변의 흰 파도 거품",
+      "스펀지 같은 발포 폼"
+    ],
+    "level": 7
+  },
+  {
+    "id": "s670",
+    "answer": "POWDER",
+    "meaning": "가루",
+    "letters": "CEVJSOWRDP",
+    "sheet": "assets/s670.webp",
+    "clues": [
+      "밀가루 더미",
+      "코코아 가루",
+      "보송한 파우더를 묻힌 화장 솔",
+      "곱게 빻은 고춧가루"
+    ],
+    "level": 7
+  },
+  {
     "id": "s21",
     "answer": "DANCE",
     "meaning": "춤, 춤추다",
@@ -2236,6 +3216,146 @@
       "모래를 체로 걸러 조개를 찾는 아이",
       "흙을 체에 쳐 돌을 골라내는 정원사",
       "코코아 가루를 고운 체로 뿌리는 요리사"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s671",
+    "answer": "CHANGE",
+    "meaning": "바꾸다, 변화, 잔돈",
+    "letters": "EKCAPGNYHT",
+    "sheet": "assets/s671.webp",
+    "clues": [
+      "동전으로 받은 잔돈",
+      "자전거 타이어를 교체하는 손",
+      "색이 변하는 단풍 잎",
+      "옷을 갈아입는 사람의 두 가지 옷"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s672",
+    "answer": "SHARE",
+    "meaning": "나누다, 함께 쓰다",
+    "letters": "RHOSAQUEWZ",
+    "sheet": "assets/s672.webp",
+    "clues": [
+      "사과를 나누는 친구들",
+      "이어폰을 한 쪽씩 나눠 낀 친구",
+      "피자를 나누어 주는 손",
+      "우산 하나를 함께 쓰는 사람들"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s673",
+    "answer": "SAVE",
+    "meaning": "구하다, 저축하다, 저장하다",
+    "letters": "ORESDUKVAT",
+    "sheet": "assets/s673.webp",
+    "clues": [
+      "저금통에 동전 넣기",
+      "구조 튜브로 물에 빠진 사람을 구하는 구조원",
+      "축구공을 막아낸 골키퍼",
+      "빗물을 모아 저장하는 통"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s674",
+    "answer": "GUARD",
+    "meaning": "지키다, 경비원",
+    "letters": "QVDPYAHURG",
+    "sheet": "assets/s674.webp",
+    "clues": [
+      "입구의 경비원",
+      "성문을 지키는 병사",
+      "공을 막을 준비를 한 골키퍼",
+      "양 떼를 지키는 목양견"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s675",
+    "answer": "CHASE",
+    "meaning": "뒤쫓다",
+    "letters": "QHSUECJPAO",
+    "sheet": "assets/s675.webp",
+    "clues": [
+      "공을 뒤쫓는 개",
+      "달아나는 친구를 쫓는 술래",
+      "쥐를 뒤쫓는 고양이",
+      "앞선 주자를 뒤쫓는 선수"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s676",
+    "answer": "SEARCH",
+    "meaning": "찾다, 수색하다",
+    "letters": "WQZRUESCAH",
+    "sheet": "assets/s676.webp",
+    "clues": [
+      "숲에서 사람을 찾는 구조대",
+      "서랍을 뒤지는 손",
+      "도서관에서 책을 찾는 학생",
+      "돋보기로 단서를 찾는 탐정"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s677",
+    "answer": "HIDE",
+    "meaning": "숨다, 숨기다",
+    "letters": "DESQIHYFBA",
+    "sheet": "assets/s677.webp",
+    "clues": [
+      "커튼 뒤에 숨은 아이",
+      "수풀 속에 숨은 토끼",
+      "보물상자를 모래에 묻는 손",
+      "등 뒤에 선물을 감춘 아이"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s678",
+    "answer": "RACE",
+    "meaning": "경주, 경주하다",
+    "letters": "CGERVASILK",
+    "sheet": "assets/s678.webp",
+    "clues": [
+      "트랙의 달리기 경기",
+      "경주차들이 출발하는 순간",
+      "강에서 벌어지는 조정 경기",
+      "결승선을 통과하는 자전거 선수"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s679",
+    "answer": "WAIT",
+    "meaning": "기다리다",
+    "letters": "YKIWAUTGRC",
+    "sheet": "assets/s679.webp",
+    "clues": [
+      "버스 정류장 줄",
+      "오븐 앞에서 기다리는 아이",
+      "빨간 신호 앞에 멈춘 보행자",
+      "문 앞에서 주인을 기다리는 개"
+    ],
+    "level": 8
+  },
+  {
+    "id": "s680",
+    "answer": "GUIDE",
+    "meaning": "안내하다, 안내자",
+    "letters": "IDSUJPAKEG",
+    "sheet": "assets/s680.webp",
+    "clues": [
+      "깃발을 든 관광 안내원",
+      "사람을 이끄는 안내견",
+      "경로를 가리키는 지도 안내판",
+      "등산객을 이끄는 산악 안내자"
     ],
     "level": 8
   },
@@ -2520,6 +3640,146 @@
     "level": 9
   },
   {
+    "id": "s681",
+    "answer": "TOOTH",
+    "meaning": "이, 톱니",
+    "letters": "THVOTOBEDI",
+    "sheet": "assets/s681.webp",
+    "clues": [
+      "하얀 어금니 모형",
+      "이 빠진 아이의 웃음",
+      "톱날의 뾰족한 톱니 하나",
+      "톱니바퀴의 이"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s682",
+    "answer": "TONGUE",
+    "meaning": "혀, 신발 혀",
+    "letters": "ETBUOFGYQN",
+    "sheet": "assets/s682.webp",
+    "clues": [
+      "혀를 내민 아이",
+      "더워서 혀를 내민 개",
+      "아이스크림을 핥는 혀",
+      "운동화 끈 아래로 드러난 신발 혀"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s683",
+    "answer": "ARM",
+    "meaning": "팔, 팔 모양 부분",
+    "letters": "UBOMJCAQRT",
+    "sheet": "assets/s683.webp",
+    "clues": [
+      "팔을 들어 인사하는 사람",
+      "로봇 팔",
+      "안락의자의 팔걸이",
+      "크레인의 긴 팔"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s684",
+    "answer": "ELBOW",
+    "meaning": "팔꿈치, 굽은 관",
+    "letters": "BLOXWRMETG",
+    "sheet": "assets/s684.webp",
+    "clues": [
+      "구부린 팔꿈치",
+      "팔꿈치 보호대",
+      "L자형 금속 배관",
+      "탁자에 팔꿈치를 괸 사람"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s685",
+    "answer": "SHOULDER",
+    "meaning": "어깨, 갓길",
+    "letters": "HUOMPIDLERS",
+    "sheet": "assets/s685.webp",
+    "clues": [
+      "가방을 멘 어깨",
+      "어깨를 주무르는 손",
+      "재킷의 어깨 부분",
+      "도로 갓길에 멈춘 차"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s686",
+    "answer": "KNEE",
+    "meaning": "무릎",
+    "letters": "ROFPNKEIEB",
+    "sheet": "assets/s686.webp",
+    "clues": [
+      "무릎에 붙인 반창고",
+      "구부린 무릎",
+      "무릎 보호대를 찬 선수",
+      "무릎 위에 앉은 고양이"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s687",
+    "answer": "HEEL",
+    "meaning": "발뒤꿈치, 굽",
+    "letters": "FCLHZEEIWT",
+    "sheet": "assets/s687.webp",
+    "clues": [
+      "맨발의 뒤꿈치",
+      "구두의 높은 굽",
+      "뒤꿈치가 닳은 운동화",
+      "뒤꿈치를 들어 올린 발"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s688",
+    "answer": "NECK",
+    "meaning": "목, 좁아진 부분",
+    "letters": "LHIOCJFKEN",
+    "sheet": "assets/s688.webp",
+    "clues": [
+      "목도리를 두른 목",
+      "기린의 긴 목",
+      "기타의 긴 목 부분",
+      "목이 좁은 유리병"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s689",
+    "answer": "MOUTH",
+    "meaning": "입, 입구",
+    "letters": "UTVLFMOSHY",
+    "sheet": "assets/s689.webp",
+    "clues": [
+      "하품하며 벌린 입",
+      "터널 입구",
+      "바다로 흘러드는 강어귀",
+      "입구가 넓은 항아리"
+    ],
+    "level": 9
+  },
+  {
+    "id": "s690",
+    "answer": "EYE",
+    "meaning": "눈, 바늘귀, 폭풍의 눈",
+    "letters": "IUPJLRCEYE",
+    "sheet": "assets/s690.webp",
+    "clues": [
+      "사람 눈동자",
+      "고양이 눈",
+      "바늘귀에 꿰는 실",
+      "태풍 중심의 둥근 눈"
+    ],
+    "level": 9
+  },
+  {
     "id": "s02",
     "answer": "RING",
     "meaning": "반지, 고리, 경기장",
@@ -2796,6 +4056,146 @@
       "팔에 하얀 깁스를 한 아이",
       "무대에서 함께 인사하는 출연 배우들",
       "틀에 녹인 금속을 부어 주조하는 장인"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s691",
+    "answer": "COACH",
+    "meaning": "코치, 장거리 버스",
+    "letters": "NECOXMAIHC",
+    "sheet": "assets/s691.webp",
+    "clues": [
+      "훈련을 지도하는 농구 코치",
+      "휘슬을 든 수영 코치",
+      "짐칸이 달린 장거리 버스",
+      "선수에게 달리기를 지도하는 코치"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s692",
+    "answer": "BATTERY",
+    "meaning": "배터리, 건전지",
+    "letters": "NTHTBEACYR",
+    "sheet": "assets/s692.webp",
+    "clues": [
+      "원통형 건전지",
+      "자동차 배터리",
+      "휴대폰의 충전 표시",
+      "장난감 속 배터리 칸"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s693",
+    "answer": "SUIT",
+    "meaning": "정장, 특수복, 카드 무늬",
+    "letters": "MXSORITUWN",
+    "sheet": "assets/s693.webp",
+    "clues": [
+      "재킷과 바지 한 벌",
+      "우주복",
+      "잠수복",
+      "네 가지 트럼프 무늬"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s694",
+    "answer": "SPRINGY",
+    "meaning": "탄력 있는",
+    "letters": "GFPYBINQRS",
+    "sheet": "assets/s694.webp",
+    "clues": [
+      "푹신하게 튀는 매트리스",
+      "손으로 눌렀다 놓은 고무공",
+      "탱글한 곱슬머리",
+      "트램펄린 위에서 튀는 아이"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s695",
+    "answer": "SEAT",
+    "meaning": "좌석, 앉는 부분",
+    "letters": "SRDZETIGAJ",
+    "sheet": "assets/s695.webp",
+    "clues": [
+      "기차 좌석",
+      "자전거 안장",
+      "영화관 좌석",
+      "그네의 앉는 판"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s696",
+    "answer": "HANDLE",
+    "meaning": "손잡이, 다루다",
+    "letters": "DOKEHANMQL",
+    "sheet": "assets/s696.webp",
+    "clues": [
+      "주전자 손잡이",
+      "문 손잡이",
+      "여행 가방 손잡이",
+      "깨지기 쉬운 유리잔을 조심해 다루는 손"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s697",
+    "answer": "BASE",
+    "meaning": "밑부분, 베이스, 기지",
+    "letters": "SUAQMTXEBR",
+    "sheet": "assets/s697.webp",
+    "clues": [
+      "조각상을 받치는 밑부분",
+      "야구장 베이스",
+      "산 아래 베이스캠프",
+      "현미경의 넓은 받침대"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s698",
+    "answer": "PLATE",
+    "meaning": "접시, 판",
+    "letters": "EWATCGNPSL",
+    "sheet": "assets/s698.webp",
+    "clues": [
+      "음식을 담은 접시",
+      "차 뒷면의 번호판",
+      "얇은 금속판",
+      "야구장의 홈 플레이트"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s699",
+    "answer": "BOOT",
+    "meaning": "장화, 부츠, 트렁크",
+    "letters": "TOLBOMUCPX",
+    "sheet": "assets/s699.webp",
+    "clues": [
+      "노란 고무장화",
+      "등산용 부츠",
+      "열린 자동차 트렁크",
+      "진흙 묻은 가죽 부츠"
+    ],
+    "level": 10
+  },
+  {
+    "id": "s700",
+    "answer": "NOTE",
+    "meaning": "쪽지, 음표, 지폐",
+    "letters": "PYEOAKZGNT",
+    "sheet": "assets/s700.webp",
+    "clues": [
+      "손글씨 쪽지",
+      "악보의 음표",
+      "지폐 한 장",
+      "책에 붙인 작은 메모지"
     ],
     "level": 10
   },
@@ -3080,6 +4480,146 @@
     "level": 11
   },
   {
+    "id": "s701",
+    "answer": "HAMMER",
+    "meaning": "망치, 두드리다",
+    "letters": "AQRHTCMEMW",
+    "sheet": "assets/s701.webp",
+    "clues": [
+      "못을 박는 망치",
+      "부드러운 나무망치",
+      "피아노 줄을 때리는 작은 망치",
+      "대장장이가 쇠를 두드리는 모습"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s702",
+    "answer": "SCREW",
+    "meaning": "나사, 돌려 조이다",
+    "letters": "TYHCSWLRUE",
+    "sheet": "assets/s702.webp",
+    "clues": [
+      "나사산이 보이는 금속 나사",
+      "드라이버로 나사를 조이는 손",
+      "나사로 고정한 선반",
+      "병뚜껑을 돌려 닫는 손"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s703",
+    "answer": "CHISEL",
+    "meaning": "정, 끌",
+    "letters": "SBHIXEOCLM",
+    "sheet": "assets/s703.webp",
+    "clues": [
+      "나무 모서리를 깎는 끌",
+      "돌 석상을 다듬는 정",
+      "망치 아래 놓인 금속 끌",
+      "작은 홈을 파는 목공 작업"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s704",
+    "answer": "WRENCH",
+    "meaning": "렌치, 비틀다",
+    "letters": "RTOJHCNEXW",
+    "sheet": "assets/s704.webp",
+    "clues": [
+      "자전거 너트를 조이는 렌치",
+      "파이프를 돌리는 공구",
+      "너트에 걸린 링 렌치",
+      "무거운 문고리를 비틀어 여는 손"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s705",
+    "answer": "PLIERS",
+    "meaning": "펜치",
+    "letters": "RJPLXIDCES",
+    "sheet": "assets/s705.webp",
+    "clues": [
+      "전선을 구부리는 펜치",
+      "작은 구슬을 잡는 뾰족 펜치",
+      "전선을 자르는 펜치",
+      "작업대 위 빨간 손잡이 펜치"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s706",
+    "answer": "SAW",
+    "meaning": "톱, 톱질하다",
+    "letters": "SWUXAIFPOC",
+    "sheet": "assets/s706.webp",
+    "clues": [
+      "통나무를 자르는 손톱",
+      "나무판에 닿은 둥근 톱날",
+      "금속 톱으로 파이프를 자르는 사람",
+      "톱질로 쌓인 톱밥"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s707",
+    "answer": "DRILL",
+    "meaning": "드릴, 반복 연습",
+    "letters": "TLRMLNXDCI",
+    "sheet": "assets/s707.webp",
+    "clues": [
+      "나무에 구멍 뚫는 드릴",
+      "휴대용 전동 드릴 날",
+      "같은 동작을 반복하는 농구 훈련",
+      "피아노 음계를 연습하는 학생"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s708",
+    "answer": "CLAMP",
+    "meaning": "조임쇠, 꽉 고정하다",
+    "letters": "LCAMPDKISH",
+    "sheet": "assets/s708.webp",
+    "clues": [
+      "작업대에 판자를 잡은 조임쇠",
+      "붙인 액자를 고정한 여러 조임쇠",
+      "천막 천을 고정한 집게",
+      "나무 조각을 꽉 문 C형 조임쇠"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s709",
+    "answer": "SOLDER",
+    "meaning": "납땜하다",
+    "letters": "LEFZYSORDU",
+    "sheet": "assets/s709.webp",
+    "clues": [
+      "인두를 든 전자 수리공",
+      "기판에 납을 녹이는 인두",
+      "두 선이 납땜된 부분",
+      "금속 장신구를 붙이는 토치 작업"
+    ],
+    "level": 11
+  },
+  {
+    "id": "s710",
+    "answer": "WELD",
+    "meaning": "용접하다",
+    "letters": "EWLGSDRNYM",
+    "sheet": "assets/s710.webp",
+    "clues": [
+      "보안면 뒤 용접공과 불꽃",
+      "이음선을 따라 붙은 두 금속판",
+      "용접기로 파이프를 연결하는 손",
+      "금속 울타리 접합부"
+    ],
+    "level": 11
+  },
+  {
     "id": "s221",
     "answer": "STITCH",
     "meaning": "바늘땀, 꿰매다",
@@ -3356,6 +4896,146 @@
       "강아지의 목줄",
       "코트 깃을 세우는 손",
       "깃이 넓은 블라우스"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s711",
+    "answer": "BEAKER",
+    "meaning": "비커",
+    "letters": "CEQMERBAXK",
+    "sheet": "assets/s711.webp",
+    "clues": [
+      "눈금 있는 유리 비커에 담긴 파란 물",
+      "막대로 용액을 젓는 비커",
+      "받침 가열대 위의 비커",
+      "좁은 입구의 흘림 주둥이가 있는 큰 실험컵"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s712",
+    "answer": "FLASK",
+    "meaning": "플라스크, 휴대용 병",
+    "letters": "SKPZLAFDIJ",
+    "sheet": "assets/s712.webp",
+    "clues": [
+      "원뿔 모양 실험 플라스크",
+      "둥근 바닥 실험 플라스크",
+      "보온 물병",
+      "여행용 납작한 금속병"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s713",
+    "answer": "FUNNEL",
+    "meaning": "깔때기",
+    "letters": "INENFLUHBJ",
+    "sheet": "assets/s713.webp",
+    "clues": [
+      "병에 주스를 붓는 깔때기",
+      "물에 깔때기를 넣은 실험",
+      "크기가 다른 깔때기",
+      "아래가 좁은 반죽 호퍼"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s714",
+    "answer": "PIPETTE",
+    "meaning": "피펫",
+    "letters": "RPAPTTEIEY",
+    "sheet": "assets/s714.webp",
+    "clues": [
+      "실험용 플라스틱 스포이트",
+      "유리관 끝 액체 방울",
+      "액체를 시험관에 떨어뜨리는 피펫",
+      "실험대 여러 피펫"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s715",
+    "answer": "SPECIMEN",
+    "meaning": "표본",
+    "letters": "CPEMIESDNR",
+    "sheet": "assets/s715.webp",
+    "clues": [
+      "바위 표본과 번호 없는 작은 상자",
+      "관찰용으로 말린 식물",
+      "현미경 아래 얇은 조직 표본",
+      "유리병의 자연사 표본"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s716",
+    "answer": "MICROSCOPE",
+    "meaning": "현미경",
+    "letters": "LPCCWERMSIOO",
+    "sheet": "assets/s716.webp",
+    "clues": [
+      "현미경을 들여다보는 학생",
+      "슬라이드를 올리는 현미경 받침대",
+      "대물렌즈가 여럿인 현미경",
+      "들여다보는 구멍이 두 개인 현미경"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s717",
+    "answer": "CULTIVATE",
+    "meaning": "재배하다, 기르다",
+    "letters": "VUSDEIALTCT",
+    "sheet": "assets/s717.webp",
+    "clues": [
+      "흙을 고른 텃밭에 묘목을 심는 사람",
+      "온실의 식물 모종",
+      "작은 주걱으로 흙을 고르는 손",
+      "과수원 묘목에 물을 주는 사람"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s718",
+    "answer": "INCUBATE",
+    "meaning": "부화시키다, 배양하다",
+    "letters": "CBJUHNAITE",
+    "sheet": "assets/s718.webp",
+    "clues": [
+      "알을 품는 어미 새",
+      "부화기 속 달걀",
+      "배양기 선반의 실험 접시",
+      "새끼 새가 알 밖으로 나오는 순간"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s719",
+    "answer": "CULTURE",
+    "meaning": "문화, 배양하다",
+    "letters": "RCJLUEUTGO",
+    "sheet": "assets/s719.webp",
+    "clues": [
+      "전통 춤 공연",
+      "민속 축제 행렬",
+      "실험실에서 배양한 미생물 접시",
+      "요구르트 발효 용기"
+    ],
+    "level": 12
+  },
+  {
+    "id": "s720",
+    "answer": "STERILE",
+    "meaning": "무균의",
+    "letters": "OTZURLEISE",
+    "sheet": "assets/s720.webp",
+    "clues": [
+      "밀봉된 실험용 기구",
+      "멸균 장갑을 끼는 손",
+      "깨끗한 무균 실험대",
+      "스테인리스 멸균 장치"
     ],
     "level": 12
   },
@@ -3640,6 +5320,146 @@
     "level": 13
   },
   {
+    "id": "s721",
+    "answer": "RULING",
+    "meaning": "결정, 판결",
+    "letters": "UXAGBLNIJR",
+    "sheet": "assets/s721.webp",
+    "clues": [
+      "법정에서 결정문을 보는 판사",
+      "경기에서 판정하는 심판",
+      "바둑 심판의 판정",
+      "나무 망치를 책상에 놓은 재판정"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s722",
+    "answer": "VERDICT",
+    "meaning": "평결, 판단",
+    "letters": "RUFDIEVCLT",
+    "sheet": "assets/s722.webp",
+    "clues": [
+      "법정 배심원단",
+      "배심원이 판사에게 건네는 종이",
+      "결과를 발표하는 심판단",
+      "법정에서 결론을 기다리는 사람들"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s723",
+    "answer": "GAVEL",
+    "meaning": "의사봉",
+    "letters": "LVEUANPOXG",
+    "sheet": "assets/s723.webp",
+    "clues": [
+      "판사 책상의 나무 의사봉",
+      "경매에서 망치를 드는 손",
+      "회의를 여는 의사봉",
+      "받침을 두드리는 작은 망치"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s724",
+    "answer": "BADGE",
+    "meaning": "배지",
+    "letters": "DETQAOBGKL",
+    "sheet": "assets/s724.webp",
+    "clues": [
+      "경찰 셔츠 배지",
+      "가슴에 단 모양 배지",
+      "스카우트 옷에 꿰맨 배지",
+      "전시 출입용 목걸이 배지"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s725",
+    "answer": "UNIFORM",
+    "meaning": "제복, 균일한",
+    "letters": "UXFMRDNIWO",
+    "sheet": "assets/s725.webp",
+    "clues": [
+      "똑같은 학교 제복",
+      "같은 유니폼의 스포츠 팀",
+      "크기가 일정한 사각 블록",
+      "같은 색으로 가지런한 컵"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s726",
+    "answer": "PLAQUE",
+    "meaning": "명판, 치태",
+    "letters": "MPEAULXQWK",
+    "sheet": "assets/s726.webp",
+    "clues": [
+      "벽에 있는 빈 금속 명패",
+      "받침에 붙은 상패",
+      "치아 위 치태 확대 이미지",
+      "나무판에 붙인 황동 명패"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s727",
+    "answer": "EMBLEM",
+    "meaning": "상징 문양",
+    "letters": "WMEMOLEXBP",
+    "sheet": "assets/s727.webp",
+    "clues": [
+      "유니폼의 자수 휘장",
+      "동물 상징이 붙은 무지 깃발",
+      "방패의 장식 문양",
+      "모자 앞의 직물 문양"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s728",
+    "answer": "CRESTED",
+    "meaning": "볏이 있는",
+    "letters": "SDBKECTREQ",
+    "sheet": "assets/s728.webp",
+    "clues": [
+      "머리 볏이 선 수탉",
+      "우뚝 선 깃의 새",
+      "삼각 볏이 있는 공룡 모형",
+      "머리 위 깃을 세운 새"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s729",
+    "answer": "CREAM",
+    "meaning": "크림",
+    "letters": "IBDNEMWRCA",
+    "sheet": "assets/s729.webp",
+    "clues": [
+      "그릇에 떠 놓은 생크림",
+      "병에서 나오는 진한 우유 크림",
+      "손등에 바르는 크림",
+      "크림이 겹겹이 든 디저트"
+    ],
+    "level": 13
+  },
+  {
+    "id": "s730",
+    "answer": "PASTE",
+    "meaning": "풀, 반죽, 붙이다",
+    "letters": "SAMEOIRPBT",
+    "sheet": "assets/s730.webp",
+    "clues": [
+      "종이에 바르는 흰 풀",
+      "튜브에서 짜낸 치약",
+      "진한 토마토 반죽",
+      "벽에 포스터를 풀로 붙이는 손"
+    ],
+    "level": 13
+  },
+  {
     "id": "s261",
     "answer": "RIND",
     "meaning": "과일 껍질",
@@ -3916,6 +5736,146 @@
       "사과가 가득한 수확 상자",
       "보행자를 먼저 보내는 차",
       "좁은 길에서 비켜 주는 자전거"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s731",
+    "answer": "TIARA",
+    "meaning": "작은 왕관",
+    "letters": "YAKARTWNIB",
+    "sheet": "assets/s731.webp",
+    "clues": [
+      "보석 장식 티아라",
+      "무대 의상의 머리관",
+      "쇼케이스의 은빛 티아라",
+      "결혼식용 작은 왕관"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s732",
+    "answer": "TROPHY",
+    "meaning": "우승컵, 트로피",
+    "letters": "WTBRHPYUJO",
+    "sheet": "assets/s732.webp",
+    "clues": [
+      "양손으로 든 우승컵",
+      "진열장 안 황금 트로피",
+      "받침 위 별 모양 트로피",
+      "우승팀이 들어 올린 컵"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s733",
+    "answer": "MEDAL",
+    "meaning": "메달",
+    "letters": "YBELTAVDRM",
+    "sheet": "assets/s733.webp",
+    "clues": [
+      "리본에 매달린 금메달",
+      "달리기 선수가 목에 거는 메달",
+      "테이블 위 동메달",
+      "수여식에서 전달되는 은메달"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s734",
+    "answer": "PODIUM",
+    "meaning": "시상대, 연단",
+    "letters": "UPDOIMQYFX",
+    "sheet": "assets/s734.webp",
+    "clues": [
+      "세 칸짜리 시상대",
+      "연설대에 선 사람",
+      "우승자가 오르는 단",
+      "강당 연단 마이크"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s735",
+    "answer": "CHEER",
+    "meaning": "응원하다, 환호",
+    "letters": "WASRCHTEEG",
+    "sheet": "assets/s735.webp",
+    "clues": [
+      "손을 들고 응원하는 관중",
+      "친구에게 박수치는 학생들",
+      "선수를 맞이하는 팬",
+      "소리치며 환영하는 팀"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s736",
+    "answer": "CLAP",
+    "meaning": "박수치다, 손뼉 치다",
+    "letters": "JCMLARFVQP",
+    "sheet": "assets/s736.webp",
+    "clues": [
+      "두 손으로 박수치는 모습",
+      "공연이 끝난 뒤 관객의 박수",
+      "리듬에 맞춘 손뼉",
+      "친구를 축하하는 교실 박수"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s737",
+    "answer": "APPLAUSE",
+    "meaning": "박수갈채",
+    "letters": "SAANPULPEG",
+    "sheet": "assets/s737.webp",
+    "clues": [
+      "커튼콜을 향한 관객의 박수",
+      "강당 좌석에서 박수치는 사람들",
+      "무대 위 수상자를 응원하며 박수치는 사람들",
+      "거리 연주 뒤 박수치는 구경꾼"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s738",
+    "answer": "OVATION",
+    "meaning": "큰 박수갈채",
+    "letters": "LNOWTOAIDV",
+    "sheet": "assets/s738.webp",
+    "clues": [
+      "자리에서 일어나 박수치는 공연장 관객",
+      "무대 쪽으로 선 관중",
+      "연설 끝의 기립박수",
+      "무대 인사와 관객의 기립"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s739",
+    "answer": "PARADE",
+    "meaning": "퍼레이드, 행진하다",
+    "letters": "RHDOXEAPAM",
+    "sheet": "assets/s739.webp",
+    "clues": [
+      "거리를 행진하는 악대",
+      "축제의 큰 장식 차량",
+      "깃발을 들고 걷는 행렬",
+      "행진을 바라보는 길가 사람들"
+    ],
+    "level": 14
+  },
+  {
+    "id": "s740",
+    "answer": "CONFETTI",
+    "meaning": "색종이 조각",
+    "letters": "TIGOTECUNF",
+    "sheet": "assets/s740.webp",
+    "clues": [
+      "축하 행사에 날리는 색종이 조각",
+      "선물 상자에서 터지는 종이 조각",
+      "공연장 바닥의 원형 색종이",
+      "색종이 조각을 흩뿌리는 손"
     ],
     "level": 14
   },
@@ -4200,6 +6160,146 @@
     "level": 15
   },
   {
+    "id": "s741",
+    "answer": "SCENT",
+    "meaning": "향기, 냄새를 맡다",
+    "letters": "TQSIZARNCE",
+    "sheet": "assets/s741.webp",
+    "clues": [
+      "꽃향기를 맡는 사람",
+      "향수병에서 퍼지는 안개",
+      "발자국 냄새를 맡는 수색견",
+      "향초가 켜진 방"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s742",
+    "answer": "AROMA",
+    "meaning": "향, 향기",
+    "letters": "MCRAAFVNOD",
+    "sheet": "assets/s742.webp",
+    "clues": [
+      "향긋한 원두를 맡는 사람",
+      "허브를 빻는 조리대",
+      "김이 나는 계피차",
+      "신선한 빵 향을 맡는 사람"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s743",
+    "answer": "ODOR",
+    "meaning": "냄새",
+    "letters": "OJMYOADFHR",
+    "sheet": "assets/s743.webp",
+    "clues": [
+      "음식물 쓰레기로 코를 막는 사람",
+      "냄새 나는 운동화를 들고 코를 막은 학생",
+      "연기 나는 타이어 곁 코를 가린 사람",
+      "썩은 과일을 보고 코를 잡은 손"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s744",
+    "answer": "PERFUME",
+    "meaning": "향수, 향기를 내다",
+    "letters": "ERUPDEXFQM",
+    "sheet": "assets/s744.webp",
+    "clues": [
+      "목에 향수를 뿌리는 사람",
+      "정교한 유리 향수병",
+      "손목에 뿌린 향수를 맡는 사람",
+      "향수 제조대의 꽃과 작은 시약병"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s745",
+    "answer": "FUME",
+    "meaning": "연기, 씩씩거리다",
+    "letters": "FDPEAYUMLN",
+    "sheet": "assets/s745.webp",
+    "clues": [
+      "자동차 배기관의 연기",
+      "화학 실험대에서 피어오르는 증기",
+      "공장 굴뚝 연기",
+      "화를 참으며 씩씩대는 사람"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s746",
+    "answer": "SWIRL",
+    "meaning": "빙빙 돌다, 소용돌이",
+    "letters": "AIWPFLSRKJ",
+    "sheet": "assets/s746.webp",
+    "clues": [
+      "찻잔에서 소용돌이치는 우유",
+      "바람에 빙빙 도는 낙엽",
+      "회전하는 춤 치맛자락",
+      "섞이는 물감의 소용돌이"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s747",
+    "answer": "VORTEX",
+    "meaning": "소용돌이",
+    "letters": "NEMBHXORVT",
+    "sheet": "assets/s747.webp",
+    "clues": [
+      "싱크대 배수구의 물 소용돌이",
+      "위에서 본 소용돌이 구름",
+      "원 모양으로 도는 연기",
+      "수중에서 물이 회전하는 모습"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s748",
+    "answer": "WHIRL",
+    "meaning": "빙빙 돌다",
+    "letters": "QOGHSLIWER",
+    "sheet": "assets/s748.webp",
+    "clues": [
+      "빙빙 돌아가는 풍차",
+      "둥글게 도는 놀이기구",
+      "빙빙 도는 스케이트 선수",
+      "빙빙 돌아 흩날리는 종잇조각"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s749",
+    "answer": "GUST",
+    "meaning": "돌풍",
+    "letters": "DTSGHNYPEU",
+    "sheet": "assets/s749.webp",
+    "clues": [
+      "갑자기 날리는 우산",
+      "바람에 크게 흔들리는 나뭇가지",
+      "옷이 휘날리는 사람",
+      "돌풍에 날아가는 모자"
+    ],
+    "level": 15
+  },
+  {
+    "id": "s750",
+    "answer": "BREEZE",
+    "meaning": "산들바람, 쉬운 일",
+    "letters": "EVEBRLEZTP",
+    "sheet": "assets/s750.webp",
+    "clues": [
+      "산들바람에 움직이는 커튼",
+      "가볍게 나부끼는 잔디",
+      "바닷바람에 머리칼이 살짝 흩날리는 사람",
+      "가볍게 퍼즐을 맞춘 학생"
+    ],
+    "level": 15
+  },
+  {
     "id": "s301",
     "answer": "EASEL",
     "meaning": "이젤",
@@ -4476,6 +6576,146 @@
       "천 위 반복 무늬",
       "제품 모형을 스케치하는 손",
       "의자 설계 모형"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s751",
+    "answer": "MIST",
+    "meaning": "옅은 안개, 아주 고운 물방울",
+    "letters": "SHMCAFTJIP",
+    "sheet": "assets/s751.webp",
+    "clues": [
+      "안개가 낀 호숫가",
+      "분무기에서 나온 작은 물방울",
+      "새벽 바다의 낮은 물안개",
+      "분수대 위 물보라"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s752",
+    "answer": "HAZE",
+    "meaning": "뿌연 공기",
+    "letters": "IAWZHGJECN",
+    "sheet": "assets/s752.webp",
+    "clues": [
+      "열기에 일렁이는 먼 도시",
+      "먼지가 낀 먼 산들",
+      "연기로 뿌옇게 보이는 건물",
+      "멀리 창백하게 보이는 해"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s753",
+    "answer": "ZEPHYR",
+    "meaning": "산들바람",
+    "letters": "KYHRVEPNQZ",
+    "sheet": "assets/s753.webp",
+    "clues": [
+      "살짝 움직이는 봄 들판",
+      "부드럽게 나풀대는 작은 깃발",
+      "낮은 바람에 흔들리는 얇은 천",
+      "조용히 움직이는 꽃 한 송이"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s754",
+    "answer": "DOWNPOUR",
+    "meaning": "폭우",
+    "letters": "NPJWHODRUO",
+    "sheet": "assets/s754.webp",
+    "clues": [
+      "쏟아지는 비 속의 우산",
+      "도로를 가득 채운 장대비",
+      "지붕에서 한꺼번에 쏟아지는 물",
+      "폭우가 유리창을 때리는 거리"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s755",
+    "answer": "DRIZZLE",
+    "meaning": "이슬비, 조금씩 붓다",
+    "letters": "NIRDEWKZLZ",
+    "sheet": "assets/s755.webp",
+    "clues": [
+      "가늘게 내리는 이슬비",
+      "이슬비가 맺힌 난간",
+      "샐러드 위에 얇게 두른 기름줄기",
+      "팬케이크 위에 얇게 뿌린 시럽"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s756",
+    "answer": "DRENCH",
+    "meaning": "흠뻑 적시다",
+    "letters": "EHCRZNXDTS",
+    "sheet": "assets/s756.webp",
+    "clues": [
+      "물벼락으로 젖은 옷",
+      "흠뻑 젖은 개",
+      "장대비에 완전히 젖은 가방",
+      "정원 호스 물을 한꺼번에 뒤집어쓴 사람"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s757",
+    "answer": "PUDDLE",
+    "meaning": "작은 물웅덩이",
+    "letters": "ALDCPDBEUS",
+    "sheet": "assets/s757.webp",
+    "clues": [
+      "장화가 밟은 물웅덩이",
+      "비 뒤 보도에 남은 물",
+      "물웅덩이에 비친 하늘",
+      "길가에 고인 물과 물결"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s758",
+    "answer": "ATOMIZER",
+    "meaning": "분무기",
+    "letters": "DOTZAERXIM",
+    "sheet": "assets/s758.webp",
+    "clues": [
+      "향수병의 분무 꼭지",
+      "손으로 눌러 수증기처럼 고운 물을 뿌리는 병",
+      "유리병에 끼운 작은 분무기",
+      "안개처럼 퍼지는 고운 물방울과 분무기"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s759",
+    "answer": "SPOUT",
+    "meaning": "주둥이, 뿜어내다",
+    "letters": "SFUHVTPOXJ",
+    "sheet": "assets/s759.webp",
+    "clues": [
+      "물뿌리개의 긴 주둥이",
+      "주전자의 굽은 주둥이",
+      "물병 입구에서 튀어나오는 물줄기",
+      "고래의 등 위 물기둥"
+    ],
+    "level": 16
+  },
+  {
+    "id": "s760",
+    "answer": "GEYSER",
+    "meaning": "간헐천",
+    "letters": "GHBCSEYETR",
+    "sheet": "assets/s760.webp",
+    "clues": [
+      "땅에서 솟는 간헐천",
+      "푸른 연못 위의 높은 물기둥",
+      "온천 땅의 물 분출",
+      "멀리서 본 증기와 물줄기"
     ],
     "level": 16
   },
@@ -4760,6 +7000,146 @@
     "level": 17
   },
   {
+    "id": "s761",
+    "answer": "SPLASH",
+    "meaning": "튀기다, 물보라",
+    "letters": "TLSPQAHXSO",
+    "sheet": "assets/s761.webp",
+    "clues": [
+      "수영장에 뛰어들 때 튄 물",
+      "빗물 웅덩이를 밟은 장화",
+      "유리컵에 던진 얼음과 물보라",
+      "바위에 부딪혀 튀는 파도"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s762",
+    "answer": "GUSH",
+    "meaning": "콸콸 쏟아지다",
+    "letters": "GZYKSURVHP",
+    "sheet": "assets/s762.webp",
+    "clues": [
+      "터진 수도관에서 쏟는 물",
+      "양동이에서 터져 나오는 물",
+      "바위틈에서 힘차게 솟는 물",
+      "수문에서 쏟아지는 큰 물줄기"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s763",
+    "answer": "TRICKLE",
+    "meaning": "조금씩 흐르다",
+    "letters": "TLKIAXCREO",
+    "sheet": "assets/s763.webp",
+    "clues": [
+      "수도꼭지에서 가늘게 나오는 물",
+      "모래 위 가는 물길",
+      "손가락 끝에서 흐르는 소량의 물",
+      "바위 벽을 따라 내려오는 가는 물줄기"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s764",
+    "answer": "SEEP",
+    "meaning": "스며들다",
+    "letters": "ETPOSMBWGE",
+    "sheet": "assets/s764.webp",
+    "clues": [
+      "물기가 번지는 콘크리트",
+      "흙 사이로 배어 나온 물",
+      "젖은 종이 사이로 스미는 잉크",
+      "벽 틈에서 번지는 물기"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s765",
+    "answer": "SATURATE",
+    "meaning": "흠뻑 적시다, 포화시키다",
+    "letters": "SEKUTATRAC",
+    "sheet": "assets/s765.webp",
+    "clues": [
+      "물에 흠뻑 젖은 스펀지",
+      "물이 고일 정도로 젖은 흙",
+      "더 이상 녹지 않고 바닥에 남은 소금",
+      "물에 흠뻑 젖어 물이 떨어지는 흰 천"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s766",
+    "answer": "SWAMP",
+    "meaning": "늪, 물에 잠기다",
+    "letters": "IASVRXDMPW",
+    "sheet": "assets/s766.webp",
+    "clues": [
+      "나무가 자라는 넓은 늪",
+      "늪에 반쯤 잠긴 작은 배",
+      "물에 찬 풀밭",
+      "늪지 나무 뿌리 사이 고인 물"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s767",
+    "answer": "BOG",
+    "meaning": "늪지, 빠뜨리다",
+    "letters": "FTVOJBLGZK",
+    "sheet": "assets/s767.webp",
+    "clues": [
+      "질척한 이탄 습지",
+      "진흙에 푹 빠진 장화",
+      "늪지의 이끼와 검은 물",
+      "진흙탕에 빠진 바퀴"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s768",
+    "answer": "GRAVEL",
+    "meaning": "자갈",
+    "letters": "BAGORCLVEW",
+    "sheet": "assets/s768.webp",
+    "clues": [
+      "길을 덮은 작은 자갈",
+      "자갈이 담긴 양동이",
+      "정원 자갈길",
+      "손 위에 놓인 작은 돌 여러 개"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s769",
+    "answer": "PEBBLE",
+    "meaning": "조약돌",
+    "letters": "PSLEBRECBJ",
+    "sheet": "assets/s769.webp",
+    "clues": [
+      "하천의 동글한 돌 하나",
+      "손바닥 위 작은 매끈한 돌",
+      "물에 젖은 조약돌 해변",
+      "조약돌로 만든 작은 탑"
+    ],
+    "level": 17
+  },
+  {
+    "id": "s770",
+    "answer": "BOULDER",
+    "meaning": "큰 바위",
+    "letters": "LCEROUDWBS",
+    "sheet": "assets/s770.webp",
+    "clues": [
+      "산책로 옆 커다란 바위",
+      "바위 위에 올라간 등산가",
+      "빙하가 남긴 둥근 큰 바위",
+      "바위와 크기를 비교하는 등산객"
+    ],
+    "level": 17
+  },
+  {
     "id": "s341",
     "answer": "PASSAGEWAY",
     "meaning": "통로",
@@ -5036,6 +7416,146 @@
       "두 금속판의 용접선",
       "암석 사이 석탄층",
       "공 표면의 꿰맨 선"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s771",
+    "answer": "ORE",
+    "meaning": "광석",
+    "letters": "DLEIWROGPA",
+    "sheet": "assets/s771.webp",
+    "clues": [
+      "빛나는 금속 알갱이가 든 광석",
+      "손에 쥔 철 광석",
+      "광산 수레의 원석",
+      "바위 속 구리 광맥"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s772",
+    "answer": "CRYSTAL",
+    "meaning": "결정, 크리스털",
+    "letters": "RZVLYSMTAC",
+    "sheet": "assets/s772.webp",
+    "clues": [
+      "뾰족한 석영 결정",
+      "촘촘한 소금 결정",
+      "눈송이 얼음 결정 확대",
+      "빛이 통과하는 유리 크리스털"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s773",
+    "answer": "OBSIDIAN",
+    "meaning": "흑요석",
+    "letters": "YBINSIOADF",
+    "sheet": "assets/s773.webp",
+    "clues": [
+      "윤기 나는 검은 화산 유리",
+      "조개껍질처럼 굽은 흑요석의 깨진 면",
+      "화산암 샘플의 검은 조각",
+      "빛을 비추면 반짝이는 검은 돌"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s774",
+    "answer": "PUMICE",
+    "meaning": "부석",
+    "letters": "WIHCKEPMUG",
+    "sheet": "assets/s774.webp",
+    "clues": [
+      "작은 구멍이 가득한 밝은 화산암",
+      "물에 뜬 구멍 난 돌",
+      "발뒤꿈치를 문지르는 다공성 돌",
+      "화산 근처 거품 같은 돌 더미"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s775",
+    "answer": "QUARTZ",
+    "meaning": "석영",
+    "letters": "AUQRVTMDZS",
+    "sheet": "assets/s775.webp",
+    "clues": [
+      "투명한 육각 기둥 결정",
+      "분홍빛 석영 조각",
+      "흰 석영이 든 암석",
+      "반짝이는 석영 결정 무리"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s776",
+    "answer": "MICA",
+    "meaning": "운모",
+    "letters": "IRCHYAWJMN",
+    "sheet": "assets/s776.webp",
+    "clues": [
+      "얇게 벗겨지는 은빛 광물 판",
+      "반짝이는 돌 속 얇은 층",
+      "손끝으로 잡은 투명 광물 조각",
+      "여러 겹의 반짝이는 광물"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s777",
+    "answer": "GEODE",
+    "meaning": "정동, 결정이 찬 돌",
+    "letters": "DEOGYQHLKE",
+    "sheet": "assets/s777.webp",
+    "clues": [
+      "반으로 쪼갠 돌 속 보라색 결정",
+      "갈라진 구형 돌의 안쪽",
+      "둥근 광물 덩이와 절단면",
+      "빈 공간 안쪽에 결정이 돋은 돌"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s778",
+    "answer": "FOSSIL",
+    "meaning": "화석",
+    "letters": "LSQINSFORT",
+    "sheet": "assets/s778.webp",
+    "clues": [
+      "돌 속 조개 화석",
+      "암석에 남은 잎 자국",
+      "전시된 공룡 뼈 화석",
+      "돌에서 드러난 소용돌이 껍데기"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s779",
+    "answer": "AMMONITE",
+    "meaning": "암모나이트",
+    "letters": "AMTCIMOEJN",
+    "sheet": "assets/s779.webp",
+    "clues": [
+      "돌 위에 새겨진 소용돌이 화석",
+      "지층에서 드러난 나선형 껍데기",
+      "박물관의 반으로 자른 암모나이트",
+      "작은 나선형 화석을 든 손"
+    ],
+    "level": 18
+  },
+  {
+    "id": "s780",
+    "answer": "STRATUM",
+    "meaning": "지층, 층",
+    "letters": "OYMATURSTN",
+    "sheet": "assets/s780.webp",
+    "clues": [
+      "절벽에 드러난 줄무늬 지층",
+      "채석장 한 층의 색띠",
+      "연속된 퇴적층의 단면",
+      "겹겹이 쌓인 흙의 단면"
     ],
     "level": 18
   },
@@ -5320,6 +7840,146 @@
     "level": 19
   },
   {
+    "id": "s781",
+    "answer": "INLAY",
+    "meaning": "상감 장식, 상감하다",
+    "letters": "LHAWIYCGPN",
+    "sheet": "assets/s781.webp",
+    "clues": [
+      "나무상자에 끼운 자개 무늬",
+      "반지에 박힌 광물 장식",
+      "나무판 홈에 색 조각을 맞추는 손",
+      "가구에 섞어 넣은 색 나무 무늬"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s782",
+    "answer": "VENEER",
+    "meaning": "얇은 겉판",
+    "letters": "ENALEERVCS",
+    "sheet": "assets/s782.webp",
+    "clues": [
+      "얇은 나무 겉판을 들어 보이는 손",
+      "합판 겉에 붙인 나무결 박판",
+      "치아 모형에 댄 얇은 겉면",
+      "가구 모서리에서 들린 겉판"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s783",
+    "answer": "CARAT",
+    "meaning": "캐럿, 보석 무게 단위",
+    "letters": "ZCAWTSARXB",
+    "sheet": "assets/s783.webp",
+    "clues": [
+      "보석용 작은 저울 위의 다이아몬드",
+      "핀셋으로 잡은 보석과 저울",
+      "서로 다른 크기의 보석 세 개",
+      "보석 가게의 정밀 측정 저울"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s784",
+    "answer": "ALLOY",
+    "meaning": "합금",
+    "letters": "ZMOHALQLYK",
+    "sheet": "assets/s784.webp",
+    "clues": [
+      "빛깔이 다른 금속 시편",
+      "녹인 두 금속을 함께 붓는 작업",
+      "합금으로 만든 금관악기",
+      "금속 합금 성분을 검사하는 작업"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s785",
+    "answer": "ANVIL",
+    "meaning": "모루",
+    "letters": "YLSNBAZQVI",
+    "sheet": "assets/s785.webp",
+    "clues": [
+      "망치 아래의 큰 쇠 받침",
+      "대장간에 놓인 모루",
+      "모루 위 붉게 달군 쇠",
+      "모루에 놓인 말굽"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s786",
+    "answer": "TONGS",
+    "meaning": "집게",
+    "letters": "DRYOTSNUGB",
+    "sheet": "assets/s786.webp",
+    "clues": [
+      "샐러드를 집는 금속 집게",
+      "달군 쇠를 잡는 대장간 집게",
+      "토스터 옆 나무 집게",
+      "얼음을 집는 작은 집게"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s787",
+    "answer": "TEMPER",
+    "meaning": "기질, 열처리하다",
+    "letters": "KMETQEZIPR",
+    "sheet": "assets/s787.webp",
+    "clues": [
+      "화를 참는 사람의 꽉 쥔 손",
+      "열처리로 달군 칼날",
+      "찬물에 달군 금속을 넣는 모습",
+      "열을 가하며 저어 주는 초콜릿"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s788",
+    "answer": "QUENCH",
+    "meaning": "갈증을 풀다, 급랭시키다",
+    "letters": "RDEVPQHNUC",
+    "sheet": "assets/s788.webp",
+    "clues": [
+      "달리기 뒤 물을 마시는 선수",
+      "불을 끄는 물줄기",
+      "뜨거운 금속을 냉각하는 통",
+      "목마른 사람이 마시는 차가운 물"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s789",
+    "answer": "OXIDIZE",
+    "meaning": "산화하다",
+    "letters": "ZFXIEODAIQ",
+    "sheet": "assets/s789.webp",
+    "clues": [
+      "녹이 생긴 금속 못",
+      "자른 뒤 갈색으로 변한 사과",
+      "구리 동상의 초록색 표면",
+      "녹슨 쇠사슬"
+    ],
+    "level": 19
+  },
+  {
+    "id": "s790",
+    "answer": "CORRODE",
+    "meaning": "부식되다",
+    "letters": "QCNDROEROM",
+    "sheet": "assets/s790.webp",
+    "clues": [
+      "녹이 깊게 팬 난간",
+      "소금물에 부식된 금속판",
+      "오래 풍화된 금속 연결부",
+      "부식으로 구멍 난 철판"
+    ],
+    "level": 19
+  },
+  {
     "id": "s381",
     "answer": "BAKERY",
     "meaning": "빵집",
@@ -5596,6 +8256,146 @@
       "불 꺼진 객석을 비추는 무대",
       "의상을 입은 연극배우",
       "공연 뒤 박수 치는 관객"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s791",
+    "answer": "TARNISH",
+    "meaning": "광택을 잃다, 변색되다",
+    "letters": "ONMAHITGRS",
+    "sheet": "assets/s791.webp",
+    "clues": [
+      "검게 변한 은수저",
+      "광택 낸 부분과 어두운 부분이 갈린 금속 접시",
+      "빛을 잃은 옛 은화",
+      "어둡게 얼룩진 은반지"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s792",
+    "answer": "PATINA",
+    "meaning": "오래되어 생긴 표면색",
+    "letters": "APFBNTOYAI",
+    "sheet": "assets/s792.webp",
+    "clues": [
+      "청록빛으로 변한 동상",
+      "구리 지붕 위 초록색 표면",
+      "오래되어 광택이 난 나무 손잡이",
+      "녹색 얼룩이 생긴 동전"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s793",
+    "answer": "ENAMEL",
+    "meaning": "법랑, 에나멜",
+    "letters": "ZASUEENLQM",
+    "sheet": "assets/s793.webp",
+    "clues": [
+      "유광 법랑 냄비",
+      "치아의 매끈한 바깥층",
+      "색 에나멜로 칠한 장신구",
+      "법랑이 벗겨져 안쪽 철이 보이는 머그"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s794",
+    "answer": "COAT",
+    "meaning": "코트, 겉에 입히다",
+    "letters": "ZOHQCISAVT",
+    "sheet": "assets/s794.webp",
+    "clues": [
+      "두꺼운 겨울 외투",
+      "초콜릿을 입힌 과자",
+      "벽에 칠하는 페인트 한 겹",
+      "광택제로 코팅하는 가구"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s795",
+    "answer": "LACQUER",
+    "meaning": "옻칠, 광택 도료",
+    "letters": "QCOUETLRSA",
+    "sheet": "assets/s795.webp",
+    "clues": [
+      "반짝이는 검은 옻칠 그릇",
+      "나무 상자에 광택칠하는 붓",
+      "붉게 칠한 광택 그릇",
+      "옻칠 공예 장식함"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s796",
+    "answer": "UPHOLSTERY",
+    "meaning": "가구 겉천",
+    "letters": "LSVPHUOTERYB",
+    "sheet": "assets/s796.webp",
+    "clues": [
+      "의자 좌석에 천을 씌우는 손",
+      "소파 팔걸이 직물",
+      "가구 스테이플로 천을 고정하는 도구",
+      "덧씌울 가구용 천 견본"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s797",
+    "answer": "VELCRO",
+    "meaning": "찍찍이 잠금띠",
+    "letters": "GLEODMTVCR",
+    "sheet": "assets/s797.webp",
+    "clues": [
+      "신발 찍찍이를 떼는 손",
+      "고리와 갈고리가 보이는 찍찍이 확대",
+      "가방의 찍찍이 띠",
+      "찍찍이로 묶은 전선"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s798",
+    "answer": "LAMINATE",
+    "meaning": "얇은 겹을 붙이다, 코팅하다",
+    "letters": "LATEIMZPNA",
+    "sheet": "assets/s798.webp",
+    "clues": [
+      "종이를 투명 보호 필름에 넣는 손",
+      "얇은 여러 겹이 보이는 바닥재",
+      "안내 카드를 코팅하는 기계",
+      "겹을 붙인 가구 판의 절단면"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s799",
+    "answer": "AIRTIGHT",
+    "meaning": "공기가 새지 않는",
+    "letters": "TVIRIJHGAT",
+    "sheet": "assets/s799.webp",
+    "clues": [
+      "고무 패킹으로 닫은 유리병",
+      "공기를 빼고 봉한 식품 백",
+      "잠금쇠로 누른 보관통",
+      "공기 구멍을 막아 닫는 밀폐 용기"
+    ],
+    "level": 20
+  },
+  {
+    "id": "s800",
+    "answer": "WATERTIGHT",
+    "meaning": "물이 새지 않는",
+    "letters": "GERIWHTATVTC",
+    "sheet": "assets/s800.webp",
+    "clues": [
+      "물에 넣은 밀폐 상자",
+      "패킹이 있는 잠수용 카메라 케이스",
+      "물속을 지나는 닫힌 배 해치",
+      "방수 통에 물을 채워 확인하는 손"
     ],
     "level": 20
   },
@@ -5880,6 +8680,146 @@
     "level": 21
   },
   {
+    "id": "s801",
+    "answer": "CARGO",
+    "meaning": "화물",
+    "letters": "RGHCKBGOAA",
+    "sheet": "assets/s801.webp",
+    "clues": [
+      "배에 실리는 컨테이너",
+      "비행기에 들어가는 큰 상자",
+      "화물칸에 묶인 목재",
+      "트럭에 싣는 과일 상자"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s802",
+    "answer": "FUEL",
+    "meaning": "연료",
+    "letters": "UECLYHXFQI",
+    "sheet": "assets/s802.webp",
+    "clues": [
+      "자동차에 주유하는 손",
+      "난로에 넣는 장작",
+      "비행기에 연결한 연료차",
+      "화로에 넣는 석탄"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s803",
+    "answer": "SUPPLY",
+    "meaning": "공급품",
+    "letters": "LSYPHJCPUU",
+    "sheet": "assets/s803.webp",
+    "clues": [
+      "등산 기지의 물과 식량",
+      "교실의 연필과 공책 묶음",
+      "병원의 붕대와 거즈 상자",
+      "구호소에 쌓인 생수"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s804",
+    "answer": "DELIVERY",
+    "meaning": "배달",
+    "letters": "VEIRFXLEYD",
+    "sheet": "assets/s804.webp",
+    "clues": [
+      "현관에 음식을 건네는 사람",
+      "신문을 집 앞에 놓는 자전거 배달원",
+      "꽃다발을 건네는 꽃집 직원",
+      "문 앞에 도착한 소포"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s805",
+    "answer": "PARCEL",
+    "meaning": "소포",
+    "letters": "APLECARMXM",
+    "sheet": "assets/s805.webp",
+    "clues": [
+      "끈으로 묶은 갈색 꾸러미",
+      "문 앞의 작은 택배 상자",
+      "우체국 저울 위의 포장 상자",
+      "소포를 열어 보는 손"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s806",
+    "answer": "FREIGHT",
+    "meaning": "화물 운송",
+    "letters": "RFKEATHGFI",
+    "sheet": "assets/s806.webp",
+    "clues": [
+      "장대 화물 열차",
+      "항구의 가득 실린 컨테이너선",
+      "고속도로 대형 화물차 행렬",
+      "화물 전용 항공기에 싣는 물건"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s807",
+    "answer": "SUITCASE",
+    "meaning": "여행 가방",
+    "letters": "RSECARSIUT",
+    "sheet": "assets/s807.webp",
+    "clues": [
+      "공항에서 끄는 바퀴 가방",
+      "호텔 침대에 펼친 여행 가방",
+      "옷을 담아 닫는 하드케이스",
+      "수하물 벨트의 손잡이 달린 가방"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s808",
+    "answer": "IMPORT",
+    "meaning": "수입",
+    "letters": "ITOKMRTDPZ",
+    "sheet": "assets/s808.webp",
+    "clues": [
+      "부두에서 외국산 바나나를 내리는 사람",
+      "항구 창고로 들어오는 커피 자루",
+      "비행기에서 내리는 열대 과일 상자",
+      "선박에서 육지로 내리는 자동차"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s809",
+    "answer": "EXPORT",
+    "meaning": "수출",
+    "letters": "OROZTSEEXP",
+    "sheet": "assets/s809.webp",
+    "clues": [
+      "배를 향해 실려 가는 국산 자동차",
+      "화물기에 싣는 꽃 상자",
+      "부두에서 배로 옮기는 쌀 자루",
+      "항구 밖으로 떠나는 가득 찬 컨테이너선"
+    ],
+    "level": 21
+  },
+  {
+    "id": "s810",
+    "answer": "TRANSIT",
+    "meaning": "통과·환승",
+    "letters": "TTUHSGARIN",
+    "sheet": "assets/s810.webp",
+    "clues": [
+      "환승역에서 열차를 갈아타는 사람",
+      "공항 터미널 사이를 걷는 여행객",
+      "버스 사이를 이동하는 승객",
+      "환승 통로로 이어진 두 승강장"
+    ],
+    "level": 21
+  },
+  {
     "id": "s421",
     "answer": "LARVA",
     "meaning": "애벌레, 유충",
@@ -6156,6 +9096,146 @@
       "정원용 큰 가위",
       "깎아낸 양털 더미",
       "금속판을 자르는 전단기"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s811",
+    "answer": "WETLAND",
+    "meaning": "습지",
+    "letters": "TEAPINLZDW",
+    "sheet": "assets/s811.webp",
+    "clues": [
+      "갈대 사이로 흐르는 얕은 물",
+      "늪에서 걷는 왜가리",
+      "물 위에 솟은 맹그로브 뿌리",
+      "물에 반쯤 잠긴 풀밭"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s812",
+    "answer": "BURROW",
+    "meaning": "굴",
+    "letters": "VRGOWSRWUB",
+    "sheet": "assets/s812.webp",
+    "clues": [
+      "흙굴 입구의 토끼",
+      "흙더미에서 고개 내민 미어캣",
+      "땅속 여우굴 단면",
+      "모래굴에서 나오는 게"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s813",
+    "answer": "FORAGE",
+    "meaning": "먹이를 찾아다니다",
+    "letters": "IXREFGOIAR",
+    "sheet": "assets/s813.webp",
+    "clues": [
+      "숲 바닥을 뒤지는 멧돼지",
+      "낙엽 사이에서 도토리를 찾는 다람쥐",
+      "돌 밑을 뒤지는 곰",
+      "풀 사이에서 씨앗을 찾는 메추라기"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s814",
+    "answer": "DORMANT",
+    "meaning": "휴면 중인",
+    "letters": "MRIAQRNDOT",
+    "sheet": "assets/s814.webp",
+    "clues": [
+      "눈 아래의 자는 구근 단면",
+      "겨울 나뭇가지에 닫힌 눈",
+      "땅속에서 잠든 겨울 쥐",
+      "오래 식어 풀 덮인 화산 분화구"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s815",
+    "answer": "NOCTURNAL",
+    "meaning": "야행성의",
+    "letters": "RNLOGAUCNT",
+    "sheet": "assets/s815.webp",
+    "clues": [
+      "달빛 아래 사냥하는 올빼미",
+      "밤에 나무를 오르는 너구리",
+      "별 아래 날아가는 박쥐",
+      "밤꽃에 내려앉은 큰 나방"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s816",
+    "answer": "ANTENNA",
+    "meaning": "더듬이·안테나",
+    "letters": "DNTENAVNTA",
+    "sheet": "assets/s816.webp",
+    "clues": [
+      "메뚜기 머리의 긴 더듬이",
+      "나비의 곤봉 모양 더듬이",
+      "지붕 위 텔레비전 안테나",
+      "라디오의 긴 금속 안테나"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s817",
+    "answer": "TENDRIL",
+    "meaning": "덩굴손",
+    "letters": "DRNITEKSLS",
+    "sheet": "assets/s817.webp",
+    "clues": [
+      "철망에 감긴 완두 덩굴손",
+      "나뭇가지에 감긴 포도 덩굴손",
+      "대나무 지지대를 잡은 오이 덩굴손",
+      "둥글게 말린 호박 덩굴손"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s818",
+    "answer": "PREDATOR",
+    "meaning": "포식자",
+    "letters": "ROATDRHPRE",
+    "sheet": "assets/s818.webp",
+    "clues": [
+      "토끼를 노려보는 여우",
+      "물고기 떼를 쫓는 상어",
+      "들쥐를 향해 내려오는 매",
+      "영양을 지켜보는 사자"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s819",
+    "answer": "STALK",
+    "meaning": "살금살금 뒤쫓다",
+    "letters": "LABATKPKLS",
+    "sheet": "assets/s819.webp",
+    "clues": [
+      "낮은 자세로 새를 따라가는 고양이",
+      "풀에 몸을 낮춘 호랑이",
+      "생쥐 뒤로 살금살금 가는 여우",
+      "물고기를 향해 조용히 다가가는 왜가리"
+    ],
+    "level": 22
+  },
+  {
+    "id": "s820",
+    "answer": "HOOVES",
+    "meaning": "발굽",
+    "letters": "HOLSUVSEOD",
+    "sheet": "assets/s820.webp",
+    "clues": [
+      "말발굽의 둥근 바닥",
+      "진흙에 찍힌 사슴 발굽",
+      "돌을 딛는 염소의 갈라진 발굽",
+      "소 발굽을 다듬는 농부"
     ],
     "level": 22
   },
@@ -6440,6 +9520,146 @@
     "level": 23
   },
   {
+    "id": "s821",
+    "answer": "FERMENT",
+    "meaning": "발효시키다",
+    "letters": "VMTENUFREK",
+    "sheet": "assets/s821.webp",
+    "clues": [
+      "기포가 올라오는 김치 항아리",
+      "부풀어 오른 빵 반죽",
+      "거품이 이는 포도 발효통",
+      "콩을 띄우는 대나무 바구니"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s822",
+    "answer": "PICKLE",
+    "meaning": "절이다",
+    "letters": "KELIQPDWEC",
+    "sheet": "assets/s822.webp",
+    "clues": [
+      "오이와 소금물 유리병",
+      "식초에 담근 분홍 양파",
+      "밀폐병에 쌓은 절임 무",
+      "당근 위에 식초물을 붓는 손"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s823",
+    "answer": "SPICE",
+    "meaning": "향신료",
+    "letters": "CITPSREDTY",
+    "sheet": "assets/s823.webp",
+    "clues": [
+      "계피 껍질 묶음",
+      "절구에 담긴 정향",
+      "시장에 쌓인 강황 가루",
+      "통후추가 쏟아진 나무 그릇"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s824",
+    "answer": "STRAINER",
+    "meaning": "거름망",
+    "letters": "ITRHSANERV",
+    "sheet": "assets/s824.webp",
+    "clues": [
+      "차 주전자 위의 작은 망",
+      "파스타 물을 빼는 금속 채",
+      "국물을 거르는 손잡이 망",
+      "오렌지 씨를 받는 거름망"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s825",
+    "answer": "RINSE",
+    "meaning": "헹구다",
+    "letters": "SQREUIJNFB",
+    "sheet": "assets/s825.webp",
+    "clues": [
+      "흐르는 물에 씻는 비눗기 남은 접시",
+      "수돗물 아래의 샴푸 묻은 머리",
+      "바구니 안 딸기 위로 흐르는 물",
+      "거품 묻은 천을 맑은 물에 담그는 손"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s826",
+    "answer": "MINCE",
+    "meaning": "잘게 다지다",
+    "letters": "AABENCFMDI",
+    "sheet": "assets/s826.webp",
+    "clues": [
+      "도마에서 잘게 다지는 마늘",
+      "큰 칼로 다지는 허브 잎",
+      "도마 위의 곱게 다진 양파",
+      "잘게 다진 고기와 칼"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s827",
+    "answer": "BATTERED",
+    "meaning": "튀김옷을 입힌",
+    "letters": "AENRBTJTDE",
+    "sheet": "assets/s827.webp",
+    "clues": [
+      "반죽을 묻힌 새우",
+      "튀김옷을 입힌 양파 링",
+      "걸쭉한 반죽에 담그는 생선",
+      "노란 튀김옷이 씌워진 채소"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s828",
+    "answer": "BRAISE",
+    "meaning": "조리다",
+    "letters": "ABIEEVIRSI",
+    "sheet": "assets/s828.webp",
+    "clues": [
+      "뚜껑 덮은 냄비 속 갈비와 적은 국물",
+      "낮은 불에 익히는 양배추와 육수",
+      "소스 속에서 오래 익힌 닭다리",
+      "진한 국물이 밴 고기를 뜨는 손"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s829",
+    "answer": "STEAMED",
+    "meaning": "찐",
+    "letters": "XEWSTEADMQ",
+    "sheet": "assets/s829.webp",
+    "clues": [
+      "김이 오르는 대나무 찜통의 만두",
+      "찜기 위의 브로콜리",
+      "수증기가 오르는 찐빵",
+      "망 위에서 익는 고구마"
+    ],
+    "level": 23
+  },
+  {
+    "id": "s830",
+    "answer": "PRESERVE",
+    "meaning": "보존하다",
+    "letters": "EHEVGSREPR",
+    "sheet": "assets/s830.webp",
+    "clues": [
+      "딸기잼을 병에 밀봉하는 손",
+      "물고기에 소금을 입히는 사람",
+      "건조대에서 말리는 과일",
+      "냉동실에 넣는 완두콩"
+    ],
+    "level": 23
+  },
+  {
     "id": "s461",
     "answer": "GRIP",
     "meaning": "움켜쥐다, 손잡이",
@@ -6716,6 +9936,146 @@
       "작은 목공예품",
       "호수에 떠 있는 작은 배",
       "종이 공예 작업대"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s831",
+    "answer": "PIGMENT",
+    "meaning": "색소",
+    "letters": "NEZNPMGSIT",
+    "sheet": "assets/s831.webp",
+    "clues": [
+      "빨간 광물을 가루 내는 손",
+      "파란 안료 가루가 담긴 접시",
+      "물감에 섞는 노란 색소",
+      "자주색 색소가 번지는 물"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s832",
+    "answer": "FRESCO",
+    "meaning": "프레스코화",
+    "letters": "ZENORFCNNS",
+    "sheet": "assets/s832.webp",
+    "clues": [
+      "축축한 회벽에 그림 그리는 화가",
+      "교회 천장의 채색 회벽화",
+      "벽 속에서 드러나는 옛 벽화",
+      "젖은 석회벽에 붓을 대는 손"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s833",
+    "answer": "COLLAGE",
+    "meaning": "콜라주",
+    "letters": "LGAESHCLOJ",
+    "sheet": "assets/s833.webp",
+    "clues": [
+      "신문 조각으로 만든 사람 얼굴",
+      "색종이 조각으로 붙인 도시",
+      "사진 조각을 붙이는 손",
+      "잡지 조각으로 꾸민 동물"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s834",
+    "answer": "STENCIL",
+    "meaning": "본뜨기 판",
+    "letters": "SLIHTECCYN",
+    "sheet": "assets/s834.webp",
+    "clues": [
+      "별이 뚫린 판 위로 칠하는 붓",
+      "잎 모양 본을 대고 찍는 스펀지",
+      "벽에 댄 구멍 난 무늬판",
+      "판을 들어내 드러난 꽃무늬"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s835",
+    "answer": "FIBER",
+    "meaning": "섬유",
+    "letters": "GIRWDFGEQB",
+    "sheet": "assets/s835.webp",
+    "clues": [
+      "목화솜에서 뽑은 가는 실",
+      "확대한 꼬인 밧줄 올",
+      "양털에서 풀어낸 섬유",
+      "줄기에서 분리해 낸 아마 섬유"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s836",
+    "answer": "STILLNESS",
+    "meaning": "고요함",
+    "letters": "IULSSSNETL",
+    "sheet": "assets/s836.webp",
+    "clues": [
+      "물결 없는 새벽 호수",
+      "바람 없이 늘어진 깃발",
+      "텅 빈 조용한 숲길",
+      "움직임 없이 선 연못의 왜가리"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s837",
+    "answer": "SEASCAPE",
+    "meaning": "바다 풍경",
+    "letters": "PESAEQFCAS",
+    "sheet": "assets/s837.webp",
+    "clues": [
+      "해안 절벽과 드넓은 바다",
+      "석양 아래 파도치는 해변",
+      "먼바다와 작은 돛단배",
+      "갯바위와 수평선이 담긴 유화"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s838",
+    "answer": "SCULPTURE",
+    "meaning": "조각 작품",
+    "letters": "SPWRUTUECL",
+    "sheet": "assets/s838.webp",
+    "clues": [
+      "대리석으로 깎은 사람 얼굴",
+      "점토로 빚은 인물상",
+      "돌고래 모양 청동상",
+      "끌로 다듬는 나무 조각상"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s839",
+    "answer": "POTTERY",
+    "meaning": "도자기",
+    "letters": "NJHOYETRPT",
+    "sheet": "assets/s839.webp",
+    "clues": [
+      "물레에서 빚는 항아리",
+      "가마에 들어가는 찻잔",
+      "유약을 입힌 도자기 접시",
+      "손잡이를 붙이는 점토 컵"
+    ],
+    "level": 24
+  },
+  {
+    "id": "s840",
+    "answer": "CHARCOAL",
+    "meaning": "숯",
+    "letters": "ABROHSACCL",
+    "sheet": "assets/s840.webp",
+    "clues": [
+      "검은 숯 막대로 그림 그리는 손",
+      "화로 속 붉게 타는 숯",
+      "갈라진 검은 숯 덩어리",
+      "숯가루가 묻은 손가락"
     ],
     "level": 24
   },
@@ -7000,6 +10360,146 @@
     "level": 25
   },
   {
+    "id": "s841",
+    "answer": "PRACTICE",
+    "meaning": "연습",
+    "letters": "CPGCENTRIA",
+    "sheet": "assets/s841.webp",
+    "clues": [
+      "같은 악구를 연습하는 피아니스트",
+      "반복해서 자유투를 던지는 선수",
+      "거울 앞에서 동작을 맞추는 무용수",
+      "종이에 여러 번 글씨를 쓰는 학생"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s842",
+    "answer": "AUDITION",
+    "meaning": "오디션",
+    "letters": "DIAAUNITDO",
+    "sheet": "assets/s842.webp",
+    "clues": [
+      "심사위원 앞에서 노래하는 지원자",
+      "무대 심사에서 춤추는 지원자",
+      "연기를 지켜보는 심사위원들",
+      "대기실에서 차례를 기다리는 배우들"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s843",
+    "answer": "ENCORE",
+    "meaning": "앙코르",
+    "letters": "NCEENCVOIR",
+    "sheet": "assets/s843.webp",
+    "clues": [
+      "박수 속에 다시 나오는 가수",
+      "다시 피아노에 앉는 연주자와 기립 관객",
+      "닫혔다 다시 열린 커튼의 밴드",
+      "관객 환호에 손을 들고 돌아온 바이올린 연주자"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s844",
+    "answer": "CONDUCTOR",
+    "meaning": "지휘자",
+    "letters": "ORDOECUCTN",
+    "sheet": "assets/s844.webp",
+    "clues": [
+      "악단 앞에서 지휘봉을 든 사람",
+      "합창단에 박자를 주는 손",
+      "오케스트라 중앙의 악보대와 지휘자",
+      "어린이 악단을 이끄는 선생님"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s845",
+    "answer": "QUARTET",
+    "meaning": "4중주",
+    "letters": "AOTTUFMREQ",
+    "sheet": "assets/s845.webp",
+    "clues": [
+      "현악기 연주자 네 명",
+      "재즈를 함께 연주하는 네 명",
+      "마이크 앞 네 명의 성악가",
+      "플루트를 나란히 연주하는 네 명"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s846",
+    "answer": "PERCUSSION",
+    "meaning": "타악기",
+    "letters": "RSPZYUOSCNIE",
+    "sheet": "assets/s846.webp",
+    "clues": [
+      "채로 치는 북",
+      "손으로 두드리는 봉고",
+      "막대로 치는 트라이앵글",
+      "마주쳐 울리는 심벌즈"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s847",
+    "answer": "BRASS",
+    "meaning": "황동·금관악기",
+    "letters": "SALBSEZRDJ",
+    "sheet": "assets/s847.webp",
+    "clues": [
+      "금빛 트럼펫",
+      "황동 문손잡이",
+      "광내는 트롬본",
+      "노란 황동으로 만든 수도꼭지"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s848",
+    "answer": "STRINGS",
+    "meaning": "현악기·현",
+    "letters": "TSGRSRWNIP",
+    "sheet": "assets/s848.webp",
+    "clues": [
+      "바이올린 줄을 켜는 활",
+      "하프 줄을 뜯는 손",
+      "기타 줄을 조이는 손",
+      "첼로 줄 위에 놓인 활"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s849",
+    "answer": "COSTUMER",
+    "meaning": "의상 담당자",
+    "letters": "CTAIEUSMOR",
+    "sheet": "assets/s849.webp",
+    "clues": [
+      "배우의 무대 의상을 맞추는 사람",
+      "무대 뒤에서 의상을 꿰매는 사람",
+      "공연 의상에 모자를 맞춰 주는 사람",
+      "분장실에서 의상 치수를 재는 사람"
+    ],
+    "level": 25
+  },
+  {
+    "id": "s850",
+    "answer": "SPOTLIGHT",
+    "meaning": "무대 조명",
+    "letters": "FLGIPTOSTH",
+    "sheet": "assets/s850.webp",
+    "clues": [
+      "어두운 무대에서 가수 한 명을 비추는 빛",
+      "천장에 매달린 집중 조명",
+      "서커스 곡예사를 따라가는 둥근 빛",
+      "빛줄기 속에서 독백하는 배우"
+    ],
+    "level": 25
+  },
+  {
     "id": "s501",
     "answer": "FORECAST",
     "meaning": "예보하다, 예보",
@@ -7276,6 +10776,146 @@
       "폭풍 후에도 자라는 작은 나무",
       "비상식량을 챙긴 조난자",
       "구명 뗏목 위의 생존자"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s851",
+    "answer": "EXCAVATE",
+    "meaning": "발굴하다",
+    "letters": "QEAVTACEXM",
+    "sheet": "assets/s851.webp",
+    "clues": [
+      "흙 속 화석을 파내는 연구원",
+      "구덩이에서 토기를 꺼내는 고고학자",
+      "무너진 건물 터를 파는 굴착기",
+      "모래 속 뼈를 드러내는 작은 삽"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s852",
+    "answer": "ARTIFACT",
+    "meaning": "유물",
+    "letters": "CFAJTRTIAR",
+    "sheet": "assets/s852.webp",
+    "clues": [
+      "발굴터에서 나온 무늬 토기",
+      "박물관에 놓인 고대 목걸이",
+      "흙 묻은 옛 돌도끼",
+      "고대인이 만든 청동 거울"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s853",
+    "answer": "RELIC",
+    "meaning": "옛날의 유물",
+    "letters": "LIOJRECIOR",
+    "sheet": "assets/s853.webp",
+    "clues": [
+      "오래된 성곽에 남은 조각",
+      "천에 싸인 낡은 왕관",
+      "보물함에 보관한 옛 의식용 잔",
+      "전시장 속 고대 성상"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s854",
+    "answer": "RUINS",
+    "meaning": "유적",
+    "letters": "UNIRJSGBTR",
+    "sheet": "assets/s854.webp",
+    "clues": [
+      "기둥만 남은 고대 신전",
+      "풀에 덮인 무너진 성벽",
+      "지붕이 사라진 석조 건물",
+      "모래 속 부서진 옛 도시"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s855",
+    "answer": "AMBER",
+    "meaning": "호박 보석",
+    "letters": "BBUARLEBMY",
+    "sheet": "assets/s855.webp",
+    "clues": [
+      "황금빛 호박에 갇힌 벌레",
+      "광택을 낸 호박 목걸이",
+      "햇빛에 비친 투명한 호박 원석",
+      "송진 방울과 호박 보석"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s856",
+    "answer": "SEDIMENT",
+    "meaning": "퇴적물",
+    "letters": "DOTNEISEME",
+    "sheet": "assets/s856.webp",
+    "clues": [
+      "병 바닥에 가라앉은 흙",
+      "강 하구에 쌓인 모래층",
+      "호수 바닥을 덮은 진흙",
+      "물웅덩이 바닥의 미세한 자갈"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s857",
+    "answer": "CARVING",
+    "meaning": "새김·조각",
+    "letters": "NVWRRIGAHC",
+    "sheet": "assets/s857.webp",
+    "clues": [
+      "나무에 무늬 새기는 칼",
+      "수박 껍질에 새긴 꽃",
+      "돌에 새긴 잎 무늬",
+      "도장에 그림을 파는 손"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s858",
+    "answer": "RESTORE",
+    "meaning": "복원하다",
+    "letters": "OENWSYERTR",
+    "sheet": "assets/s858.webp",
+    "clues": [
+      "찢긴 옛 그림을 복원하는 손",
+      "깨진 토기 조각을 맞추는 사람",
+      "녹슨 자전거를 원래 모습으로 손질하는 사람",
+      "낡은 의자의 좌판을 새로 짜는 사람"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s859",
+    "answer": "ARCHIVE",
+    "meaning": "기록 보관소",
+    "letters": "WISEREHVAC",
+    "sheet": "assets/s859.webp",
+    "clues": [
+      "서류 상자가 가득한 이동식 서가",
+      "보존 봉투에 든 오래된 사진",
+      "목록을 살피는 기록 보관 담당자",
+      "날짜순으로 정돈된 필름 통"
+    ],
+    "level": 26
+  },
+  {
+    "id": "s860",
+    "answer": "ANCESTOR",
+    "meaning": "조상",
+    "letters": "CAETSNOLRZ",
+    "sheet": "assets/s860.webp",
+    "clues": [
+      "가계도 위쪽의 옛 인물 초상",
+      "옛 가족사진을 보여 주는 할머니",
+      "세대를 따라 이어진 여러 초상",
+      "조상의 초상화를 바라보는 가족"
     ],
     "level": 26
   },
@@ -7560,6 +11200,146 @@
     "level": 27
   },
   {
+    "id": "s861",
+    "answer": "TAUT",
+    "meaning": "팽팽한",
+    "letters": "JPUVOTTUAE",
+    "sheet": "assets/s861.webp",
+    "clues": [
+      "양쪽에서 꽉 당긴 밧줄",
+      "바람에 팽팽해진 돛",
+      "말뚝에 단단히 당겨진 텐트 줄",
+      "당겨서 곧게 펴진 고무줄"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s862",
+    "answer": "ABRASION",
+    "meaning": "마모",
+    "letters": "ZBRANAPOSI",
+    "sheet": "assets/s862.webp",
+    "clues": [
+      "닳아서 반질해진 돌계단",
+      "거친 면에 쓸려 해진 청바지 무릎",
+      "마찰로 닳은 신발 밑창",
+      "사포에 긁혀 닳은 나무 모서리"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s863",
+    "answer": "MOMENTUM",
+    "meaning": "운동량",
+    "letters": "XMMTEJOUNM",
+    "sheet": "assets/s863.webp",
+    "clues": [
+      "빠르게 달리는 무거운 화물 열차",
+      "볼링 핀을 밀어내는 볼링공",
+      "언덕을 달려 내려오는 무거운 수레",
+      "충돌 뒤 앞으로 움직이는 당구공"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s864",
+    "answer": "ENTROPY",
+    "meaning": "엔트로피",
+    "letters": "PYOTERYNTG",
+    "sheet": "assets/s864.webp",
+    "clues": [
+      "한데 섞여 가는 두 색 잉크",
+      "흩어져 섞인 두 색 구슬",
+      "방 안으로 퍼져 나가는 연기",
+      "녹아 흩어지는 얼음 결정"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s865",
+    "answer": "LEVER",
+    "meaning": "지레",
+    "letters": "KVRLEPUEIE",
+    "sheet": "assets/s865.webp",
+    "clues": [
+      "돌을 괴고 긴 막대로 바위를 드는 사람",
+      "판자 시소에서 올라가는 아이",
+      "병뚜껑을 들어 올리는 병따개",
+      "길게 눌러 못을 뽑는 망치"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s866",
+    "answer": "PULLEY",
+    "meaning": "도르래",
+    "letters": "LLGENRUYJP",
+    "sheet": "assets/s866.webp",
+    "clues": [
+      "우물 위 바퀴와 양동이 줄",
+      "깃대 위 줄이 감긴 작은 바퀴",
+      "무대 막을 들어 올리는 바퀴 장치",
+      "크레인의 여러 바퀴에 걸린 케이블"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s867",
+    "answer": "GEAR",
+    "meaning": "톱니바퀴",
+    "letters": "FXDPRGAEWT",
+    "sheet": "assets/s867.webp",
+    "clues": [
+      "맞물려 도는 시계 톱니",
+      "자전거의 톱니바퀴",
+      "변속기 안의 금속 톱니",
+      "태엽 장난감의 작은 기어"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s868",
+    "answer": "BALLAST",
+    "meaning": "무게추·안정용 무게",
+    "letters": "JABALTESLT",
+    "sheet": "assets/s868.webp",
+    "clues": [
+      "열기구 바구니의 모래주머니",
+      "선박 바닥에 채운 무거운 돌",
+      "촬영 조명 다리에 얹은 모래주머니",
+      "선박 바닥 탱크로 들어가는 평형수"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s869",
+    "answer": "FULCRUM",
+    "meaning": "받침점",
+    "letters": "FKCOULUMRU",
+    "sheet": "assets/s869.webp",
+    "clues": [
+      "시소 한가운데의 받침",
+      "널빤지 아래 삼각형 받침대",
+      "막대 지레 아래 놓인 돌",
+      "양팔저울이 회전하는 중앙 축"
+    ],
+    "level": 27
+  },
+  {
+    "id": "s870",
+    "answer": "TORQUE",
+    "meaning": "회전력",
+    "letters": "AQTOJREIUE",
+    "sheet": "assets/s870.webp",
+    "clues": [
+      "긴 렌치로 너트를 돌리는 손",
+      "자전거 페달을 밟아 돌리는 발",
+      "문손잡이를 밀어 회전시키는 손",
+      "소켓 렌치로 바퀴 볼트를 조이는 정비사"
+    ],
+    "level": 27
+  },
+  {
     "id": "s541",
     "answer": "LENS",
     "meaning": "렌즈",
@@ -7836,6 +11616,146 @@
       "새 연극 개막일의 커튼콜",
       "극장 앞 첫 상영을 기다리는 관객",
       "무대에 올라 관객에게 인사하는 영화 출연진"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s871",
+    "answer": "ALLIANCE",
+    "meaning": "동맹",
+    "letters": "LLIHATNACE",
+    "sheet": "assets/s871.webp",
+    "clues": [
+      "서로 다른 팀 깃발을 든 두 대표의 악수",
+      "두 나라 대표가 나란히 손을 맞잡는 모습",
+      "서로 다른 부족이 함께 지키는 성문",
+      "다른 색 유니폼의 구조대가 힘을 합치는 모습"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s872",
+    "answer": "BARRIER",
+    "meaning": "장벽",
+    "letters": "ABMRMYRIRE",
+    "sheet": "assets/s872.webp",
+    "clues": [
+      "도로를 가로막은 콘크리트 블록",
+      "물길을 막는 홍수 방벽",
+      "철도 건널목의 내려온 차단기",
+      "관중을 막아 선 이동식 울타리"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s873",
+    "answer": "BOTTLENECK",
+    "meaning": "병목",
+    "letters": "TOKTLENBHCEM",
+    "sheet": "assets/s873.webp",
+    "clues": [
+      "좁은 다리 앞에 몰린 차",
+      "좁은 문 앞에 몰린 사람들",
+      "목이 좁은 모래시계",
+      "좁아지는 컨베이어에서 밀리는 상자"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s874",
+    "answer": "MERGE",
+    "meaning": "합류하다",
+    "letters": "IEECGXMDER",
+    "sheet": "assets/s874.webp",
+    "clues": [
+      "두 고속도로가 한 차로로 합쳐지는 모습",
+      "두 물줄기가 하나 되는 곳",
+      "두 줄의 사람들이 한 줄이 되는 입구",
+      "두 철길이 하나로 이어지는 분기기"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s875",
+    "answer": "BYPASS",
+    "meaning": "우회하다",
+    "letters": "BDGYSSPAZR",
+    "sheet": "assets/s875.webp",
+    "clues": [
+      "공사장을 빙 돌아가는 차",
+      "도시 외곽의 순환도로",
+      "막힌 본관 옆으로 도는 우회 배관",
+      "쓰러진 나무 옆으로 돌아가는 등산객"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s876",
+    "answer": "CROSSROADS",
+    "meaning": "네거리",
+    "letters": "CZARSSLRSODO",
+    "sheet": "assets/s876.webp",
+    "clues": [
+      "십자 모양 시골 사거리",
+      "네 방향 횡단보도가 만나는 도심",
+      "숲길 네 갈래가 만나는 곳",
+      "십자로가 뚜렷한 눈 쌓인 마을"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s877",
+    "answer": "JUNCTION",
+    "meaning": "연결 지점",
+    "letters": "CUJNNTIFGO",
+    "sheet": "assets/s877.webp",
+    "clues": [
+      "철도 선로가 만나는 곳",
+      "세 개의 수도관이 이어지는 연결부",
+      "산길 여러 갈래가 만나는 지점",
+      "전선들이 모이는 배선함"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s878",
+    "answer": "DIVERGE",
+    "meaning": "갈라지다",
+    "letters": "EDVSGRXFEI",
+    "sheet": "assets/s878.webp",
+    "clues": [
+      "한 길이 두 갈래로 갈라지는 숲",
+      "서로 다른 방향으로 갈라지는 철길",
+      "하천이 두 물줄기로 나뉘는 곳",
+      "같은 자리에서 다른 방향으로 향한 발자국"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s879",
+    "answer": "DETACH",
+    "meaning": "떼어 내다",
+    "letters": "ATDHAPCETC",
+    "sheet": "assets/s879.webp",
+    "clues": [
+      "배낭에서 끈을 분리하는 손",
+      "카메라에서 렌즈를 빼는 손",
+      "독에서 분리하는 태블릿",
+      "장난감 기차의 객차를 떼는 손"
+    ],
+    "level": 28
+  },
+  {
+    "id": "s880",
+    "answer": "INTERLOCK",
+    "meaning": "서로 맞물리다",
+    "letters": "THIRCOLKNE",
+    "sheet": "assets/s880.webp",
+    "clues": [
+      "맞물린 지퍼 이빨",
+      "서로 끼워 맞춘 퍼즐 조각",
+      "교차해 깍지 낀 손가락",
+      "서로 맞물린 두 톱니바퀴"
     ],
     "level": 28
   },
@@ -8120,6 +12040,146 @@
     "level": 29
   },
   {
+    "id": "s881",
+    "answer": "RESERVOIR",
+    "meaning": "저수지",
+    "letters": "RESRIEOIRV",
+    "sheet": "assets/s881.webp",
+    "clues": [
+      "댐 뒤의 넓은 호수",
+      "농지 위의 둑으로 막은 물",
+      "산 계곡에 모인 큰 인공 호수",
+      "저수지 물을 빼는 수문"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s882",
+    "answer": "TRIBUTARY",
+    "meaning": "지류",
+    "letters": "RAITYBRTUC",
+    "sheet": "assets/s882.webp",
+    "clues": [
+      "큰 강으로 들어가는 작은 개울",
+      "위에서 본 작은 강과 큰 강의 만남",
+      "숲속 개천이 긴 강으로 이어지는 곳",
+      "큰 강줄기 양쪽의 작은 물길"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s883",
+    "answer": "HEADWATER",
+    "meaning": "강의 발원지",
+    "letters": "MADWAEHRTE",
+    "sheet": "assets/s883.webp",
+    "clues": [
+      "산꼭대기 샘에서 시작하는 물줄기",
+      "녹은 눈에서 처음 생긴 개울",
+      "샘물이 흘러나오는 바위틈",
+      "이탄 습지에서 시작되는 가는 물길"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s884",
+    "answer": "WATERSHED",
+    "meaning": "분수계",
+    "letters": "SDTAEWHNER",
+    "sheet": "assets/s884.webp",
+    "clues": [
+      "산마루 양쪽으로 흐르는 두 물줄기",
+      "두 골짜기 사이의 긴 능선",
+      "산등성이의 눈 녹은 물이 양쪽으로 흐르는 모습",
+      "두 강 유역을 나누는 산줄기의 조감도"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s885",
+    "answer": "IRRIGATE",
+    "meaning": "관개하다",
+    "letters": "GAITREYLIR",
+    "sheet": "assets/s885.webp",
+    "clues": [
+      "논으로 물을 보내는 수로",
+      "밭에 늘어선 점적 호스",
+      "농장 위를 도는 대형 물뿌리개",
+      "도랑에서 채소밭으로 물을 끌어오는 농부"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s886",
+    "answer": "TERRACE",
+    "meaning": "단·테라스",
+    "letters": "AECEETXRER",
+    "sheet": "assets/s886.webp",
+    "clues": [
+      "산비탈에 층층이 난 논",
+      "계단식 포도밭",
+      "언덕의 층층 정원",
+      "건물 위에 단처럼 이어진 야외 공간"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s887",
+    "answer": "CANAL",
+    "meaning": "운하",
+    "letters": "LYALGANCOT",
+    "sheet": "assets/s887.webp",
+    "clues": [
+      "직선 인공 수로의 화물선",
+      "갑문을 통과하는 배",
+      "도시 건물 사이의 인공 물길",
+      "강과 강을 잇는 곧은 수로"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s888",
+    "answer": "AQUIFER",
+    "meaning": "대수층",
+    "letters": "ZIQFEYRUJA",
+    "sheet": "assets/s888.webp",
+    "clues": [
+      "땅 아래 물을 품은 모래층 단면",
+      "우물이 닿은 지하 자갈층",
+      "비가 스며들어 채워진 지하 수층",
+      "지하 수층에서 솟아오르는 샘물"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s889",
+    "answer": "RAPIDS",
+    "meaning": "급류",
+    "letters": "RAPXISCDIS",
+    "sheet": "assets/s889.webp",
+    "clues": [
+      "바위 사이 포말로 뒤덮인 강",
+      "거센 물살에 뛰어오르는 카약",
+      "가파른 계곡에서 하얗게 부서지는 물",
+      "급류를 타고 내려오는 고무보트"
+    ],
+    "level": 29
+  },
+  {
+    "id": "s890",
+    "answer": "MEANDER",
+    "meaning": "굽이치다",
+    "letters": "EEDAMTDDRN",
+    "sheet": "assets/s890.webp",
+    "clues": [
+      "평야를 S자로 도는 강",
+      "굽이굽이 이어진 시골길",
+      "풀밭을 휘돌아 가는 개울",
+      "강 굽이가 여러 개 이어진 항공 사진"
+    ],
+    "level": 29
+  },
+  {
     "id": "s581",
     "answer": "CAMOUFLAGE",
     "meaning": "위장",
@@ -8396,6 +12456,146 @@
       "여러 산길이 정상 한곳에 모이는 모습",
       "사방에서 한꽃으로 모이는 꿀벌들",
       "여러 가는 빛줄기가 한 점에 모이는 모습"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s891",
+    "answer": "FROSTED",
+    "meaning": "서리가 낀·불투명하게 처리한",
+    "letters": "TOSDACHFRE",
+    "sheet": "assets/s891.webp",
+    "clues": [
+      "서리 핀 창문",
+      "얼음 결정 덮인 잎",
+      "반투명하게 가공한 유리문",
+      "하얀 성에가 낀 자동차 유리"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s892",
+    "answer": "OPAQUE",
+    "meaning": "불투명한",
+    "letters": "SHAUOEQHEP",
+    "sheet": "assets/s892.webp",
+    "clues": [
+      "손전등 빛을 완전히 막는 나무판",
+      "내용물이 보이지 않는 검은 병",
+      "빛을 가리는 금속 뚜껑",
+      "두꺼운 천에 가려진 물체"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s893",
+    "answer": "LUMINOUS",
+    "meaning": "빛을 내는",
+    "letters": "YOMNILSUCU",
+    "sheet": "assets/s893.webp",
+    "clues": [
+      "어두운 숲의 반딧불이",
+      "밤바다의 빛나는 플랑크톤",
+      "캄캄한 동굴의 발광 버섯",
+      "불 꺼진 방의 야광 시계 바늘"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s894",
+    "answer": "IRIDESCENT",
+    "meaning": "무지갯빛의",
+    "letters": "EYTRNBEIDISC",
+    "sheet": "assets/s894.webp",
+    "clues": [
+      "빛에 따라 색이 바뀌는 공작 깃털",
+      "무지갯빛 비눗방울",
+      "딱정벌레의 금속빛 등껍질",
+      "조개 안쪽의 진주층"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s895",
+    "answer": "BRITTLE",
+    "meaning": "잘 부러지는",
+    "letters": "TTZEBHELRI",
+    "sheet": "assets/s895.webp",
+    "clues": [
+      "툭 부러지는 마른 나뭇가지",
+      "금이 가는 얇은 유리",
+      "손에서 조각나는 마른 스파게티",
+      "반으로 부러진 얇은 분필"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s896",
+    "answer": "ELASTIC",
+    "meaning": "탄력 있는",
+    "letters": "AWLIPECSTE",
+    "sheet": "assets/s896.webp",
+    "clues": [
+      "늘어났다가 돌아오는 고무줄",
+      "손으로 잡아당긴 운동 밴드",
+      "튀어 오르는 고무공",
+      "힘을 빼자 원래 모양이 된 용수철"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s897",
+    "answer": "POROUS",
+    "meaning": "구멍이 많은",
+    "letters": "MRUBOPOOWS",
+    "sheet": "assets/s897.webp",
+    "clues": [
+      "구멍이 빽빽한 부석",
+      "물을 흡수하는 스펀지",
+      "벌집처럼 구멍이 난 빵 속",
+      "다공성 숯의 확대 단면"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s898",
+    "answer": "GRANULAR",
+    "meaning": "알갱이 모양의",
+    "letters": "LENGARRUFA",
+    "sheet": "assets/s898.webp",
+    "clues": [
+      "작은 모래알 무더기",
+      "흰 설탕 알갱이 접사",
+      "흙 위에 흩어진 비료 알갱이",
+      "노란 옥수수 가루의 거친 입자"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s899",
+    "answer": "VISCOUS",
+    "meaning": "점성이 높은",
+    "letters": "IVCUZPOSSX",
+    "sheet": "assets/s899.webp",
+    "clues": [
+      "천천히 늘어지는 꿀",
+      "숟가락에서 꾸덕하게 흐르는 당밀",
+      "천천히 흘러내리는 끈끈한 접착제",
+      "주걱에 늘어붙는 진한 시럽"
+    ],
+    "level": 30
+  },
+  {
+    "id": "s900",
+    "answer": "CRUMBLY",
+    "meaning": "잘 부스러지는",
+    "letters": "LYBCCGMUJR",
+    "sheet": "assets/s900.webp",
+    "clues": [
+      "손가락 사이에서 부스러지는 쿠키",
+      "조각조각 부서지는 오래 숙성한 치즈",
+      "잘게 흩어지는 마른 흙덩이",
+      "칼을 대자 가루가 떨어지는 스콘"
     ],
     "level": 30
   }

@@ -4,6 +4,7 @@ const ROOM_TTL_MS = 3 * 60 * 60_000;
 const MAX_PLAYERS = 50;
 const MAX_ATTEMPTS = 12;
 export const PICTURE_WORD_LEVEL_COUNT = 10;
+const SOLO_LEVEL_COUNT = 30;
 const LESSON_ROUND_SECONDS = 30;
 
 type Puzzle = {
@@ -55,22 +56,36 @@ export function parsePictureWordDeck(secret?: string, ...additionalParts: (strin
     for (const source of [secret, ...additionalParts]) {
       if (source === undefined) continue;
       const part: unknown = JSON.parse(source);
-      if (!Array.isArray(part) || !part.length || !part.every(validPuzzle)) return null;
+      if (!Array.isArray(part) || !part.length || !part.every((puzzle) => validPuzzle(puzzle))) return null;
       entries.push(...part);
     }
   } catch {
     return null;
   }
-  const identityFields = ["id", "answer", "sheet"] as const;
-  if (identityFields.some((field) => new Set(entries.map((puzzle) => puzzle[field])).size !== entries.length)) return null;
-  return entries;
+  return hasUniquePuzzleIdentities(entries) ? entries : null;
 }
 
-function validPuzzle(value: unknown): value is Puzzle {
+export function combinePictureWordDecks(classroom: Puzzle[], solo: unknown): Puzzle[] | null {
+  if (!Array.isArray(solo) || !solo.length) return null;
+  const combined = [...classroom];
+  for (const puzzle of solo) {
+    if (!validPuzzle(puzzle, SOLO_LEVEL_COUNT) || puzzle.level === undefined) return null;
+    const level = Math.ceil(puzzle.level * PICTURE_WORD_LEVEL_COUNT / SOLO_LEVEL_COUNT);
+    combined.push({ ...puzzle, level });
+  }
+  return hasUniquePuzzleIdentities(combined) ? combined : null;
+}
+
+function hasUniquePuzzleIdentities(entries: Puzzle[]): boolean {
+  const fields = ["id", "answer", "sheet"] as const;
+  return fields.every((field) => new Set(entries.map((puzzle) => puzzle[field])).size === entries.length);
+}
+
+function validPuzzle(value: unknown, maximumLevel = PICTURE_WORD_LEVEL_COUNT): value is Puzzle {
   if (!value || typeof value !== "object") return false;
   const { id, level, answer, meaning, letters, sheet, clues } = value as Partial<Puzzle>;
   if (typeof id !== "string" || !/^[a-z0-9_-]{1,24}$/.test(id) ||
-    (level !== undefined && !integerBetween(level, 1, PICTURE_WORD_LEVEL_COUNT)) ||
+    (level !== undefined && !integerBetween(level, 1, maximumLevel)) ||
     typeof answer !== "string" || !/^[A-Z]{3,16}$/.test(answer) ||
     typeof meaning !== "string" || !meaning.trim() ||
     typeof letters !== "string" || !/^[A-Z]{4,24}$/.test(letters) || letters.length <= answer.length ||

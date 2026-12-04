@@ -35,3 +35,10 @@ Web Audio API 기반. 외부 오디오 파일 없이 브라우저에서 직접 �
 ## 새 워크시트에 효과음 추가 시
 
 `score-popup.js` 뒤에 `<script src="../sounds.js"></script>` 한 줄 추가. `toast` 함수가 표준 패턴(`type: 'ok'`/`'ng'`)을 따르면 자동으로 작동.
+
+## 새 게임 효과음 제작
+
+- 정답·오답·힌트·완료음처럼 짧은 소리가 더 필요하면 [Lumina SFX](https://github.com/LuminaBench/lumina-sfx)를 선택 도구로 사용한다. 출처의 릴리스나 커밋을 고정하고, 제작 환경에서 WAV로 렌더링한다.
+- `menu-confirm-pluck`은 정답, `menu-focus-tap`은 힌트 시안으로 사용할 수 있다. 오답은 짧고 부드럽게 조정한다. `console-error-buzz`를 쓸 때는 음량을 낮춰 정답음보다 튀지 않는지 확인한다.
+- 배경음악을 켠 상태에서 실제 게임으로 들어 본다. 빈 답 제출이나 새로고침에는 답안 효과음을 내지 않고, 같은 이벤트가 두 번 울리지 않는지 확인한다.
+- [렌더된 효과음의 이용 조건](https://github.com/LuminaBench/lumina-sfx/blob/81939e56b880532b2cb094954a50c5aa7a2ea302/LICENSE)을 확인한 뒤, 게임에는 실제 사용하는 효과음 파일만 넣는다. 제작 기록에 원본 커밋과 사용한 레시피를 남긴다.

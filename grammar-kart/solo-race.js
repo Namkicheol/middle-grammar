@@ -213,6 +213,8 @@
     let effects = [];
     let progressAt = 0;
     let drawnAt = 0;
+    let renderScale = 1;
+    let slowFrames = 0;
     let boostVisual = 0;
     let size = { w: 0, h: 0, scale: 0 };
     let destroyed = false;
@@ -339,9 +341,9 @@
     function resize() {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const scale = Math.min(window.devicePixelRatio || 1, 1.15, Math.sqrt(540000 / Math.max(1, rect.width * rect.height)));
-      const w = Math.max(300, Math.round(rect.width * scale));
-      const h = Math.max(230, Math.round(rect.height * scale));
+      const scale = renderScale * Math.min(window.devicePixelRatio || 1, 1.15, Math.sqrt(540000 / Math.max(1, rect.width * rect.height)));
+      const w = Math.max(Math.round(300 * renderScale), Math.round(rect.width * scale));
+      const h = Math.max(Math.round(230 * renderScale), Math.round(rect.height * scale));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       if (size.scale !== scale || size.w !== rect.width || size.h !== rect.height) ctx.setTransform(scale, 0, 0, scale, 0, 0);
       size = { w: rect.width, h: rect.height, scale };
@@ -350,7 +352,7 @@
     observer?.observe(canvas);
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    function onVisibilityChange() { previous = performance.now(); if (!document.hidden && !destroyed) { resize(); draw(); } }
+    function onVisibilityChange() { previous = performance.now(); slowFrames = 0; if (!document.hidden && !destroyed) { resize(); draw(); } }
     function trackCenter(at) { return courseCenter(options.map, at); }
     function trackSlope(at) { return (trackCenter(at + 1) - trackCenter(at - 1)) / 2; }
     function trackHeight(at) { return Math.sin(at / 105) * 5 + Math.sin(at / 245) * 8; }
@@ -751,6 +753,16 @@
       drawnAt = now;
       const delta = document.hidden ? 0 : Math.min(1, Math.max(0, (now - previous) / 1000));
       previous = now;
+      if (renderScale > .65 && !document.hidden) {
+        // Reduce the canvas pixel count after repeated missed frames. Keep the
+        // new size for the race to avoid reallocating the backing buffer repeatedly.
+        slowFrames = delta >= .024 ? slowFrames + 2 : Math.max(0, slowFrames - 1);
+        if (slowFrames >= 8) {
+          renderScale = renderScale === 1 ? .8 : .65;
+          slowFrames = 0;
+          resize();
+        }
+      }
       // Integrate in small steps so a slow frame does not skip collisions or
       // discard most elapsed time. Long interruptions are deliberately capped.
       let remaining = delta;

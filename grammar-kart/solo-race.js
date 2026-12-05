@@ -20,9 +20,20 @@
     art.variants = new Map();
   }
   const TOTAL = 1800;
+  const isCity = map => map === 'neon' || map === 'nyc' || map === 'seoul' || map === 'tokyo';
   const courseCenter = (map, at) => {
     const phase = at * 2 * Math.PI / TOTAL;
+    if (map === 'nyc') return Math.sin(phase) * 76 + Math.sin(phase * 3 + .55) * 29;
+    if (map === 'tokyo') return Math.sin(phase * 2) * 58 + Math.cos(phase * 3) * 37;
+    if (map === 'seoul') return Math.sin(phase * 2 + .34) * 76 - Math.sin(phase) * 40;
     return map === 'neon' ? Math.sin(phase * 3) * 95 + Math.sin(phase) * 28 : map === 'snow' ? Math.sin(phase * 2) * 80 + Math.sin(phase) * 32 : map === 'hill' ? Math.sin(phase * 2) * 90 + Math.sin(phase) * 35 : Math.sin(phase * 2) * 65 + Math.sin(phase) * 40;
+  };
+  const skyColors = {
+    neon: ['#1b164e', '#b06bb8'],
+    nyc: ['#677caa', '#f4bd9c'],
+    seoul: ['#5c92c1', '#e7c9b5'],
+    tokyo: ['#303d67', '#e7a0a2'],
+    snow: ['#a5d8f2', '#eaf9ff']
   };
   const QUESTION_MARKS = [450, 900, 1350];
   const COLORS = ['#ffce51', '#f66a60', '#69def0', '#b79aff', '#8ee47e', '#ff9ccb'];
@@ -90,6 +101,18 @@
     ])
   ).sort((a,b) => a.at-b.at);
 
+  // Events are sorted by distance. Only inspect the span a kart can see or cross.
+  function afterDistance(events, at) {
+    let first = 0;
+    let last = events.length;
+    while (first < last) {
+      const middle = (first + last) >>> 1;
+      if (events[middle].at <= at) first = middle + 1;
+      else last = middle;
+    }
+    return first;
+  }
+
   function lessonQuestions(lesson) {
     const seen = new Set();
     return ((typeof GAME_QUESTIONS !== 'undefined' && GAME_QUESTIONS[lesson]?.questions) || []).filter(q => {
@@ -100,7 +123,11 @@
 
   function makeRace(options) {
     const { canvas, lesson, mode = 'solo', onProgress = () => {}, onAnswer = () => {}, onFinish = () => {}, onQuestion = () => {} } = options;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const map = options.map || 'coastal';
+    const city = isCity(map);
+    const cityScenery = city ? window.KartCityScenery : null;
+    const scenery = cityScenery || window.KartClassicScenery;
     const laps = mode === 'solo' ? clamp(Math.floor(Number(options.laps) || 7), 1, 15) : 1;
     const total = TOTAL * laps;
     const pool = lessonQuestions(lesson);
@@ -200,6 +227,7 @@
     }));
     if (mode === 'solo') opponents = ai;
     const course = Array.from({ length: laps }, (_, lap) => COURSE.map(event => ({ ...event, at: event.at + lap * TOTAL, lane: ['hill','snow'].includes(options.map) ? -event.lane : event.lane }))).flat();
+    const courseBananas = course.filter(event => event.kind === 'banana');
     const hazard = event => ['cone','banana','barrier','oil','roadblock'].includes(event.kind);
     const gateSafeEvent = event => hazard(event) && gateZones.some(at => Math.abs(event.at - at) <= 55);
     if (!['fox','robot','owl','raccoon','digger','penguin','frog','rabbit'].includes(playerDesign)) for (const pose of ['rear', 'left', 'right']) {
@@ -311,7 +339,7 @@
     function resize() {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const scale = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(700000 / Math.max(1, rect.width * rect.height)));
+      const scale = Math.min(window.devicePixelRatio || 1, 1.15, Math.sqrt(540000 / Math.max(1, rect.width * rect.height)));
       const w = Math.max(300, Math.round(rect.width * scale));
       const h = Math.max(230, Math.round(rect.height * scale));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -391,30 +419,60 @@
       const speedView = clamp((speed - 12) / 35, 0, 1);
       const lens = 48 - speedView * 4 - boostVisual * 10;
       const farScale = lens / (lens + viewDepth);
+      const cameraCenter = trackCenter(distance);
+      const cameraSlope = trackSlope(distance);
+      const cameraHeight = trackHeight(distance);
+      const roadWidth = w * (.68 + boostVisual * .025);
+      const slices = new Map();
       const roadPoint = (t, offset = 0) => {
-        const ahead = clamp((1 - t) * viewDepth, -12, viewDepth);
-        const scale = lens / (lens + ahead);
-        const bend = clamp(trackCenter(distance + ahead) - trackCenter(distance) - trackSlope(distance) * ahead * .6, -90, 90);
-        const rise = trackHeight(distance + ahead) - trackHeight(distance);
-        const bank = trackSlope(distance + ahead) * h * .05 * scale;
-        return {
-          x: w * (.5 - lane * .42 * scale + bend * .022 * scale - lean * .022 * (1 - scale)) + offset * w * (.68 + boostVisual * .025) * scale,
-          y: horizon + (h * .94 - horizon) * (scale - farScale) / (1 - farScale) - rise * h * .003 * (.25 + scale) + offset * bank,
-          scale
-        };
+        let slice = slices.get(t);
+        if (!slice) {
+          const ahead = clamp((1 - t) * viewDepth, -12, viewDepth);
+          const at = distance + ahead;
+          const scale = lens / (lens + ahead);
+          const bend = clamp(trackCenter(at) - cameraCenter - cameraSlope * ahead * .6, -90, 90);
+          const rise = trackHeight(at) - cameraHeight;
+          slice = {
+            x: w * (.5 - lane * .42 * scale + bend * .022 * scale - lean * .022 * (1 - scale)),
+            y: horizon + (h * .94 - horizon) * (scale - farScale) / (1 - farScale) - rise * h * .003 * (.25 + scale),
+            bank: trackSlope(at) * h * .05 * scale,
+            scale
+          };
+          slices.set(t, slice);
+        }
+        return { x: slice.x + offset * roadWidth * slice.scale, y: slice.y + offset * slice.bank, scale: slice.scale };
       };
+      const scene = {
+        map, width: w, height: h, horizon, distance, lane, viewDepth,
+        point: (at, offset) => roadPoint(1 - (at - distance) / viewDepth, offset)
+      };
+      const onBridge = cityScenery?.isBridge(map, distance);
       const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-      sky.addColorStop(0, options.map === 'neon' ? '#1b164e' : options.map === 'snow' ? '#a5d8f2' : '#77b8e3'); sky.addColorStop(1, options.map === 'neon' ? '#b06bb8' : options.map === 'snow' ? '#eaf9ff' : '#f9e6c2');
+      const [zenith, horizonColor] = skyColors[map] || ['#77b8e3', '#f9e6c2'];
+      sky.addColorStop(0, zenith);
+      sky.addColorStop(1, horizonColor);
       ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
       const panorama = options.map === 'hill' ? art.hillBackdrop : art.backdrop;
-      if (!['neon','snow'].includes(options.map) && panorama?.complete && panorama.naturalWidth) {
+      if (!city && map !== 'snow' && panorama?.complete && panorama.naturalWidth) {
         const drift = -trackSlope(distance) * w * .22 - lane * w * .025;
         ctx.drawImage(panorama, 0, panorama.naturalHeight * .04, panorama.naturalWidth, panorama.naturalHeight * .65,
           -w * .15 + drift, 0, w * 1.3, horizon + 8);
       }
+      scenery?.drawBackdrop(ctx, scene);
       const turf = ctx.createLinearGradient(0,horizon,0,h);
-      if (options.map === 'neon') { turf.addColorStop(0,'#303466'); turf.addColorStop(.55,'#252450'); turf.addColorStop(1,'#191c3b'); } else if (options.map === 'snow') { turf.addColorStop(0,'#e6f8ff'); turf.addColorStop(.55,'#cce8f3'); turf.addColorStop(1,'#a4cedf'); } else if (options.map === 'hill') { turf.addColorStop(0,'#a9c598'); turf.addColorStop(.55,'#7ca278'); turf.addColorStop(1,'#547a59'); } else { turf.addColorStop(0,'#dfd3b7'); turf.addColorStop(.55,'#c6b99a'); turf.addColorStop(1,'#ac9c83'); }
+      if (onBridge) {
+        turf.addColorStop(0, '#476f91');
+        turf.addColorStop(.55, '#315e7d');
+        turf.addColorStop(1, '#1d4764');
+      } else if (city) { turf.addColorStop(0,'#303466'); turf.addColorStop(.55,'#252450'); turf.addColorStop(1,'#191c3b'); } else if (options.map === 'snow') { turf.addColorStop(0,'#e6f8ff'); turf.addColorStop(.55,'#cce8f3'); turf.addColorStop(1,'#a4cedf'); } else if (options.map === 'hill') { turf.addColorStop(0,'#a9c598'); turf.addColorStop(.55,'#7ca278'); turf.addColorStop(1,'#547a59'); } else { turf.addColorStop(0,'#dfd3b7'); turf.addColorStop(.55,'#c6b99a'); turf.addColorStop(1,'#ac9c83'); }
       ctx.fillStyle = turf; ctx.fillRect(0, horizon, w, h - horizon);
+      if (onBridge) {
+        ctx.fillStyle = '#94c8d829';
+        for (let i = 0; i < 12; i++) {
+          const y = horizon + (h - horizon) * ((i / 12 + distance / 240) % 1);
+          ctx.fillRect((i * .381 % 1) * w, y, w * (.12 + i % 3 * .05), 1 + (y - horizon) / h * 3);
+        }
+      }
       function strip(a, b, left, right, color) {
         const p1 = roadPoint(a, left), p2 = roadPoint(b, left), p3 = roadPoint(b, right), p4 = roadPoint(a, right);
         ctx.beginPath(); ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);ctx.closePath();
@@ -422,12 +480,16 @@
       }
       // Draw world-space strips far-to-near. The near camera makes road markings
       // and kerbs expand quickly instead of sliding a flat texture underneath.
-      const first = Math.floor((distance + viewDepth) / 8) * 8;
-      for (let at = first; at > distance - 24; at -= 8) {
-        const a = clamp(1 - (at - distance) / viewDepth, 0, 1.04);
-        const b = clamp(1 - (at + 8 - distance) / viewDepth, 0, 1.04);
-        const index = Math.floor(at / 8), even = index % 2 === 0;
-        strip(a,b,-1.3,1.3, options.map === 'neon' ? (even ? '#4c356d' : '#372c5d') : options.map === 'snow' ? (even ? '#e8f8ff' : '#cae7f5') : options.map === 'hill' ? (even ? '#88ad7e' : '#7ba173') : (even ? '#d3c6a7' : '#ccbe9f'));
+      const first = Math.ceil((distance + viewDepth) / 8) * 8;
+      for (let far = first; far > distance - 16;) {
+        // Distant 8 m marks are only a few pixels high. Group them before they enter the near field.
+        const near = far - (far - distance > 144 ? 16 : 8);
+        const a = clamp(1 - (near - distance) / viewDepth, 0, 1.04);
+        const b = clamp(1 - (far - distance) / viewDepth, 0, 1.04);
+        const even = Math.floor(near / (far - near)) % 2 === 0;
+        const bridge = cityScenery?.isBridge(map, near);
+        far = near;
+        strip(a,b,-1.3,1.3, bridge ? (even ? '#746e66' : '#625f5d') : city ? (even ? '#4c356d' : '#372c5d') : options.map === 'snow' ? (even ? '#e8f8ff' : '#cae7f5') : options.map === 'hill' ? (even ? '#88ad7e' : '#7ba173') : (even ? '#d3c6a7' : '#ccbe9f'));
         strip(a,b,-1.09,1.09,even ? '#fff0d4' : '#f36f54');
         strip(a,b,-1,1,even ? '#394451' : '#3c4754');
         strip(a,b,-1.005,-.98,'#f3dec2'); strip(a,b,.98,1.005,'#f3dec2');
@@ -436,7 +498,7 @@
           const n=roadPoint(a,side*1.3),f=roadPoint(b,side*1.3);
           const nh=58*n.scale,fh=58*f.scale;
           ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(f.x,f.y);ctx.lineTo(f.x,f.y-fh);ctx.lineTo(n.x,n.y-nh);ctx.closePath();
-          ctx.fillStyle=side<0?'#d7c9ac':'#c4b696';ctx.fill();
+          ctx.fillStyle=bridge ? (map === 'seoul' ? '#6a9b9a' : '#9b8580') : side<0?'#d7c9ac':'#c4b696';ctx.fill();
           ctx.beginPath();ctx.moveTo(n.x,n.y-nh);ctx.lineTo(f.x,f.y-fh);
           ctx.strokeStyle=even?'#fff3d9':'#3675a1';ctx.lineWidth=Math.max(1,6*n.scale);ctx.stroke();
           if (even) { ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(n.x,n.y-nh); ctx.strokeStyle='#f8f3dc'; ctx.lineWidth=Math.max(1,5*n.scale); ctx.stroke(); }
@@ -465,46 +527,42 @@
           }
         }
       }
-      // A few substantial props establish a paddock instead of rows of tiny trees.
-      for(let at=Math.floor((distance+viewDepth)/42)*42;at>=distance-6;at-=42){
-        const t=1-(at-distance)/viewDepth;
-        for(const side of [-1,1]){
-          const index = Math.floor(at/42)+(side>0?2:0);
-          if (options.map === 'neon' || options.map === 'snow') {
-            const prop=roadPoint(t,side*1.65), unit=Math.max(.3,prop.scale);
-            ctx.save();ctx.translate(prop.x,prop.y);ctx.scale(unit,unit);
-            if (options.map === 'neon') {
-              const height=150+((index%3+3)%3)*45;
-              ctx.fillStyle='#161b3d';ctx.fillRect(-55,-height,110,height);
-              ctx.fillStyle='#33315d';ctx.fillRect(-48,-height+8,96,height-8);
-              ctx.fillStyle=index%2?'#ff78dc':'#65f5ff';ctx.fillRect(-54,-height,6,height);ctx.fillRect(48,-height,6,height);
-              for(let y=-height+22;y<-12;y+=26) for(let x=-32;x<=32;x+=32){ctx.fillStyle=(Math.floor(y/26)+x+index)%3?'#8defff':'#ff8fdd';ctx.fillRect(x-5,y,10,13);}
-              ctx.fillStyle='#e6faff';ctx.fillRect(-30,-height-8,60,8);
-            } else {
-              ctx.fillStyle='#f5fdff';ctx.beginPath();ctx.ellipse(0,0,85,22,0,0,7);ctx.fill();
-              ctx.fillStyle='#736c66';ctx.fillRect(-8,-42,16,42);
-              for(let layer=0;layer<3;layer++){
-                const y=-155+layer*35,w=35+layer*19;
-                ctx.fillStyle=layer%2?'#356c66':'#2a5d5a';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(-w,y+65);ctx.lineTo(w,y+65);ctx.closePath();ctx.fill();
-                ctx.fillStyle='#f2fcff';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(-w*.48,y+32);ctx.lineTo(-w*.12,y+27);ctx.lineTo(0,y+34);ctx.lineTo(w*.2,y+28);ctx.lineTo(w*.48,y+32);ctx.closePath();ctx.fill();
-              }
+      if (!city) {
+        for (let at = Math.floor((distance + viewDepth) / 64) * 64; at >= distance - 5; at -= 64) {
+          for (const side of [-1, 1]) {
+            const index = Math.floor(at / 64) + (side > 0 ? 2 : 0);
+            const prop = scene.point(at, side * 1.64);
+            if (prop.x < -90 || prop.x > w + 90) continue;
+            if (map === 'snow') {
+              const scale = prop.scale;
+              ctx.fillStyle = '#3e6f6d';
+              ctx.beginPath();
+              ctx.moveTo(prop.x, prop.y - 130 * scale);
+              ctx.lineTo(prop.x - 45 * scale, prop.y);
+              ctx.lineTo(prop.x + 45 * scale, prop.y);
+              ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#e9f9ff';
+              ctx.beginPath(); ctx.moveTo(prop.x, prop.y - 130 * scale);
+              ctx.lineTo(prop.x - 23 * scale, prop.y - 64 * scale);
+              ctx.lineTo(prop.x, prop.y - 74 * scale);
+              ctx.lineTo(prop.x + 23 * scale, prop.y - 64 * scale);
+              ctx.closePath(); ctx.fill();
+            } else if (art.roadside?.naturalWidth) {
+              const cell = map === 'hill' ? 1 + index % 3 : index % 4;
+              const width = (cell === 3 ? 140 : 205) * prop.scale;
+              ctx.drawImage(art.roadside, (cell % 2) * 512, Math.floor(cell / 2) * 512, 512, 512,
+                prop.x - width / 2, prop.y - width * .92, width, width);
             }
-            ctx.restore();continue;
           }
-          if (!art.roadside?.naturalWidth) continue;
-          const cell = options.map === 'hill' ? [1, 2, 3][((index % 3) + 3) % 3] : ((index % 4) + 4) % 4;
-          const prop=roadPoint(t,side*(cell===3?1.48:1.75));
-          const width=[240,330,300,155][cell]*prop.scale;
-          ctx.fillStyle='#414e4955';ctx.beginPath();ctx.ellipse(prop.x,prop.y,width*.35,width*.07,0,0,7);ctx.fill();
-          ctx.drawImage(art.roadside,(cell%2)*512,Math.floor(cell/2)*512,512,512,
-            prop.x-width/2,prop.y-width*.92,width,width);
         }
       }
-      for (let eventIndex=course.length-1;eventIndex>=0;eventIndex--) {
-        const event=course[eventIndex];
-        if (gateSafeEvent(event)) continue;
+      scenery?.drawRoadside(ctx, scene);
+      const lastVisibleEvent = afterDistance(course, distance + viewDepth) - 1;
+      for (let eventIndex = lastVisibleEvent; eventIndex >= 0; eventIndex--) {
+        const event = course[eventIndex];
         const delta = event.at - distance;
-        if (delta < -18 || delta > viewDepth) continue;
+        if (delta < -18) break;
+        if (gateSafeEvent(event)) continue;
         const t = clamp(1 - delta / viewDepth, 0, 1.04), p = roadPoint(t, event.lane), y = p.y;
         if (y < horizon || y > h) continue;
         const x = p.x;
@@ -689,7 +747,7 @@
     }
     function frame(now) {
       if (!playing) return;
-      if (now - drawnAt < 30) { raf = requestAnimationFrame(frame); return; }
+      if (now - drawnAt < 15.5) { raf = requestAnimationFrame(frame); return; }
       drawnAt = now;
       const delta = document.hidden ? 0 : Math.min(1, Math.max(0, (now - previous) / 1000));
       previous = now;
@@ -735,8 +793,9 @@
       if (speed > 14 && Math.abs(lean) > .3) charge = Math.min(3, charge + Math.abs(lane - oldLane) * .45);
       const before = distance;
       distance = Math.min(total, distance + speed * (offRoad ? .66 : 1) * dt);
-      for (const event of course) {
-        if (gateSafeEvent(event) || event.at <= before || event.at > distance || Math.abs(lane - event.lane) > (event.kind === 'box' ? .36 : .28)) continue;
+      for (let i = afterDistance(course, before); i < course.length && course[i].at <= distance; i++) {
+        const event = course[i];
+        if (gateSafeEvent(event) || Math.abs(lane - event.lane) > (event.kind === 'box' ? .36 : .28)) continue;
         if (hazard(event) && elapsed >= flightUntil && elapsed >= hitUntil && elapsed >= shieldUntil) {
           obstaclesHit++; hitUntil = elapsed + 1.1; slipUntil = Math.max(slipUntil, elapsed + 1);
           effects.push({ text: '끼이익! 미끄러짐', until: elapsed + .9, color: '#ffaaa4' });
@@ -769,8 +828,11 @@
           o.skidUntil = elapsed + 1; o.hitUntil = elapsed + 1.1; banana.until = 0;
           effects.push({ text: `${o.name} 미끄러짐!`, until: elapsed + .9, color: '#ffe36c' });
         }
-        for (const event of course) if (event.kind === 'banana' && event.at > old && event.at <= o.distance && Math.abs(o.lane-event.lane)<.3 && elapsed >= (o.hitUntil||0)) {
-          o.skidUntil=elapsed+1; o.hitUntil=elapsed+1.1;
+        for (let i = afterDistance(courseBananas, old); i < courseBananas.length && courseBananas[i].at <= o.distance; i++) {
+          if (Math.abs(o.lane - courseBananas[i].lane) < .3 && elapsed >= (o.hitUntil || 0)) {
+            o.skidUntil = elapsed + 1;
+            o.hitUntil = elapsed + 1.1;
+          }
         }
         if (elapsed >= flightUntil && distance > 40 && Math.abs(o.distance-distance) < 3.5 && Math.abs(o.lane-lane) < .18 &&
           (Math.abs(o.distance-distance) >= .8 || Math.abs(lane-oldLane) > .015) && elapsed >= hitUntil && elapsed >= (o.hitUntil || 0)) {

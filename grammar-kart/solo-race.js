@@ -2,6 +2,17 @@
 (function () {
   'use strict';
   const art = {};
+  const raceAtlases = new Map();
+  function prepareRaceAtlas(key, image) {
+    if (typeof createImageBitmap !== 'function') return;
+    const prepare = () => {
+      // Keep garage artwork full-size; race sprites are at most 108 logical pixels wide.
+      createImageBitmap(image, { resizeWidth: 768, resizeHeight: 256, resizeQuality: 'high' })
+        .then(bitmap => raceAtlases.set(key, bitmap)).catch(() => {});
+    };
+    if (image.complete && image.naturalWidth) prepare();
+    else image.addEventListener('load', prepare, { once: true });
+  }
   const KART_PAINT = { cyan: '#4b95df', coral: '#f65b65', gold: '#ffd04e', violet: '#a879ed', lime: '#94db64', pink: '#ef8bc0' };
   if (typeof Image !== 'undefined') {
     for (const [key, file] of Object.entries({ backdrop: 'coastal-v3/paddock.webp', hillBackdrop: 'hill-panorama-v1.jpg', roadside: 'coastal-v3/roadside.webp', obstacles: 'race-obstacles-atlas.webp', items: 'race-items-atlas.webp', teal: 'kart-rear-teal.webp', red: 'kart-rear-red.webp', yellow: 'kart-rear-yellow.webp' })) {
@@ -15,8 +26,8 @@
       const img = new Image(); img.decoding = 'async'; img.src = `assets/art/coastal-v3/kart-showcase-${design}.webp`;
       art[`showcase-${design}`] = img;
     }
-    const atlas = new Image(); atlas.decoding = 'async'; atlas.src = 'assets/art/kart-blue-atlas-v1.png'; art.blueAtlas = atlas;
-    for (const name of ['fox','robot','owl','raccoon','digger','penguin','frog','rabbit']) { const img = new Image(); img.decoding = 'async'; img.src = `assets/art/kart-${name}-v1.webp`; art[name] = img; }
+    const atlas = new Image(); atlas.decoding = 'async'; atlas.src = 'assets/art/kart-blue-atlas-v1.png'; art.blueAtlas = atlas; prepareRaceAtlas('blueAtlas', atlas);
+    for (const name of ['fox','robot','owl','raccoon','digger','penguin','frog','rabbit']) { const img = new Image(); img.decoding = 'async'; img.src = `assets/art/kart-${name}-v1.webp`; art[name] = img; prepareRaceAtlas(name, img); }
     art.variants = new Map();
   }
   const TOTAL = 1800;
@@ -361,7 +372,8 @@
     function kart(x, y, size, color, label, player = false, design = 'teal', kartColor = 'cyan', hit = false, frozen = false) {
       const pose = player && lean < -.24 ? 'left' : player && lean > .24 ? 'right' : 'rear';
       const atlasImage = design === 'teal' && kartColor === 'cyan' ? art.blueAtlas : ['fox','robot','owl','raccoon','digger','penguin','frog','rabbit'].includes(design) ? art[design] : null;
-      const atlas = atlasImage?.complete && atlasImage.naturalWidth ? atlasImage : null;
+      const atlasKey = design === 'teal' && kartColor === 'cyan' ? 'blueAtlas' : design;
+      const atlas = typeof createImageBitmap === 'function' ? raceAtlases.get(atlasKey) : (atlasImage?.complete && atlasImage.naturalWidth ? atlasImage : null);
       const sprite = atlasImage ? null : spriteFor(design, kartColor, pose);
       if (sprite || atlas) {
         const width = 108 * size;
@@ -376,7 +388,7 @@
           }
         }
         const bob = Math.sin(elapsed * 31) * Math.min(speed / 40, 1);
-        if (atlas) { const cell = atlas.naturalWidth / 3, frame = design === 'frog' ? (pose === 'rear' ? 1 : 0) : (pose === 'rear' ? 0 : 1); ctx.save(); if (pose === 'right') ctx.scale(-1, 1); ctx.drawImage(atlas, frame * cell, 0, cell, atlas.naturalHeight, -width / 2, -width * .90 + bob, width, width); ctx.restore(); }
+        if (atlas) { const cell = (atlas.width || atlas.naturalWidth) / 3, frame = design === 'frog' ? (pose === 'rear' ? 1 : 0) : (pose === 'rear' ? 0 : 1); ctx.save(); if (pose === 'right') ctx.scale(-1, 1); ctx.drawImage(atlas, frame * cell, 0, cell, atlas.height || atlas.naturalHeight, -width / 2, -width * .90 + bob, width, width); ctx.restore(); }
         else ctx.drawImage(sprite, -width / 2, -width * .90 + bob, width, width);
         if (player && !atlas && speed > 4) for (const side of [-1, 1]) {
           const wheelX = side * width * .35, wheelY = -width * .13, wheelW = width * .105, wheelH = width * .16;

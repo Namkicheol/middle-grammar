@@ -163,9 +163,18 @@ body .race-shell .progress {
 
 body .race-shell .progress i {
   position: relative;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .2s;
   border-radius: 0;
   background: var(--race-cyan);
   box-shadow: 0 0 8px #35d6d155;
+}
+
+body .race-shell .toast {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 900;
 }
 
 body .race-shell .race-bottom {

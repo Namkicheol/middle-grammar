@@ -176,13 +176,24 @@
     const path = Array.from({ length: 101 }, (_, i) => { const p = mapPoint(GrammarKart.distance * i / 100); return `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join(' ');
     for (const id of ['map-road', 'map-line']) document.getElementById(id).setAttribute('d', path);
     for (const [id, distance] of [['map-start', 0], ['map-finish', GrammarKart.distance]]) { const p = mapPoint(distance), marker = document.getElementById(id); marker.setAttribute('cx', p.x); marker.setAttribute('cy', p.y); }
-    const initialPoint = mapPoint(0); document.getElementById('map-player').setAttribute('cx', initialPoint.x); document.getElementById('map-player').setAttribute('cy', initialPoint.y);
+    const mapPlayer = document.getElementById('map-player');
+    const initialPoint = mapPoint(0);
+    mapPlayer.setAttribute('cx', initialPoint.x);
+    mapPlayer.setAttribute('cy', initialPoint.y);
+    let mapDistance = 0;
+    const updateMapPlayer = distance => {
+      if (minimap.hidden || distance === mapDistance) return;
+      mapDistance = distance;
+      const point = mapPoint(distance);
+      mapPlayer.setAttribute('cx', point.x);
+      mapPlayer.setAttribute('cy', point.y);
+    };
     mapToggle.addEventListener('click', () => { minimap.hidden = !minimap.hidden; mapToggle.textContent = minimap.hidden ? '미니맵 열기' : '미니맵 닫기'; mapToggle.setAttribute('aria-expanded', String(!minimap.hidden)); });
     bindSound();
     document.getElementById('lesson-label').textContent = lessonLabel(lesson);
     const ui = {
       speed: document.getElementById('speed'), place: document.getElementById('place'), time: document.getElementById('time'), meters: document.getElementById('meters'),
-      bar: document.getElementById('bar'), question: document.getElementById('question'), item: document.getElementById('item'), weapon: document.getElementById('weapon'), toast: document.getElementById('toast-area')
+      lap: document.getElementById('lap'), bar: document.getElementById('bar'), question: document.getElementById('question'), item: document.getElementById('item'), weapon: document.getElementById('weapon'), toast: document.getElementById('toast-area')
     };
     root.querySelector('.track-wrap').append(document.getElementById('left'), document.getElementById('right'));
     root.querySelector('main').insertBefore(ui.question, root.querySelector('.track-wrap'));
@@ -195,37 +206,57 @@
     root.querySelector('.controls').append(ui.missile, ui.shield, ui.ice, ui.cannon, ui.rocket);
     const targetHint = $('div', 'target-hint', '앞차 없음'); root.querySelector('.hint').append(targetHint);
     let pendingAnswer = false;
+    let questionTimer;
+    let questionButtons = [];
+    const setText = (node, value) => {
+      if (node.textContent !== value) node.textContent = value;
+    };
     let lastLap = 0;
     const toast = text => { ui.toast.innerHTML = ''; const t = $('div', 'toast', text); ui.toast.append(t); setTimeout(() => t.remove(), 750); };
+    const setDisabled = (node, disabled) => {
+      if (node.disabled !== disabled) node.disabled = disabled;
+    };
     const race = window.GrammarKart.createRace({
       canvas: document.getElementById('track'), lesson, mode: app.mode, playerId: options.playerId || 'me', playerName: options.playerName || '나',
       kartDesign: options.kartDesign, kartColor: options.kartColor, map: options.map, laps: options.laps || 7, seenQuestionIds: [...progress.seen],
       onProgress: state => {
         window.KartAudio?.setEngineSpeed?.(state.speed, state.boosted);
-        const point = mapPoint(state.lapDistance ?? (state.distance % GrammarKart.distance)), marker = document.getElementById('map-player'); marker.setAttribute('cx', point.x); marker.setAttribute('cy', point.y); minimap.setAttribute('aria-label', `코스 현재 위치 ${state.distance} / ${state.total}미터`);
-        ui.speed.textContent = state.speed; ui.place.textContent = `${state.rank} / ${state.standings.length}`;
-        document.getElementById('lap').textContent = `LAP ${state.lap || 1} / ${state.laps || options.laps || 7}`;
+        updateMapPlayer(state.lapDistance ?? (state.distance % GrammarKart.distance));
+        if (!minimap.hidden) {
+          const label = `코스 현재 위치 ${state.distance} / ${state.total}미터`;
+          if (minimap.getAttribute('aria-label') !== label) minimap.setAttribute('aria-label', label);
+        }
+        setText(ui.speed, String(state.speed));
+        setText(ui.place, `${state.rank} / ${state.standings.length}`);
+        setText(ui.lap, `LAP ${state.lap || 1} / ${state.laps || options.laps || 7}`);
         if (state.lap && state.lap !== lastLap) { if (lastLap) toast(state.lap === state.laps ? '마지막 랩!' : `LAP ${state.lap}!`); lastLap = state.lap; }
-        ui.time.textContent = fmt(state.elapsed); ui.meters.textContent = `${state.distance} / ${state.total} m`; ui.bar.style.width = `${state.distance / state.total * 100}%`;
-        ui.item.textContent = state.boostStock ? `부스터 ×${state.boostStock}` : state.charge >= 3 ? '부스터 준비' : `${Math.round(state.charge / 3 * 100)}%`;
-        ui.item.style.setProperty('--meter', `${Math.round(state.charge / 3 * 100)}%`);
+        setText(ui.time, fmt(state.elapsed));
+        setText(ui.meters, `${state.distance} / ${state.total} m`);
+        const fill = `scaleX(${state.distance / state.total})`;
+        if (ui.bar.style.transform !== fill) ui.bar.style.transform = fill;
+        const meter = `${Math.round(state.charge / 3 * 100)}%`;
+        setText(ui.item, state.boostStock ? `부스터 ×${state.boostStock}` : state.charge >= 3 ? '부스터 준비' : meter);
+        if (ui.item.style.getPropertyValue('--meter') !== meter) ui.item.style.setProperty('--meter', meter);
         const heldItem = heldItems[state.heldItem];
-        ui.weapon.textContent = heldItem?.label || '아이템 없음';
-        ui.weapon.dataset.itemIcon = heldItem?.icon || '';
-        ui.weapon.disabled = !heldItem;
+        setText(ui.weapon, heldItem?.label || '아이템 없음');
+        const icon = heldItem?.icon || '';
+        if (ui.weapon.dataset.itemIcon !== icon) ui.weapon.dataset.itemIcon = icon;
+        setDisabled(ui.weapon, !heldItem);
         const missileCount = (state.missiles || 0) + (state.heldItem === 'missile' ? 1 : 0);
-        ui.missile.textContent = `미사일 ${missileCount}`; ui.missile.disabled = !missileCount;
+        setText(ui.missile, `미사일 ${missileCount}`); setDisabled(ui.missile, !missileCount);
         const shieldCount = (state.shields || 0) + (state.heldItem === 'shield' ? 1 : 0);
-        ui.shield.textContent = `방어막 ${shieldCount}`; ui.shield.disabled = !shieldCount;
-        ui.ice.textContent = `❄ 빙결 ${state.iceStocks || 0}`; ui.ice.disabled = !state.iceStocks;
-        ui.cannon.textContent = `💥 대포 ${state.cannonStocks || 0}`; ui.cannon.disabled = !state.cannonStocks;
-        ui.rocket.textContent = state.flying ? `🚀 비행 ${Math.ceil(state.flightRemaining)}초` : `🚀 비행 ${state.rocketStocks || 0}`; ui.rocket.disabled = !state.rocketStocks || state.flying;
-        const target = state.standings.filter(row => !row.me && row.distance > state.distance && row.distance - state.distance < 220).sort((a,b) => a.distance-b.distance)[0];
-        targetHint.textContent = target ? `🎯 앞차: ${target.name}` : '🎯 앞차 없음 · 공격 아이템은 소모되지 않아요';
+        setText(ui.shield, `방어막 ${shieldCount}`); setDisabled(ui.shield, !shieldCount);
+        setText(ui.ice, `❄ 빙결 ${state.iceStocks || 0}`); setDisabled(ui.ice, !state.iceStocks);
+        setText(ui.cannon, `💥 대포 ${state.cannonStocks || 0}`); setDisabled(ui.cannon, !state.cannonStocks);
+        setText(ui.rocket, state.flying ? `🚀 비행 ${Math.ceil(state.flightRemaining)}초` : `🚀 비행 ${state.rocketStocks || 0}`); setDisabled(ui.rocket, !state.rocketStocks || state.flying);
+        let target;
+        for (const row of state.standings) {
+          if (!row.me && row.distance > state.distance && row.distance - state.distance < 220 && (!target || row.distance < target.distance)) target = row;
+        }
+        setText(targetHint, target ? `🎯 앞차: ${target.name}` : '🎯 앞차 없음 · 공격 아이템은 소모되지 않아요');
         ui.item.classList.toggle('ready', state.boostStock > 0 || state.charge >= 3);
-        const timer = ui.question.querySelector('.question-timer');
-        if (timer && state.gateRemaining != null) timer.textContent = `판정선 ${state.gateRemaining}초`;
-        ui.question.querySelectorAll('.choices button').forEach((button,index)=>button.classList.toggle('lane-selected',index===state.answerLane));
+        if (questionTimer && state.gateRemaining != null) setText(questionTimer, `판정선 ${state.gateRemaining}초`);
+        questionButtons.forEach((button,index)=>button.classList.toggle('lane-selected',index===state.answerLane));
         options.onProgress?.(state);
         if (window.parent !== window && app.mode === 'multi') window.parent.postMessage({ type: 'grammar-kart-progress', state }, location.origin);
       },
@@ -234,7 +265,8 @@
         pendingAnswer = false;
         ui.question.hidden = false; root.querySelector('.race-shell')?.classList.add('question-active');
         ui.question.classList.remove('waiting'); ui.question.innerHTML = '';
-        const head = $('div', 'question-head'); head.append($('span', '', `Q${number}/${total || questionLimit} · 답안 레인으로 이동`), $('span', 'question-timer', '판정선 접근 중'));
+        questionTimer = $('span', 'question-timer', '판정선 접근 중');
+        const head = $('div', 'question-head'); head.append($('span', '', `Q${number}/${total || questionLimit} · 답안 레인으로 이동`), questionTimer);
         const kor = $('p', '', question.kor || '빈칸에 들어갈 알맞은 답을 고르세요.');
         const eng = $('h2', '', question.eng || question.question || question.prompt || '알맞은 답을 고르세요.');
         const choices = $('div', 'choices');
@@ -249,6 +281,7 @@
           button.addEventListener('click', () => choose(choice)); choices.append(button);
         });
         ui.question.append(head, kor, eng, choices);
+        questionButtons = Array.from(choices.querySelectorAll('button'));
         requestAnimationFrame(() => ui.question.classList.toggle('has-overflow', ui.question.scrollHeight > ui.question.clientHeight + 1));
         options.onQuestion?.(question);
       },
@@ -260,7 +293,7 @@
         if (cycleComplete) { completedCycle = true; progress.seen.clear(); }
         saveLessonProgress(lesson, progress.seen);
         updateQuestionProgress();
-        for (const button of ui.question.querySelectorAll('.choices button')) {
+        for (const button of questionButtons) {
           button.disabled = true;
           if (button.dataset.answer === result.answer) button.classList.add('correct');
           else if (button.dataset.answer === result.choice) button.classList.add('wrong');
@@ -269,7 +302,7 @@
         toast(cycleComplete ? '단원 문제 한 바퀴 완료!' : result.correct ? (result.reward ? `정답! ${({ boost: '부스터', missile: '미사일', shield: '방어막', ice: '빙결' })[result.reward]} 획득` : '정답! 아이템이 이미 가득해요') : '계속 달려!');
         options.onAnswer?.(result);
         if (window.parent !== window && app.mode === 'multi') window.parent.postMessage({ type: 'grammar-kart-answer', result }, location.origin);
-        setTimeout(() => { if (app.race === race && !race.question) { if (answeredThisRace >= questionLimit) { ui.question.hidden = false; ui.question.classList.add('waiting'); ui.question.innerHTML = '<div><h2>이번 판 문제 완료!</h2><p>결승까지 달려요.</p></div>'; } else { ui.question.hidden = true; root.querySelector('.race-shell')?.classList.remove('question-active'); } } }, 1500);
+        setTimeout(() => { if (app.race === race && !race.question) { questionTimer = null; questionButtons = []; if (answeredThisRace >= questionLimit) { ui.question.hidden = false; ui.question.classList.add('waiting'); ui.question.innerHTML = '<div><h2>이번 판 문제 완료!</h2><p>결승까지 달려요.</p></div>'; } else { ui.question.hidden = true; root.querySelector('.race-shell')?.classList.remove('question-active'); } } }, 1500);
       },
       onFinish: state => {
         race.destroy(); app.race = null;

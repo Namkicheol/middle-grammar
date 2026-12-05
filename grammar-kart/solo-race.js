@@ -36,6 +36,8 @@
     snow: ['#a5d8f2', '#eaf9ff']
   };
   const QUESTION_MARKS = [450, 900, 1350];
+  const FRAME_INTERVAL = 1000 / 60;
+  const FRAME_TOLERANCE = 2.5;
   const COLORS = ['#ffce51', '#f66a60', '#69def0', '#b79aff', '#8ee47e', '#ff9ccb'];
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const norm = s => String(s).trim().toLowerCase().replace(/[.!?\s]+/g, '');
@@ -212,7 +214,7 @@
     let opponents = [];
     let effects = [];
     let progressAt = 0;
-    let drawnAt = 0;
+    let nextDrawAt = 0;
     let renderScale = 1;
     let slowFrames = 0;
     let boostVisual = 0;
@@ -352,7 +354,7 @@
     observer?.observe(canvas);
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    function onVisibilityChange() { previous = performance.now(); slowFrames = 0; if (!document.hidden && !destroyed) { resize(); draw(); } }
+    function onVisibilityChange() { previous = performance.now(); nextDrawAt = 0; slowFrames = 0; if (!document.hidden && !destroyed) { resize(); draw(); } }
     function trackCenter(at) { return courseCenter(options.map, at); }
     function trackSlope(at) { return (trackCenter(at + 1) - trackCenter(at - 1)) / 2; }
     function trackHeight(at) { return Math.sin(at / 105) * 5 + Math.sin(at / 245) * 8; }
@@ -482,10 +484,12 @@
       }
       // Draw world-space strips far-to-near. The near camera makes road markings
       // and kerbs expand quickly instead of sliding a flat texture underneath.
+      const reducedDetail = renderScale < 1;
       const first = Math.ceil((distance + viewDepth) / 8) * 8;
       for (let far = first; far > distance - 16;) {
         // Distant 8 m marks are only a few pixels high. Group them before they enter the near field.
-        const near = far - (far - distance > 144 ? 16 : 8);
+        const distant = far - distance > (reducedDetail ? 96 : 144);
+        const near = far - (distant ? (reducedDetail ? 24 : 16) : 8);
         const a = clamp(1 - (near - distance) / viewDepth, 0, 1.04);
         const b = clamp(1 - (far - distance) / viewDepth, 0, 1.04);
         const even = Math.floor(near / (far - near)) % 2 === 0;
@@ -503,7 +507,7 @@
           ctx.fillStyle=bridge ? (map === 'seoul' ? '#6a9b9a' : '#9b8580') : side<0?'#d7c9ac':'#c4b696';ctx.fill();
           ctx.beginPath();ctx.moveTo(n.x,n.y-nh);ctx.lineTo(f.x,f.y-fh);
           ctx.strokeStyle=even?'#fff3d9':'#3675a1';ctx.lineWidth=Math.max(1,6*n.scale);ctx.stroke();
-          if (even) { ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(n.x,n.y-nh); ctx.strokeStyle='#f8f3dc'; ctx.lineWidth=Math.max(1,5*n.scale); ctx.stroke(); }
+          if (even && (!reducedDetail || !distant)) { ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(n.x,n.y-nh); ctx.strokeStyle='#f8f3dc'; ctx.lineWidth=Math.max(1,5*n.scale); ctx.stroke(); }
         }
       }
       // Keep answer positions visible before a question, underneath every object.
@@ -520,7 +524,7 @@
       // Short world-space edge marks rush past without covering the answer lanes.
       if(speed>12){
         const flow=clamp((speed-12)/23,0,1)*(gate ? .55 : 1);
-        for(let n=0;n<8;n++){
+        for(let n=0;n<8;n+=reducedDetail ? 2 : 1){
           const ahead=((n*11-distance)%88+88)%88+3;
           for(const side of [-1,1]){
             const front=roadPoint(1-ahead/viewDepth,side*.94),back=roadPoint(1-(ahead+5+flow*5)/viewDepth,side*.94);
@@ -749,8 +753,9 @@
     }
     function frame(now) {
       if (!playing) return;
-      if (now - drawnAt < 15.5) { raf = requestAnimationFrame(frame); return; }
-      drawnAt = now;
+      if (now + FRAME_TOLERANCE < nextDrawAt) { raf = requestAnimationFrame(frame); return; }
+      // Keep a 60 Hz deadline without dropping a refresh that arrived slightly early.
+      nextDrawAt = Math.max(nextDrawAt + FRAME_INTERVAL, now + FRAME_INTERVAL - FRAME_TOLERANCE);
       const delta = document.hidden ? 0 : Math.min(1, Math.max(0, (now - previous) / 1000));
       previous = now;
       if (renderScale > .65 && !document.hidden) {

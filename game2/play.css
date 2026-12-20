@@ -14,3 +14,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;fo
 #tut-hint{background:#20313d;color:#eef3f2;border:1px solid #6b7b85;border-radius:12px;font-size:.8rem;font-weight:550;box-shadow:0 8px 22px #0006}#tut-hint b{color:#ffad9f}
 body:has(#qpop.show) #tut-hint{opacity:0;visibility:hidden}
 @media(max-width:520px){#hud{padding:7px 8px 6px}.hud-bars{gap:5px}.hp-name{max-width:72px;overflow:hidden;text-overflow:ellipsis}.hp-num{min-width:22px;font-size:.68rem}.vs-badge{width:26px;height:26px}.combo-badge,.stage-badge,.score-badge{padding:3px 6px;font-size:.66rem}.skill-row{margin-top:4px}.stance-btn{font-size:.72rem;padding:5px 3px}.qpop-inner{padding:12px!important}.qpop-opts{gap:7px}}
+
+#qpop-fb p{margin:4px 0;line-height:1.45;font-size:1rem;overflow-wrap:anywhere}
+#qpop-fb button{min-height:44px;margin-top:8px;padding:9px 18px;border:2px solid #a9c8dd;border-radius:8px;background:#24516c;color:white;font:inherit;font-weight:700;cursor:pointer}
+#qpop-fb button:focus-visible{outline:3px solid #ffcf70;outline-offset:3px}

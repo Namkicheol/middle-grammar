@@ -889,6 +889,8 @@
     }
     function start() { if (playing || finished) return; if (!deck.length && deckIndex === 0) shuffle(); playing = true; previous = performance.now(); draw(); raf = requestAnimationFrame(frame); }
     function stop() { playing = false; cancelAnimationFrame(raf); }
+    function pause() { if (mode === 'solo' && playing) { stop(); return true; } return false; }
+    function resume() { if (mode !== 'solo' || playing || finished || destroyed) return; playing = true; previous = performance.now(); nextDrawAt = 0; raf = requestAnimationFrame(frame); }
     function destroy() { stop(); destroyed = true; observer?.disconnect(); window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVisibilityChange); }
     function setSteer(value) { steer = clamp(value, -1, 1); if (steer) laneTarget=null; }
     function setProgress(value) { distance = clamp(Number(value) || 0, 0, total); draw(); }
@@ -927,7 +929,7 @@
         if (cue.kind === 'banana_hit' || cue.kind === 'contact') slipUntil = Math.max(slipUntil, elapsed + .9);
       }
     }
-    return { start, stop, destroy, answer, useItem, useWeapon, setSteer, setOpponents, setProgress, setRemoteState, setGateQuestion, selectGateLane, retryGate, playCue, getState, draw, get question() { return question; } };
+    return { start, stop, pause, resume, destroy, answer, useItem, useWeapon, setSteer, setOpponents, setProgress, setRemoteState, setGateQuestion, selectGateLane, retryGate, playCue, getState, draw, get question() { return question; } };
   }
   window.GrammarKart = { createRace: makeRace, paintPreview, paintShowcase, distance: TOTAL, course: COURSE, courseCenter, getLessonQuestionIds: lesson => lessonQuestions(lesson).map(q => q.id) };
 })();

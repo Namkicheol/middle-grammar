@@ -16,7 +16,7 @@ function fn(name){
   throw new Error(`${name} has no closing brace`);
 }
 
-const context={classroomMode:false,speedFinished:false,speedLocked:false,speedDoubleCharged:false,speedDoubleArmed:false,speedStreak:0,updateSpeedHUD(){}};
+const context={classroomMode:false,speedFinished:false,speedStarted:true,speedPausedAt:0,speedLocked:false,speedDoubleCharged:false,speedDoubleArmed:false,speedStreak:0,updateSpeedHUD(){}};
 vm.createContext(context);
 vm.runInContext([fn('armSpeedDouble'),fn('resetSpeedDouble'),fn('consumeSpeedDouble'),fn('awardSpeedDouble')].join(';'),context);
 
@@ -40,7 +40,7 @@ assert.deepEqual({...result},{used:true,score:-20},'wrong answer keeps its norma
 assert.equal(context.speedDoubleArmed,false,'wrong answer must also lose the power');
 
 assert.match(fn('startSpeedQuiz'),/resetSpeedDouble\(\)/,'new run must reset both power states');
-assert.match(fn('answerSpeedQuiz'),/if \(speedLocked \|\| speedFinished\) return;/,'replayed option click must not resubmit');
+assert.match(fn('answerSpeedQuiz'),/if \(speedLocked \|\| speedFinished \|\| speedPausedAt \|\| !speedStarted\) return;/,'replayed option click must not resubmit');
 assert.match(fn('updateSpeedHUD'),/classroomMode \|\| speedFinished/,'power must be disabled after finish and in classroom mode');
 assert.match(html,/@media\(max-width:420px\)[\s\S]*?\.speed-hud \.speed-power\{grid-area:2\/1\/3\/4;width:100%\}/,'390px HUD must give the 44px power button its own full row');
 assert.match(html,/\.speed-hud \.speed-power\{min-height:44px/,'power action must meet the minimum touch target');

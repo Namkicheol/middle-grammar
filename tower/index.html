@@ -209,6 +209,7 @@ button{font-family:inherit;}
 #fb .fb-txt{flex:1;min-width:180px;font-size:.88rem;line-height:1.55;}
 #fb .fb-txt b{color:#4ade80;font-size:1rem;}
 #fb .fb-txt .fb-mine{color:#fca5a5;}
+#timer-caption{color:#243e50;font-size:.85rem;font-weight:700;text-align:right;margin-bottom:4px} #fb-next{min-height:44px;padding:8px 16px;border:1px solid #8dd8ef;border-radius:8px;background:#1c526b;color:white;font:inherit;font-weight:800} #fb-next:focus-visible{outline:3px solid #fff} #fb .fb-txt{font-size:1rem;overflow-wrap:anywhere}
 
 /* 결과 */
 #result{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,2,12,.92);}
@@ -355,7 +356,7 @@ body{background:#101923;font-family:'Noto Sans KR',system-ui,sans-serif;color:#f
   <div id="items"></div>
   <div id="qcard">
     <div id="evt-chip"></div>
-    <div id="timer-track"><div id="timer-fill"></div></div>
+    <div id="timer-caption">남은 시간 <strong id="timer-seconds">—</strong></div><div id="timer-track"><div id="timer-fill"></div></div>
     <div id="prompt-area">
       <div id="disturb"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
       <span id="q-unit"></span>
@@ -364,7 +365,7 @@ body{background:#101923;font-family:'Noto Sans KR',system-ui,sans-serif;color:#f
     </div>
     <div id="opts"></div>
     <div id="fb">
-      <div class="fb-txt" id="fb-txt"></div>
+      <div class="fb-txt" id="fb-txt"></div><button type="button" id="fb-next" hidden>계속 등반</button>
     </div>
   </div>
 </div>
@@ -735,6 +736,7 @@ async function nextQuestion(){
   const g=GS;if(!g||g.over)return;
   g.locked=true;g.betStake=null;
   $('fb').classList.remove('show');
+  $('fb-next').hidden=true;$('fb-next').onclick=null;
   syncEvent();
   let q;
   if(classroomOn()){
@@ -829,6 +831,12 @@ function armTimer(rem){
   if(rem>3000)g.critT=setTimeout(()=>fill.classList.add('crit'),rem-3000);
   g.timerT=setTimeout(()=>{if(g.locked)return;const expire=g.timerExpire;g.timerExpire=null;if(expire)expire();else answer(null,null);},rem);
 }
+setInterval(()=>{
+  const g=GS;
+  if(!g||g.over||g.locked)return;
+  const remaining=g.timerPaused?g.timerRemaining:Math.max(0,g.timerEnd-Date.now());
+  $('timer-seconds').textContent=Math.ceil(remaining/1000)+'초'+(g.timerPaused?' (정지)':'');
+},100);
 function startTimer(sec,onExpire){
   const g=GS;
   if(classroomOn())sec=Math.max(.1,Math.min(sec,classroom.remainingMs()/1000));
@@ -980,9 +988,14 @@ function onCorrect(){
 function onWrong(picked){
   const g=GS;
   g.wrongs.push({eng:g.cur.eng,kor:g.cur.kor,ans:g.cur.ans,picked});
-  // 오답 확인: 정답을 몇 초 보여주고 자동 진행 (다른 게임들과 동일)
-  const mine=picked===null?'⏰ 시간 초과':'내 답: '+picked;
-  $('fb-txt').innerHTML='정답은 <b>'+g.cur.ans+'</b> <span class="fb-mine">('+mine+')</span>';
+  const mine=picked===null?'시간 초과':'내 답: '+picked;
+  const sentence=g.cur.eng.replace(/_{2,}/g,g.cur.ans);
+  $('fb-txt').textContent='정답: '+g.cur.ans+' · '+mine+(sentence!==g.cur.eng?' · '+sentence:'')+(g.cur.kor?' · '+g.cur.kor:'');
+  const continueAfterFeedback=(action)=>{
+    if(classroomOn()){setTimeout(action,2400);return;}
+    const next=$('fb-next');next.hidden=false;next.textContent=g.over?'결과 보기':'계속 등반';
+    next.onclick=()=>{next.hidden=true;next.onclick=null;action();};
+  };
   $('fb').classList.add('show');
   const bossAttack=g.event==='boss'&&g.monster;
   const hitDelay=bossAttack?480:0;
@@ -996,7 +1009,7 @@ function onWrong(picked){
       g.items.splice(si,1);renderItems();
       g.streak=0;g.fever=0;
       banner('🛡️ 방패가 막아줬다!');sfx.ng();updateHud();
-      setTimeout(()=>{if(GS===g&&!g.over)nextQuestion();},2400);
+      continueAfterFeedback(()=>{if(GS===g&&!g.over)nextQuestion();});
       return;
     }
     g.hearts-=(g.event==='bet'&&g.betStake==='bet')?2:1; // 🪙 베팅 실패: 하트 -2
@@ -1008,7 +1021,7 @@ function onWrong(picked){
       g.over=true;
       setTimeout(()=>{setHero('death');sfx.over();},420);
     }
-    setTimeout(()=>{if(GS!==g)return;if(dead)showResult();else nextQuestion();},2400);
+    continueAfterFeedback(()=>{if(GS!==g)return;if(dead)showResult();else nextQuestion();});
   },hitDelay);
 }
 

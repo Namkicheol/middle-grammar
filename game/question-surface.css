@@ -1,11 +1,11 @@
 /* Shared question materials; each game retains its own world and mechanics. */
 :is(#qcard, .qpop-inner, .qcard, #challenge > .card) {
-  background: #efe4c9 url('./assets/arena-v1/projection-frame.webp') center / 100% 100% no-repeat;
+  background: #f6f8f9;
   color: #142c3c;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid #a7b8c4;
+  border-radius: 10px;
   padding: 20px 22px;
-  box-shadow: 0 8px 24px #0008;
+  box-shadow: 0 4px 12px #081c2940;
   font-family: 'Noto Sans KR', system-ui, sans-serif;
 }
 :is(#q-eng, .qpop-eng, .qeng, #challenge-eng) {
@@ -20,7 +20,7 @@
 :is(#q-eng b, .qeng b) { color: #142c3c; }
 :is(#q-kor, .qpop-kor, .qkor, #challenge-kor) {
   color: #40505a;
-  font-size: .86rem;
+  font-size: .94rem;
   font-weight: 600;
   line-height: 1.5;
   text-shadow: none;
@@ -40,10 +40,10 @@
   min-width: 0;
   min-height: 56px;
   padding: 14px 16px;
-  border: 2px solid #203438;
-  border-radius: 4px;
-  background: #b95531 url('./assets/arena-v1/answer-panels.webp') 0 50% / 400% 100% no-repeat;
-  color: #fff9ed;
+  border: 2px solid #9baebd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #172c3c;
   font-family: 'Noto Sans KR', system-ui, sans-serif;
   font-weight: 800;
   font-size: 1rem;
@@ -51,16 +51,13 @@
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: center;
-  text-shadow: 0 1px 2px #0008;
-  box-shadow: 0 3px 0 #07191d;
+  text-shadow: none;
+  box-shadow: 0 2px 0 #c4d0d8;
   transition: transform .12s, filter .12s;
 }
-:is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):nth-child(4n+2) { background-position: 33.333333% 50%; background-color: #426680; }
-:is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):nth-child(4n+3) { background-position: 66.666667% 50%; background-color: #dba22b; color: #152b34; text-shadow: none; }
-:is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):nth-child(4n) { background-position: 100% 50%; background-color: #257c76; }
-:is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):focus-visible { outline: 3px solid #fff4bd; outline-offset: 3px; }
+:is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):focus-visible { outline: 3px solid #1a5d89; outline-offset: 3px; }
 @media (hover: hover) {
-  :is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):not(:disabled):hover { filter: brightness(1.12); transform: translateY(-2px); }
+  :is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):not(:disabled):hover { background: #e7f2fa; color: #142c3c; border-color: #37698b; transform: translateY(-1px); }
 }
 :is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word):not(:disabled):active { transform: translateY(2px); }
 #opts > .opt.ok, #qpop-opts > .qopt:is(.ok, .reveal) { background: #145f45 !important; color: #fff !important; border-color: #bbf7d0 !important; }
@@ -68,7 +65,7 @@
 #qpop .qpop-fb.ok { color: #dcfce7; background: #114c36; border: 1px solid #4ade80; }
 #qpop .qpop-fb.ng { color: #ffe4e6; background: #651f2b; border: 1px solid #fb7185; }
 #qcard #fb.show { color: #fff; background: #541f2a; border: 1px solid #c56578; }
-#opts > .opt.dimmed { opacity: .58; filter: grayscale(.85); }
+#opts > .opt.dimmed { opacity: 1; background: #e4e9ed; color: #465a69; filter: none; }
 #opts > .opt .opt-key { background: #102e37; color: #fff4d3; border-radius: 2px; border-color: #bac3bf; box-shadow: none; }
 #opts > .opt .opt-label { overflow-wrap: anywhere; }
 #opts > .opt.stake { display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 2px; line-height: 1.15; }
@@ -92,7 +89,7 @@
 @media (max-width: 560px) {
   :is(#qcard, .qpop-inner, .qcard, #challenge > .card) { padding: 15px 16px; }
   :is(#q-eng, .qpop-eng, .qeng, #challenge-eng) { font-size: 1.02rem; }
-  :is(#q-kor, .qpop-kor, .qkor, #challenge-kor) { font-size: .8rem; }
+  :is(#q-kor, .qpop-kor, .qkor, #challenge-kor) { font-size: .88rem; }
   :is(#opts > .opt, #qpop-opts > .qopt, #challenge.choice-mode #chips > .word) { padding: 10px 12px; min-height: 48px; font-size: .93rem; }
 }
 @media (prefers-reduced-motion: reduce) {

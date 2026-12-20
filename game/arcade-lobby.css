@@ -90,3 +90,88 @@ body:has(#start-screen:not([style*="display: none"])){font-family:Pretendard,"Ap
 #start-screen .unit-card h3{font-weight:600}
 #start-screen .lesson-label,#start-screen .panel-title small,#start-screen .unit-head small{font-weight:600;letter-spacing:.04em}
 @media(max-width:600px){#start-screen .mode-btn{min-height:184px;border-radius:14px}}
+
+/* Speed quiz: the same high-contrast answer surface is used in every state. */
+#speed-screen [hidden] { display:none !important; }
+#speed-screen .speed-instructions {
+  background:#fffaf0;color:#192b36;border:1px solid #d2dce2;
+  border-radius:14px;padding:24px;line-height:1.6;margin-bottom:14px;
+}
+#speed-screen .speed-instructions h2 { margin:0 0 12px; }
+#speed-screen .speed-instructions p { margin:8px 0; }
+#speed-screen #speed-ready-button {
+  width:100%;min-height:48px;margin-top:12px;border:0;border-radius:8px;
+  background:#1e4f67;color:white;font:inherit;font-weight:700;cursor:pointer;
+}
+#speed-screen #speed-options .speed-opt:nth-child(n) {
+  background:#f6f8fb;color:#172c3c;text-shadow:none;filter:none;
+  border:2px solid #9baebd;box-shadow:0 3px 0 #102629;
+}
+#speed-screen #speed-options .speed-opt:nth-child(n):hover:not(:disabled),
+#speed-screen #speed-options .speed-opt:nth-child(n):focus-visible {
+  background:#fff3ce;color:#172c3c;border-color:#bf8120;filter:none;
+}
+#speed-screen #speed-options .speed-opt:nth-child(n):focus-visible,
+#speed-screen #speed-ready-button:focus-visible,
+#speed-screen #speed-pause:focus-visible {
+  outline:3px solid #f7b84a;outline-offset:3px;
+}
+#speed-screen #speed-options .speed-opt:nth-child(n):disabled { opacity:1;filter:none; }
+#speed-screen #speed-options .speed-opt:nth-child(n).ok,
+#speed-screen #speed-options .speed-opt:nth-child(n).reveal {
+  background:#dbf5e5;color:#175733;border-color:#32945b;text-shadow:none;
+}
+#speed-screen #speed-options .speed-opt:nth-child(n).ng {
+  background:#ffe5e2;color:#8a2525;border-color:#bf4444;text-shadow:none;
+}
+#speed-screen #speed-review { font-size:1rem;line-height:1.6;font-weight:700;overflow-wrap:anywhere; }
+@media(max-width:480px) {
+  #speed-screen #speed-pause { grid-area:3/1/4/4; }
+}
+
+/* Solo bubble instructions pause the board before the first shot. */
+#game-screen #bubble-ready[hidden] { display:none; }
+#game-screen .bubble-ready {
+  position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;
+  padding:12px;background:#10242dd9;overflow:auto;
+}
+#game-screen .bubble-ready-card {
+  width:min(100%,440px);max-height:100%;overflow:auto;background:#fffaf0;color:#192b36;
+  padding:20px;border-radius:14px;line-height:1.55;
+}
+#game-screen .bubble-ready-card h2 { margin:0 0 8px; }
+#game-screen .bubble-ready-card p { margin:0 0 12px; }
+#game-screen .bubble-ready-card ul { padding-left:20px;margin:0 0 16px; }
+#game-screen .bubble-ready-card li { margin:6px 0; }
+#game-screen #bubble-ready-button {
+  width:100%;min-height:48px;border:0;border-radius:8px;background:#1e4f67;color:#fff;
+  font:inherit;font-weight:700;cursor:pointer;
+}
+#game-screen #bubble-ready-button:focus-visible { outline:3px solid #f7b84a;outline-offset:3px; }
+
+/* Compact catalog cards and clean scoreboard question surfaces. */
+#start-screen .mode-btn{min-height:0;display:flex;flex-direction:column;border-radius:12px;box-shadow:none}
+#start-screen .mode-btn[data-cover="grammar-kart"],#start-screen .mode-btn[data-cover="picture-word"]{display:flex!important;flex-direction:column}
+#start-screen .mode-thumb{position:relative;inset:auto;width:100%;height:clamp(82px,13vw,142px);flex:none}
+#start-screen .mode-copy{position:relative;inset:auto;padding:10px 12px;background:#fff;color:#172c3c;flex:1}
+#start-screen .mode-copy strong{color:#172c3c;font-size:1rem;text-shadow:none}
+#start-screen .mode-copy>span{display:block;color:#445969;font-size:.86rem;line-height:1.35}
+#start-screen .mode-coming-soon .mode-copy{background:#eef3f6}
+#start-screen .mode-coming-soon .mode-copy small{color:#465a69}
+#start-screen .mode-btn:focus-visible{outline:3px solid #1a5d89;outline-offset:3px}
+#speed-screen .speed-projection,#quiz-overlay .quiz-projection{background:#f6f8f9;border:1px solid #a7b8c4;border-radius:10px;box-shadow:0 4px 12px #081c2940}
+#quiz-overlay .quiz-opt:nth-child(n){background:#fff;color:#172c3c;text-shadow:none;filter:none;border:2px solid #9baebd;box-shadow:0 2px 0 #c4d0d8}
+#quiz-overlay .quiz-opt:nth-child(n):hover:not(:disabled),#quiz-overlay .quiz-opt:nth-child(n):focus-visible{background:#e7f2fa;color:#172c3c;border-color:#37698b}
+#quiz-overlay .quiz-opt:focus-visible{outline:3px solid #1a5d89;outline-offset:3px}
+#quiz-overlay .quiz-opt:nth-child(n).ok,#quiz-overlay .quiz-opt:nth-child(n).reveal{background:#dbf5e5;color:#175733;border-color:#32945b}
+#quiz-overlay .quiz-opt:nth-child(n).ng{background:#ffe5e2;color:#8a2525;border-color:#bf4444}
+
+#speed-screen #speed-review-next{display:block;width:100%;min-height:44px;margin-top:10px;border:0;border-radius:8px;background:#24516c;color:white;font:inherit;font-weight:700;cursor:pointer}
+#speed-screen #speed-review-next:focus-visible{outline:3px solid #d89221;outline-offset:2px}
+@media(max-height:520px){
+  #game-screen .bubble-ready-card{padding:14px;line-height:1.35}
+  #game-screen .bubble-ready-card h2{font-size:1.3rem;margin-bottom:6px}
+  #game-screen .bubble-ready-card p{margin-bottom:8px;font-size:.9rem}
+  #game-screen .bubble-ready-card ul{margin-bottom:9px}
+  #game-screen .bubble-ready-card li{margin:4px 0;font-size:.9rem}
+}

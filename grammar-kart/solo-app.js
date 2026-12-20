@@ -97,12 +97,12 @@
     return details;
   }
   function setRaceHint(container) {
-    const keyboard = $('span', 'hint-keyboard', '← → 조향 · 1~4 답안 레인 · Space 부스터 · X 아이템 · C 빙결');
+    const keyboard = $('span', 'hint-keyboard', '자동 주행 · ← → 조향 · 1=A 2=B 3=C 4=D 레인 이동 · Space 부스터 · X 아이템 · C 빙결');
     const pickups = $('span', 'hint-pickups', '⭐/🪙 충전 +1 · PAD 부스트 +1.6초 · ? 아이템');
     container.replaceChildren(keyboard, pickups, itemGuide());
   }
   function setGarageHint(container) {
-    const keyboard = $('span', 'garage-help-keyboard', '← → 조향 · 1~4 답안 레인 · Space 부스터 · X 아이템 · C 빙결');
+    const keyboard = $('span', 'garage-help-keyboard', '자동 주행 · ← → 조향 · 1=A 2=B 3=C 4=D 레인 이동 · Space 부스터 · X 아이템 · C 빙결');
     const pickups = $('span', 'garage-help-pickups', '⭐/🪙 충전 +1 · PAD +1.6초 · ? 아이템');
     container.replaceChildren(keyboard, pickups, itemGuide());
   }
@@ -205,9 +205,31 @@
     ui.rocket = $('button', 'control weapon', '비행 0'); ui.rocket.id = 'rocket'; ui.rocket.type = 'button'; ui.rocket.disabled = true;
     root.querySelector('.controls').append(ui.missile, ui.shield, ui.ice, ui.cannon, ui.rocket);
     const targetHint = $('div', 'target-hint', '앞차 없음'); root.querySelector('.hint').append(targetHint);
-    let pendingAnswer = false;
+    let pendingAnswer = false, paused = false, started = false;
+    const pauseButton = $('button', 'back', '일시정지'); pauseButton.id = 'race-pause-button'; pauseButton.type = 'button';
+    if (app.mode === 'solo') root.querySelector('#leave').before(pauseButton);
+    const pauseNotice = $('div', 'race-pause'); pauseNotice.hidden = true;
+    pauseNotice.setAttribute('role', 'status');
+    pauseNotice.innerHTML = '<p>레이스가 일시정지되었습니다.</p><button type="button">계속 달리기</button>';
+    root.querySelector('.track-wrap').append(pauseNotice);
     let questionTimer;
     let questionButtons = [];
+    let feedbackTimer = 0, feedbackDeadline = 0, feedbackRemaining = 0;
+    function hideFeedback() {
+      feedbackTimer = 0; feedbackRemaining = 0;
+      if (app.race !== race || race.question) return;
+      questionTimer = null; questionButtons = [];
+      if (answeredThisRace >= questionLimit) {
+        ui.question.hidden = false; ui.question.classList.add('waiting');
+        ui.question.innerHTML = '<div><h2>이번 판 문제 완료!</h2><p>결승까지 달려요.</p></div>';
+      } else {
+        ui.question.hidden = true; root.querySelector('.race-shell')?.classList.remove('question-active');
+      }
+    }
+    function scheduleFeedback(ms) {
+      clearTimeout(feedbackTimer); feedbackDeadline = performance.now() + ms;
+      feedbackTimer = setTimeout(hideFeedback, ms);
+    }
     const setText = (node, value) => {
       if (node.textContent !== value) node.textContent = value;
     };
@@ -235,7 +257,7 @@
         const fill = `scaleX(${state.distance / state.total})`;
         if (ui.bar.style.transform !== fill) ui.bar.style.transform = fill;
         const meter = `${Math.round(state.charge / 3 * 100)}%`;
-        setText(ui.item, state.boostStock ? `부스터 ×${state.boostStock}` : state.charge >= 3 ? '부스터 준비' : meter);
+        setText(ui.item, state.boostStock ? `부스터 ×${state.boostStock}` : state.charge >= 3 ? '부스터 준비' : '부스터 '+meter);
         if (ui.item.style.getPropertyValue('--meter') !== meter) ui.item.style.setProperty('--meter', meter);
         const heldItem = heldItems[state.heldItem];
         setText(ui.weapon, heldItem?.label || '아이템 없음');
@@ -255,14 +277,14 @@
         }
         setText(targetHint, target ? `🎯 앞차: ${target.name}` : '🎯 앞차 없음 · 공격 아이템은 소모되지 않아요');
         ui.item.classList.toggle('ready', state.boostStock > 0 || state.charge >= 3);
-        if (questionTimer && state.gateRemaining != null) setText(questionTimer, `판정선 ${state.gateRemaining}초`);
-        questionButtons.forEach((button,index)=>button.classList.toggle('lane-selected',index===state.answerLane));
+        if (questionTimer && state.gateRemaining != null) setText(questionTimer, `판정선까지 약 ${state.gateRemaining}초 · 통과 시 판정`);
+        questionButtons.forEach((button,index)=>{ const selected = index === state.answerLane; button.classList.toggle('lane-selected', selected); button.setAttribute('aria-pressed', String(selected)); });
         options.onProgress?.(state);
         if (window.parent !== window && app.mode === 'multi') window.parent.postMessage({ type: 'grammar-kart-progress', state }, location.origin);
       },
       onEvent: event => { if (!['banana','missile','shield'].includes(event.kind)) audio(['banana_hit','hit','contact','drift','offroad'].includes(event.kind) ? 'skid' : ['ice','cannon'].includes(event.kind) ? event.kind : event.kind === 'skyrocket' ? 'boost' : event.kind === 'pad' ? 'boost' : 'item'); options.onEvent?.(event); },
       onQuestion: ({ question, number, total }) => {
-        pendingAnswer = false;
+        pendingAnswer = false; clearTimeout(feedbackTimer); feedbackTimer = 0; feedbackRemaining = 0;
         ui.question.hidden = false; root.querySelector('.race-shell')?.classList.add('question-active');
         ui.question.classList.remove('waiting'); ui.question.innerHTML = '';
         questionTimer = $('span', 'question-timer', '판정선 접근 중');
@@ -274,7 +296,7 @@
           const form = $('form', 'kart-answer-form'); const input = $('input'); input.type = 'text'; input.placeholder = '답을 입력하세요'; input.setAttribute('aria-label', '정답 입력');
           const submit = $('button', '', '제출'); submit.type = 'submit';
           input.addEventListener('focus', () => { keyHolds.left.clear(); keyHolds.right.clear(); updateSteer(); });
-          form.addEventListener('submit', e => { e.preventDefault(); if (input.value.trim() && !pendingAnswer) race.answer(input.value); });
+          form.addEventListener('submit', e => { e.preventDefault(); if (!paused && input.value.trim() && !pendingAnswer) race.answer(input.value); });
           form.append(input, submit); choices.append(form);
         } else question.opts.forEach((choice, i) => {
           const button = $('button', '', `${'ABCD'[i]}. ${choice}`); button.type = 'button'; button.dataset.answer = choice;
@@ -298,11 +320,14 @@
           if (button.dataset.answer === result.answer) button.classList.add('correct');
           else if (button.dataset.answer === result.choice) button.classList.add('wrong');
         }
+        if (questionTimer) questionTimer.textContent = result.correct ? '정답!' : '오답 · 정답 '+result.answer;
+        const questionLabel = ui.question.querySelector('.question-head > span:first-child');
+        if (questionLabel) questionLabel.textContent = '판정 완료';
         audio(result.correct ? 'correct' : 'wrong');
-        toast(cycleComplete ? '단원 문제 한 바퀴 완료!' : result.correct ? (result.reward ? `정답! ${({ boost: '부스터', missile: '미사일', shield: '방어막', ice: '빙결' })[result.reward]} 획득` : '정답! 아이템이 이미 가득해요') : '계속 달려!');
+        toast(cycleComplete ? '단원 문제 한 바퀴 완료!' : result.correct ? (result.reward ? `정답! ${({ boost: '부스터', missile: '미사일', shield: '방어막', ice: '빙결' })[result.reward]} 획득` : '정답! 아이템이 이미 가득해요') : '오답 · 정답 '+result.answer);
         options.onAnswer?.(result);
         if (window.parent !== window && app.mode === 'multi') window.parent.postMessage({ type: 'grammar-kart-answer', result }, location.origin);
-        setTimeout(() => { if (app.race === race && !race.question) { questionTimer = null; questionButtons = []; if (answeredThisRace >= questionLimit) { ui.question.hidden = false; ui.question.classList.add('waiting'); ui.question.innerHTML = '<div><h2>이번 판 문제 완료!</h2><p>결승까지 달려요.</p></div>'; } else { ui.question.hidden = true; root.querySelector('.race-shell')?.classList.remove('question-active'); } } }, 1500);
+        scheduleFeedback(1800);
       },
       onFinish: state => {
         race.destroy(); app.race = null;
@@ -313,9 +338,10 @@
       }
     });
     app.race = race;
-    function choose(value) { if (pendingAnswer || !race.question) return; race.selectGateLane(race.question.opts.indexOf(value)); }
-    function useItem() { if (race.useItem()) { audio('boost'); toast('BOOST!'); } }
+    function choose(value) { if (paused || pendingAnswer || !race.question) return; race.selectGateLane(race.question.opts.indexOf(value)); }
+    function useItem() { if (!paused && race.useItem()) { audio('boost'); toast('BOOST!'); } }
     function useWeapon(kind) {
+      if (paused) return;
       const state = race.getState();
       const item = kind || state.heldItem;
       if (!item) return;
@@ -341,6 +367,7 @@
     };
     const onPointerDown = dir => ev => {
       ev.preventDefault();
+      if (paused) return;
       pointerDirections.set(ev.pointerId, dir);
       ev.currentTarget.setPointerCapture(ev.pointerId);
       updateSteer();
@@ -354,11 +381,12 @@
       button.addEventListener('lostpointercapture', onPointerRelease);
     }
     const keydown = ev => {
-      if (app.race !== race || ev.target.closest?.('input, textarea, select, [contenteditable=true]')) return;
+      if (ev.key === 'Escape' && app.race === race && !paused) { ev.preventDefault(); pauseRace(); return; }
+      if (paused || app.race !== race || ev.target.closest?.('input, textarea, select, [contenteditable=true]')) return;
       const direction = directionForKey(ev.key);
       if (direction) { ev.preventDefault(); keyHolds[direction].add(ev.key); updateSteer(); }
       if ('1234'.includes(ev.key) && ev.key.length === 1 && race.question) { const choice = race.question.opts[Number(ev.key) - 1]; if (choice) choose(choice); }
-      if (ev.code === 'Space') { ev.preventDefault(); useItem(); }
+      if (ev.code === 'Space' && (!ev.target.closest?.('button, summary, a') || ev.target.closest?.('.choices button'))) { ev.preventDefault(); useItem(); }
       if (ev.key === 'c' || ev.key === 'C') { ev.preventDefault(); useWeapon('ice'); }
       if (ev.key === 'x' || ev.key === 'X') { ev.preventDefault(); useWeapon(); }
     };
@@ -366,18 +394,26 @@
       const direction = directionForKey(ev.key);
       if (direction && keyHolds[direction].delete(ev.key)) updateSteer();
     };
-    const visibilityChange = () => { if (document.visibilityState === 'hidden') clearHeld(); };
+    const pauseRace = () => { clearHeld(); if (app.mode !== 'solo' || paused || race.getState().finished) return; paused = true; race.pause(); if (feedbackTimer) { feedbackRemaining = Math.max(1, feedbackDeadline-performance.now()); clearTimeout(feedbackTimer); feedbackTimer=0; } pauseNotice.hidden = false; pauseNotice.querySelector('button').focus({preventScroll:true}); };
+    pauseButton.addEventListener('click', pauseRace);
+    const visibilityChange = () => { if (document.visibilityState === 'hidden') pauseRace(); };
+    pauseNotice.querySelector('button').addEventListener('click', () => {
+      if (document.hidden || !paused) return;
+      paused = false; pauseNotice.hidden = true; pauseButton.blur(); if (feedbackRemaining) scheduleFeedback(feedbackRemaining);
+      if (started) race.resume(); else { started = true; race.start(); }
+    });
     window.addEventListener('pointerup', onPointerRelease);
     window.addEventListener('pointercancel', onPointerRelease);
     window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
-    window.addEventListener('blur', clearHeld);
+    window.addEventListener('blur', pauseRace);
     document.addEventListener('visibilitychange', visibilityChange);
     const destroy = race.destroy;
     race.destroy = () => {
+      clearTimeout(feedbackTimer);
       window.removeEventListener('pointerup', onPointerRelease);
       window.removeEventListener('pointercancel', onPointerRelease);
       window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
-      window.removeEventListener('blur', clearHeld);
+      window.removeEventListener('blur', pauseRace);
       document.removeEventListener('visibilitychange', visibilityChange);
       clearHeld();
       return destroy();
@@ -389,7 +425,7 @@
       }, index * 1000));
       setTimeout(() => {
         if (app.race !== race) return;
-        toast('GO!'); audio('go'); race.start();
+        if (!paused) { toast('GO!'); audio('go'); started = true; race.start(); }
       }, 3000);
     }
     return race;

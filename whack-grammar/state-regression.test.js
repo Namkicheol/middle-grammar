@@ -10,7 +10,8 @@ assert.match(html, /GAME_QUESTIONS\[_unitParam\] && !GAME_QUESTIONS\[_unitParam\
 assert.match(html, /location\.replace\('\.\.\/game\/\?mode=whack'\)/, 'invalid solo launch must return to whack mode picker');
 assert.match(html, /html\[data-solo-launch\] #screen-start\{display:none!important;\}/, 'solo launch must hide the legacy start screen before paint');
 assert.match(html, /if \(new URLSearchParams\(location\.search\)\.get\('classroom'\) !== '1'\)/, 'classroom launches must retain their ready gate');
-assert.match(html, /} else if \(_validUnitParam\) \{\s*startGame\(\);/, 'only a valid solo unit may auto-start without a gate delay');
+assert.match(html, /} else if \(_validUnitParam\) \{\s*document\.documentElement\.removeAttribute\('data-solo-launch'\);/, 'a valid solo unit must reveal the start instructions');
+assert.match(html, /getElementById\('btn-go'\)\.addEventListener\('click', startGame\)/, 'start button must begin solo play');
 assert.doesNotMatch(html, /setTimeout\(startGame, 60\)/, 'solo whack launch must not wait for a gate-flash delay');
 
 console.log('Whack Grammar launch regression checks passed.');

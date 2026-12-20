@@ -289,6 +289,7 @@ const state = {
   teacherLoginRequired: false,
   teacherSession: null,
   teacherAuthLoading: false,
+  teacherAuthError: false,
   teacherSetupDraft: initialTeacherDraft,
   teacherSetupStep: GAME_MODES.some((game) => game.value === initialTeacherDraft?.mode) ? 2 : 1,
   selectedGameMode: GAME_MODES.some((game) => game.value === initialTeacherDraft?.mode) ? initialTeacherDraft.mode : "",
@@ -955,10 +956,22 @@ function teacherAuthGateView() {
     return `<section class="screen teacher-auth-gate teacher-auth-neutral" aria-live="polite"><p class="entry-kicker">교사용</p><h1>교사 로그인 확인 중</h1><p>교사 권한을 확인하고 있어요.</p><button class="back-button" type="button" data-action="back-role">학생 참가 화면으로</button></section>`;
   }
   const configured = state.teacherSession?.configured;
-  if (configured === false) {
-    return `<section class="screen teacher-auth-gate teacher-auth-neutral"><p class="entry-kicker">교사용</p><h1>로그인 연결 준비 중</h1><p>교사 로그인 연결을 준비하고 있어요. 잠시 뒤 다시 확인해 주세요.</p><button class="secondary-button" type="button" data-action="back-role">학생 참가 화면으로</button></section>`;
+  if (state.teacherAuthError || configured !== true) {
+    const unavailable = configured === false;
+    return `<section class="screen teacher-auth-gate teacher-auth-neutral" aria-labelledby="teacher-menu-title">
+      <h1 id="teacher-menu-title">교사 로그인</h1>
+      <p role="status">${unavailable ? "현재 서버의 교사 로그인 설정을 이용할 수 없어요." : "교사 로그인 서버에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요."}</p>
+      <button class="primary-button teacher-google-button" type="button" data-action="choose-teacher">로그인 상태 다시 확인</button>
+      <button class="back-button teacher-student-link" type="button" data-action="back-role">학생 참가 화면으로</button>
+    </section>`;
   }
-  return `<section class="screen teacher-auth-gate teacher-auth-neutral"><p class="entry-kicker">교사용</p><h1>게임방 만들기</h1><p>Google 계정으로 시작하면 교사 기능을 이용할 수 있어요. 학생은 로그인 없이 참가합니다.</p><button class="primary-button teacher-google-button" type="button" data-action="teacher-login">Google로 교사 가입·로그인</button><small class="teacher-access-note">처음 이용하면 교사 가입 · 기존 계정은 바로 로그인</small><button class="back-button" type="button" data-action="back-role">학생 참가 화면으로</button></section>`;
+  return `<section class="screen teacher-auth-gate teacher-auth-neutral" aria-labelledby="teacher-menu-title">
+    <h1 id="teacher-menu-title">교사 메뉴</h1>
+    <p>로그인하면 게임방을 만들고 문항을 수정해 내 계정에 저장할 수 있어요.</p>
+    <button class="primary-button teacher-google-button" type="button" data-action="teacher-login">Google로 교사 로그인</button>
+    <small class="teacher-access-note">처음 이용하는 선생님도 Google 계정으로 시작하세요.</small>
+    <button class="back-button teacher-student-link" type="button" data-action="back-role">학생 참가 화면으로</button>
+  </section>`;
 }
 
 function isTeacherAuthenticated() {
@@ -967,13 +980,15 @@ function isTeacherAuthenticated() {
 
 async function loadTeacherSession({ quiet = false } = {}) {
   state.teacherAuthLoading = true;
+  state.teacherAuthError = false;
   if (!quiet) render();
   try {
     state.teacherSession = await roomApi.getTeacherSession();
     state.teacherLoginRequired = !state.teacherSession?.authenticated;
     return state.teacherSession;
   } catch (error) {
-    state.teacherSession = { authenticated: false, configured: false };
+    state.teacherSession = null;
+    state.teacherAuthError = true;
     state.teacherLoginRequired = true;
     if (!quiet) setStatus("교사 로그인 상태를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "error");
     return state.teacherSession;
@@ -1274,10 +1289,6 @@ function reconnectPanel() {
 }
 
 function roleChooser() {
-  const teacherConfigured = state.teacherSession?.configured === true;
-  const teacherAuthenticated = Boolean(state.teacherSession?.authenticated) || isLoopback();
-  const teacherAction = teacherAuthenticated ? "choose-teacher" : teacherConfigured ? "teacher-login" : "";
-  const teacherLabel = teacherAuthenticated ? "게임방 만들기" : teacherConfigured ? "교사 가입·로그인" : state.teacherAuthLoading || !state.teacherSession ? "교사 로그인 확인 중…" : "교사 로그인 준비 중";
   return `
     <section class="screen entry-screen" aria-labelledby="welcome-title">
       <div class="entry-copy">
@@ -1289,8 +1300,8 @@ function roleChooser() {
         <button class="entry-primary student-entry" type="button" data-action="choose-student">
           <span><small>학생</small><strong>${state.roomCode ? `방 ${escapeHtml(state.roomCode)} 참가하기` : "게임방 참가하기"}</strong></span><b aria-hidden="true">→</b>
         </button>
-        <button class="entry-secondary teacher-entry" type="button" ${teacherAction ? `data-action="${teacherAction}"` : "disabled"}>
-          <span><small>교사</small><strong>${teacherLabel}</strong></span><b aria-hidden="true">→</b>
+        <button class="entry-secondary teacher-entry" type="button" data-action="choose-teacher">
+          <span><strong>교사 로그인 · 메뉴</strong><small>게임방 만들기 · 문제 편집</small></span><b aria-hidden="true">→</b>
         </button>
         <p class="teacher-access-note">처음 이용하면 교사 가입 · 기존 계정은 바로 로그인</p>
       </div>
@@ -2843,7 +2854,10 @@ async function chooseTeacher() {
   state.role = "teacher";
   state.view = "setup";
   setStatus();
-  render();
+  if (state.teacherAuthLoading) {
+    render();
+    return;
+  }
   await loadTeacherSession();
 }
 
@@ -3251,8 +3265,7 @@ async function bootstrap() {
   if (await restoreTeacherIntent()) return;
   if (await restoreStudentSession()) return;
   if (restoreStudentIntent()) return;
-  await loadTeacherSession({ quiet: true });
-  render();
+  // Check teacher authentication only when the teacher enters their menu.
 }
 
 window.addEventListener("beforeunload", () => state.socket?.close());

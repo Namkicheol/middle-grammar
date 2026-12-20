@@ -1059,3 +1059,46 @@ body .race-shell #question-progress { font-size:12px; }
 body .race-shell .controls { grid-template-columns:repeat(7,minmax(0,1fr)); }
 body .race-shell .controls #rocket { padding:29px 2px 6px; text-align:center; font-size:10px; color:#b8efff; }
 body .race-shell .controls #rocket::before { content:'🚀'; font-size:19px; background:none; }
+
+/* Short landscape screens keep both the road and the answer panel usable. */
+@media (min-width: 560px) and (max-height: 520px) {
+  body .race-shell main {
+    grid-template-columns: minmax(0, 1.25fr) minmax(230px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) 4px auto 42px;
+    grid-template-areas: "top top" "track question" "progress progress" "bottom bottom" "hint hint";
+  }
+  body .race-shell .map-widget .minimap { width: 72px; height: 88px; }
+  body .race-shell .map-widget .minimap svg { height: 61px; }
+  body .race-shell .question:not([hidden]) { padding: 10px; }
+  body .race-shell .question h2 { font-size: 16px; }
+  body .race-shell .hint-keyboard { display: inline; }
+}
+body .race-shell:not(.question-active) main::after {
+  content: "다음 문제를 기다리는 중\A 길을 달리며 아이템을 모아 보세요!";
+  white-space: pre-line; line-height: 1.6; font-size: 14px; color: #e1ecfa;
+}
+body .race-shell .question .choices button.lane-selected:not(.correct):not(.wrong) {
+  background: #203e67; color: #fff; border-color: #fff;
+  outline: 2px dashed #fff; outline-offset: -5px; box-shadow: none;
+}
+body .race-shell .question .choices button.correct { background: #226c4c; border-color: #a1f5bb; color: #fff; }
+body .race-shell .question .choices button.wrong { background: #9a3a42; border-color: #ffb8ad; color: #fff; }
+body .race-shell .race-pause { position: absolute; z-index: 20; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; background: #07172ee8; color: #fff; }
+body .race-shell .race-pause[hidden] { display: none; }
+body .race-shell .race-pause p { margin: 0; font-size: 18px; font-weight: 900; }
+body .race-shell .race-pause button { min-height: 44px; padding: 9px 20px; border: 0; border-radius: 10px; background: #ff8977; color: #1b1e2e; font-weight: 900; }
+body .garage .garage-panel .garage-help { font-size: 13px; line-height: 1.5; color: #e1ecfa; }
+body .garage .garage-panel label, body .garage .garage-design > span { font-size: 13px; }
+body .race-shell .hint-keyboard, body .race-shell .hint-pickups { font-size: 12px; color: #edf5ff; }
+@media (min-width: 560px) and (max-height: 520px) {
+  body .race-shell main { grid-template-rows: auto minmax(0, 1fr) 4px auto 54px; }
+  body .race-shell .hint { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 6px; min-height: 54px; }
+  body .race-shell .hint-keyboard, body .race-shell .hint-pickups { overflow: visible; white-space: normal; font-size: 11px; line-height: 1.2; }
+  body .race-shell .item-guide { grid-column: 2; grid-row: 1 / 3; }
+  body .race-shell .target-hint { display: none; }
+  body .race-shell .race-hud .hud-card { font-size: 11px; }
+  body .race-shell .race-hud .hud-card strong { font-size: 15px; }
+}
+
+#race-pause-button { margin-left:auto; min-height:32px; padding:5px 9px; white-space:nowrap; }
+#race-pause-button:focus-visible,.race-pause button:focus-visible { outline:3px solid #ffc86e;outline-offset:2px }

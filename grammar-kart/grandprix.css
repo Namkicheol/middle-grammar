@@ -174,3 +174,7 @@ body .garage .garage-design { border:2px solid #67e6df; box-shadow:0 0 0 2px #35
 body .garage .step-arrow { font-style:normal; }
 body .garage .step-arrow::after { content:'→'; }
 @media(max-width:760px) { body .garage .step-arrow::after { content:'↓'; } }
+/* Current lane uses a dashed outline; answer feedback keeps its own colors. */
+body .race-shell .question .choices button.lane-selected:not(.correct):not(.wrong) { background:#203e67; color:#fff; border-color:#fff; outline:2px dashed #fff; outline-offset:-5px; box-shadow:none; }
+body .race-shell .question .choices button.correct { background:#226c4c; border-color:#a1f5bb; color:#fff; }
+body .race-shell .question .choices button.wrong { background:#9a3a42; border-color:#ffb8ad; color:#fff; }

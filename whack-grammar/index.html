@@ -490,6 +490,14 @@ html[data-solo-launch] #screen-start{display:none!important;}
   72%{transform:translate(-50%,-50%) scale(1.04) rotate(.6deg);}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);}
 }
+
+/* Keep each target easy to read and large enough to tap. */
+.mole.show { min-width:44px; min-height:44px; }
+#whack-pause:not([hidden]){position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;background:#091a28ee;color:#fff;font-size:1.2rem;padding:24px}
+#whack-pause button{min-height:48px;padding:10px 26px;border:2px solid #7aaac8;border-radius:9px;background:#22516c;color:white;font:inherit;font-weight:800}
+#whack-pause button:focus-visible{outline:3px solid #ffce65;outline-offset:4px}
+#whack-pause:not([hidden])~#app .mole{animation-play-state:paused}
+.mole-sign { width:max-content; max-width: min(145px, 35vw); white-space:normal; overflow-wrap:normal; text-align:center; line-height:1.12; padding:3px 7px; border-radius:7px; background:#102c35ed; color:#fff5c9; text-shadow:0 1px 2px #071b22; }
 </style>
 <script>
   // Solo direct URLs own a selected unit (or redirect through the hub). Hide
@@ -504,6 +512,7 @@ html[data-solo-launch] #screen-start{display:none!important;}
 <link rel="stylesheet" href="../multiplayer/game-type.css">
 </head>
 <body>
+<div id="whack-pause" class="whack-pause" role="status" hidden><p>게임이 일시정지되었습니다.</p><button type="button" onclick="resumeWhack()">계속하기</button></div>
 <div id="app">
   <div class="cloud c1"></div>
   <div class="cloud c2"></div>
@@ -606,6 +615,40 @@ function makeHint(q, ans) {
   if (/_{3,}/.test(q.eng || '')) return '정답 문장: ' + q.eng.replace(/_{3,}/, '<b>' + ans + '</b>');
   return '정답: <b>' + ans + '</b>';
 }
+// Solo timers retain their remaining delay while the window is inactive.
+let whackPaused = false, pauseStarted = 0, timerId = 0;
+const whackTimers = new Map();
+function armWhackTimer(id, record) {
+  record.due = performance.now() + record.remaining;
+  record.native = window.setTimeout(() => { whackTimers.delete(id); record.callback(); }, record.remaining);
+}
+function whackSetTimeout(callback, delay = 0) {
+  const id = ++timerId, record = { callback, remaining: Math.max(0, delay), native: 0, due: 0 };
+  whackTimers.set(id, record); if (!whackPaused) armWhackTimer(id, record); return id;
+}
+function whackClearTimeout(id) {
+  const record = whackTimers.get(id); if (!record) return;
+  window.clearTimeout(record.native); whackTimers.delete(id);
+}
+function pauseWhack() {
+  if (classroomMode || !gameRunning || whackPaused) return;
+  whackPaused = true; pauseStarted = performance.now();
+  for (const record of whackTimers.values()) { window.clearTimeout(record.native); record.remaining = Math.max(0, record.due - pauseStarted); }
+  cancelAnimationFrame(qTimerRaf); cancelAnimationFrame(multiplierRaf);
+  const overlay = document.getElementById('whack-pause'); overlay.hidden = false; overlay.querySelector('button').focus({preventScroll:true});
+}
+function resumeWhack() {
+  if (!whackPaused || document.hidden) return;
+  const duration = performance.now() - pauseStarted;
+  qStart += duration; if (multiplierUntil) multiplierUntil += duration;
+  whackPaused = false;
+  for (const [id, record] of whackTimers) armWhackTimer(id, record);
+  document.getElementById('whack-pause').hidden = true;
+  if (!answered) qTimerRaf = requestAnimationFrame(tickQTimer);
+  if (multiplierUntil) multiplierRaf = requestAnimationFrame(tickBoost);
+}
+window.addEventListener('blur', pauseWhack);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseWhack(); });
 let qStart = 0;
 let qTimerRaf = 0;
 let spawnTimer = 0;
@@ -766,7 +809,7 @@ async function startGame() {
   endHammerFx();
   updateRoundBadge();
   endBoost();
-  clearTimeout(bombTimer); clearTimeout(heartTimer);
+  whackClearTimeout(bombTimer); whackClearTimeout(heartTimer);
   document.getElementById('screen-start').classList.add('hide');
   document.getElementById('screen-end').classList.add('hide');
   document.querySelector('.qcard').classList.remove('prestart-hidden');
@@ -782,16 +825,17 @@ async function startGame() {
 }
 
 function endGame() {
+  whackPaused = false; document.getElementById('whack-pause').hidden = true;
   gameRunning = false;
   stopWhackBgm();
   cancelAnimationFrame(qTimerRaf);
-  clearTimeout(spawnTimer);
-  clearTimeout(qTimeoutTimer);
-  clearTimeout(bombTimer);
-  clearTimeout(heartTimer);
+  whackClearTimeout(spawnTimer);
+  whackClearTimeout(qTimeoutTimer);
+  whackClearTimeout(bombTimer);
+  whackClearTimeout(heartTimer);
   endBoost();
   liveMoles.forEach((rec) => {
-    if (rec.lifeTimer) clearTimeout(rec.lifeTimer);
+    if (rec.lifeTimer) whackClearTimeout(rec.lifeTimer);
     if (rec.mole) rec.mole.remove();
   });
   liveMoles.clear();
@@ -852,7 +896,7 @@ function nextRound() {
   // score / correctCount / bestCombo 는 누적 유지
   endBoost();
   endHammerFx();
-  clearTimeout(bombTimer); clearTimeout(heartTimer);
+  whackClearTimeout(bombTimer); whackClearTimeout(heartTimer);
   document.getElementById('screen-end').classList.add('hide');
   const nextBtn = document.getElementById('btn-next-round');
   if (nextBtn) nextBtn.classList.add('hide');
@@ -914,7 +958,7 @@ async function nextQuestion() {
   if (classroomMode) {
     if (classroomFinished || !ClassroomMatch.isActive()) { finishClassroomGame(); return; }
     try { classroomQuestion = await ClassroomMatch.getQuestion(); }
-    catch (e) { if (ClassroomMatch.isActive()) setTimeout(nextQuestion, 250); else finishClassroomGame(); return; }
+    catch (e) { if (ClassroomMatch.isActive()) whackSetTimeout(nextQuestion, 250); else finishClassroomGame(); return; }
     questionPool[qIdx] = classroomQuestion;
   } else if (qIdx >= questionPool.length || hp <= 0) { endGame(); return; }
   answered = false;
@@ -925,14 +969,14 @@ async function nextQuestion() {
   qStart = performance.now();
   cancelAnimationFrame(qTimerRaf);
   qTimerRaf = requestAnimationFrame(tickQTimer);
-  clearTimeout(qTimeoutTimer);
+  whackClearTimeout(qTimeoutTimer);
   const timeoutMs = classroomMode ? Math.max(1, Math.min(Q_TIME, ClassroomMatch.remainingMs())) : Q_TIME;
-  qTimeoutTimer = setTimeout(onQTimeout, timeoutMs);
+  qTimeoutTimer = whackSetTimeout(onQTimeout, timeoutMs);
   if (!SoloInput.matches(q)) scheduleSpawn(120);
 }
 
 function tickQTimer() {
-  if (!gameRunning || answered) return;
+  if (!gameRunning || answered || whackPaused) return;
   const elapsed = performance.now() - qStart;
   const left = Math.max(0, 1 - elapsed / Q_TIME);
   qBar.style.transform = `scaleX(${left})`;
@@ -945,7 +989,7 @@ async function onQTimeout() {
   let serverResult = null;
   if (classroomMode) {
     try { serverResult = await ClassroomMatch.answer(classroomQuestion, null); }
-    catch (e) { if (ClassroomMatch.isActive()) { answered = false; setTimeout(nextQuestion, 250); } else finishClassroomGame(); return; }
+    catch (e) { if (ClassroomMatch.isActive()) { answered = false; whackSetTimeout(nextQuestion, 250); } else finishClassroomGame(); return; }
     currentAns = serverResult.correctAnswer;
   }
   loseHp();
@@ -954,31 +998,31 @@ async function onQTimeout() {
   const curQ = questionPool[qIdx];
   if (curQ) whackWrongItems.push({ question: (curQ.kor ? curQ.kor + ' / ' : '') + curQ.eng, my: '(시간초과)', right: currentAns, hintHtml: makeHint(curQ, currentAns) });
   if (hp <= 0) { if (classroomMode) hp = MAX_HP; else { triggerGameOver(); return; } }
-  setTimeout(advance, 700);
+  whackSetTimeout(advance, 700);
 }
 
 function advance() {
   cancelAnimationFrame(qTimerRaf);
-  clearTimeout(qTimeoutTimer);
-  clearTimeout(spawnTimer);
+  whackClearTimeout(qTimeoutTimer);
+  whackClearTimeout(spawnTimer);
   pendingOpts = [];
   liveMoles.forEach(({mole, lifeTimer}) => {
-    clearTimeout(lifeTimer);
+    whackClearTimeout(lifeTimer);
     submergeMole(mole);
   });
   liveMoles.clear();
   qIdx++;
-  setTimeout(nextQuestion, 460);
+  whackSetTimeout(nextQuestion, 460);
 }
 
 function scheduleSpawn(delay) {
-  if (!gameRunning || answered) return;
-  clearTimeout(spawnTimer);
-  spawnTimer = setTimeout(spawnMole, delay);
+  if (!gameRunning || answered || whackPaused) return;
+  whackClearTimeout(spawnTimer);
+  spawnTimer = whackSetTimeout(spawnMole, delay);
 }
 
 function spawnMole() {
-  if (!gameRunning || answered) return;
+  if (!gameRunning || answered || whackPaused) return;
   if (liveMoles.size >= MAX_LIVE_MOLES) {
     scheduleSpawn(420);
     return;
@@ -1023,13 +1067,13 @@ function spawnMole() {
     </div>`;
   slot.appendChild(mole);
   // after pop, switch to idle bob
-  setTimeout(() => {
+  whackSetTimeout(() => {
     if (mole.parentNode) mole.classList.replace('popping', 'up');
   }, 420);
   mole.addEventListener('click', (e) => handleHit(e, mole, slotIdx, word), { once: true });
   mole.addEventListener('touchend', (e) => { e.preventDefault(); handleHit(e, mole, slotIdx, word); }, { once: true });
   const life = MOLE_LIFE_MIN + Math.random() * (MOLE_LIFE_MAX - MOLE_LIFE_MIN);
-  const lifeTimer = setTimeout(() => {
+  const lifeTimer = whackSetTimeout(() => {
     if (liveMoles.has(slotIdx)) {
       submergeMole(mole);
       liveMoles.delete(slotIdx);
@@ -1063,13 +1107,13 @@ function spawnSpecial(kind) {
     </div>
     ${tool}`;
   slot.appendChild(mole);
-  setTimeout(() => {
+  whackSetTimeout(() => {
     if (mole.parentNode) mole.classList.replace('popping', 'up');
   }, 420);
   mole.addEventListener('click', (e) => handleHit(e, mole, slotIdx, null), { once: true });
   mole.addEventListener('touchend', (e) => { e.preventDefault(); handleHit(e, mole, slotIdx, null); }, { once: true });
   const life = SPECIAL_LIFE_MIN + Math.random() * (SPECIAL_LIFE_MAX - SPECIAL_LIFE_MIN);
-  const lifeTimer = setTimeout(() => {
+  const lifeTimer = whackSetTimeout(() => {
     if (liveMoles.has(slotIdx)) {
       submergeMole(mole);
       liveMoles.delete(slotIdx);
@@ -1080,18 +1124,18 @@ function spawnSpecial(kind) {
 }
 
 function scheduleBomb() {
-  clearTimeout(bombTimer);
+  whackClearTimeout(bombTimer);
   const delay = BOMB_INTERVAL[0] + Math.random() * (BOMB_INTERVAL[1] - BOMB_INTERVAL[0]);
-  bombTimer = setTimeout(() => {
+  bombTimer = whackSetTimeout(() => {
     if (!gameRunning) return;
     if (Math.random() < BOMB_CHANCE) spawnSpecial('bomb');
     scheduleBomb();
   }, delay);
 }
 function scheduleHeart() {
-  clearTimeout(heartTimer);
+  whackClearTimeout(heartTimer);
   const delay = HEART_INTERVAL[0] + Math.random() * (HEART_INTERVAL[1] - HEART_INTERVAL[0]);
-  heartTimer = setTimeout(() => {
+  heartTimer = whackSetTimeout(() => {
     if (!gameRunning) return;
     // HP가 부족할 때만 등장
     if (hp < MAX_HP && Math.random() < HEART_CHANCE) spawnSpecial('heart');
@@ -1104,14 +1148,14 @@ function submergeMole(mole) {
   mole.classList.remove('up', 'popping');
   mole.classList.add('submerge');
   mole.style.pointerEvents = 'none';
-  setTimeout(() => mole.remove(), 380);
+  whackSetTimeout(() => mole.remove(), 380);
 }
 
 async function handleHit(e, mole, slotIdx, word) {
-  if (!gameRunning || answered) return;
+  if (!gameRunning || answered || whackPaused) return;
   // 특수 모래 처리
   const rec = liveMoles.get(slotIdx);
-  if (rec) clearTimeout(rec.lifeTimer);
+  if (rec) whackClearTimeout(rec.lifeTimer);
   liveMoles.delete(slotIdx);
   mole.style.pointerEvents = 'none';
   const kind = rec && rec.kind;
@@ -1150,10 +1194,10 @@ async function handleHit(e, mole, slotIdx, word) {
     const strikeLabel = diamond ? '×2 부스트!' : (goldBonus ? '골드!' : (combo > 1 ? `${combo}콤보!` : '정답!'));
     spawnStrike(strikeLabel, 'ok');
     if (typeof window.toast === 'function') window.toast('맞아!', 'ok');
-    setTimeout(() => mole.remove(), 420);
+    whackSetTimeout(() => mole.remove(), 420);
     bumpScoreUI();
     updateHud();
-    setTimeout(advance, 560);
+    whackSetTimeout(advance, 560);
   } else {
     combo = 0;
     loseHp();
@@ -1163,9 +1207,9 @@ async function handleHit(e, mole, slotIdx, word) {
     playWhackMiss();
     const curQ = questionPool[qIdx];
     if (curQ) whackWrongItems.push({ question: (curQ.kor ? curQ.kor + ' / ' : '') + curQ.eng, my: word || '(없음)', right: currentAns, hintHtml: makeHint(curQ, currentAns) });
-    setTimeout(() => submergeMole(mole), 380);
+    whackSetTimeout(() => submergeMole(mole), 380);
     updateHud();
-    if (classroomMode) { answered = true; if (hp <= 0) hp = MAX_HP; setTimeout(advance, 700); }
+    if (classroomMode) { answered = true; if (hp <= 0) hp = MAX_HP; whackSetTimeout(advance, 700); }
     else if (hp <= 0) { answered = true; triggerGameOver(); }
   }
 }
@@ -1181,10 +1225,10 @@ function onBombHit(mole) {
   mole.classList.remove('up', 'popping');
   mole.classList.add('hit');
   field.classList.add('ng-flash');
-  setTimeout(() => field.classList.remove('ng-flash'), 340);
+  whackSetTimeout(() => field.classList.remove('ng-flash'), 340);
   spawnPop('−200 💣');
   spawnStrike('폭탄!', 'ng');
-  setTimeout(() => mole.remove(), 420);
+  whackSetTimeout(() => mole.remove(), 420);
   bumpScoreUI();
   updateHud();
   if (hp <= 0) { answered = true; triggerGameOver(); }
@@ -1198,10 +1242,10 @@ function onHeartHit(mole) {
   mole.classList.add('hit');
   burstDust(mole);
   field.classList.add('ok-flash');
-  setTimeout(() => field.classList.remove('ok-flash'), 340);
+  whackSetTimeout(() => field.classList.remove('ok-flash'), 340);
   spawnPop('HP +1 ❤️');
   spawnStrike('회복!', 'ok');
-  setTimeout(() => mole.remove(), 420);
+  whackSetTimeout(() => mole.remove(), 420);
   updateHud();
 }
 
@@ -1233,19 +1277,19 @@ function hammerCursor(size) {
   return `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${s}' height='${s}' viewBox='0 0 44 44'><g transform='rotate(-30 22 22)'><rect x='19' y='15' width='6' height='24' rx='2' fill='%23581c87'/><rect x='10' y='4' width='24' height='14' rx='3' fill='%23f472b6'/><rect x='10' y='4' width='24' height='5' rx='2' fill='%23fbcfe8'/></g></svg>") ${off} ${Math.round(4*scale)}, pointer`;
 }
 function applyHammerScale(scale, seconds, label, type) {
-  clearTimeout(hammerFxTimer);
+  whackClearTimeout(hammerFxTimer);
   field.style.cursor = hammerCursor(Math.round(44 * scale));
   spawnStrike(label, type);
-  hammerFxTimer = setTimeout(endHammerFx, seconds * 1000);
+  hammerFxTimer = whackSetTimeout(endHammerFx, seconds * 1000);
 }
 function endHammerFx() {
-  clearTimeout(hammerFxTimer);
+  whackClearTimeout(hammerFxTimer);
   field.style.cursor = '';   // CSS 기본 망치 커서로 복귀
 }
 function scheduleHammer() {
-  clearTimeout(hammerTimer);
+  whackClearTimeout(hammerTimer);
   const delay = HAMMER_INTERVAL[0] + Math.random() * (HAMMER_INTERVAL[1] - HAMMER_INTERVAL[0]);
-  hammerTimer = setTimeout(() => {
+  hammerTimer = whackSetTimeout(() => {
     if (!gameRunning) return;
     if (Math.random() < HAMMER_CHANCE) spawnSpecial(Math.random() < 0.5 ? 'grow' : 'shrink');
     scheduleHammer();
@@ -1259,16 +1303,16 @@ function onHammerHit(mole, kind) {
   burstDust(mole);
   if (kind === 'grow') {
     field.classList.add('ok-flash');
-    setTimeout(() => field.classList.remove('ok-flash'), 340);
+    whackSetTimeout(() => field.classList.remove('ok-flash'), 340);
     spawnPop('🔨 망치 확대!');
     applyHammerScale(1.7, 8, '망치가 커졌다!', 'ok');
   } else {
     field.classList.add('ng-flash');
-    setTimeout(() => field.classList.remove('ng-flash'), 340);
+    whackSetTimeout(() => field.classList.remove('ng-flash'), 340);
     spawnPop('🔧 망치 축소!');
     applyHammerScale(0.6, 8, '망치가 작아졌다!', 'ng');
   }
-  setTimeout(() => mole.remove(), 420);
+  whackSetTimeout(() => mole.remove(), 420);
 }
 function tickBoost() {
   const left = multiplierUntil - performance.now();
@@ -1281,7 +1325,7 @@ function bumpScoreUI() {
   hudScore.classList.remove('score-bump');
   void hudScore.offsetWidth;
   hudScore.classList.add('score-bump');
-  setTimeout(() => hudScore.classList.remove('score-bump'), 240);
+  whackSetTimeout(() => hudScore.classList.remove('score-bump'), 240);
 }
 
 // 점수 계산식에 score-bump 자동 적용을 위해 기존 점수 변경 후 호출 보장하도록 일반 정답 외 경로 처리:
@@ -1296,7 +1340,7 @@ function shakeField() {
   app.classList.remove('shake-mid');
   void app.offsetWidth;
   app.classList.add('shake-mid');
-  setTimeout(() => app.classList.remove('shake-mid'), 460);
+  whackSetTimeout(() => app.classList.remove('shake-mid'), 460);
 }
 
 // ── inline 사운드 (whack 전용, sounds.js 건드리지 않음) ──────────────
@@ -1427,7 +1471,7 @@ function spawnSmash(mole, type) {
   ring.style.left = '50%';
   ring.style.top = '36%';
   slot.appendChild(ring);
-  setTimeout(() => ring.remove(), 560);
+  whackSetTimeout(() => ring.remove(), 560);
   // 스파크 6방향 (정답일 때만)
   if (type === 'ok') {
     for (let i = 0; i < 6; i++) {
@@ -1437,7 +1481,7 @@ function spawnSmash(mole, type) {
       sp.style.top = '36%';
       sp.style.setProperty('--a', `${i * 60 + (Math.random() - .5) * 20}deg`);
       slot.appendChild(sp);
-      setTimeout(() => sp.remove(), 480);
+      whackSetTimeout(() => sp.remove(), 480);
     }
   }
 }
@@ -1445,13 +1489,13 @@ function spawnSmash(mole, type) {
 function triggerGameOver() {
   // 두더지/타이머 즉시 정지하지만 게임 오버 연출 후 endGame 호출
   cancelAnimationFrame(qTimerRaf);
-  clearTimeout(spawnTimer);
-  clearTimeout(qTimeoutTimer);
-  clearTimeout(bombTimer);
-  clearTimeout(heartTimer);
+  whackClearTimeout(spawnTimer);
+  whackClearTimeout(qTimeoutTimer);
+  whackClearTimeout(bombTimer);
+  whackClearTimeout(heartTimer);
   endBoost();
   liveMoles.forEach(({mole, lifeTimer}) => {
-    clearTimeout(lifeTimer);
+    whackClearTimeout(lifeTimer);
     submergeMole(mole);
   });
   liveMoles.clear();
@@ -1469,7 +1513,7 @@ function triggerGameOver() {
   text.textContent = 'GAME OVER';
   app.appendChild(text);
   playGameOver();
-  setTimeout(() => {
+  whackSetTimeout(() => {
     overlay.remove();
     text.remove();
     app.classList.remove('shake-strong');
@@ -1480,7 +1524,7 @@ function triggerGameOver() {
 function loseHp() {
   hp = Math.max(0, hp - 1);
   field.classList.add('ng-flash');
-  setTimeout(() => field.classList.remove('ng-flash'), 340);
+  whackSetTimeout(() => field.classList.remove('ng-flash'), 340);
   updateHud();
 }
 
@@ -1501,9 +1545,9 @@ function burstDust(mole) {
     dust.appendChild(sp);
   }
   slot.appendChild(dust);
-  setTimeout(() => dust.remove(), 700);
+  whackSetTimeout(() => dust.remove(), 700);
   field.classList.add('ok-flash');
-  setTimeout(() => field.classList.remove('ok-flash'), 340);
+  whackSetTimeout(() => field.classList.remove('ok-flash'), 340);
 }
 
 function spawnStrike(text, type) {
@@ -1511,7 +1555,7 @@ function spawnStrike(text, type) {
   fx.className = 'strike ' + (type || '');
   fx.textContent = text;
   field.appendChild(fx);
-  setTimeout(() => fx.remove(), 600);
+  whackSetTimeout(() => fx.remove(), 600);
 }
 
 function spawnPop(text) {
@@ -1519,7 +1563,7 @@ function spawnPop(text) {
   pop.className = 'pop';
   pop.textContent = text;
   field.appendChild(pop);
-  setTimeout(() => pop.remove(), 820);
+  whackSetTimeout(() => pop.remove(), 820);
 }
 
 // ── debug hook (dev/test only) ──
@@ -1539,7 +1583,7 @@ buildUnitList();
 buildGrid();
 // 교실 경기는 서버 준비 후 시작하고, 개인 경기는 안내를 읽은 뒤 시작한다.
 if (classroomMode) {
-  setTimeout(startGame, 0);
+  whackSetTimeout(startGame, 0);
 } else if (_validUnitParam) {
   document.documentElement.removeAttribute('data-solo-launch');
   document.getElementById('unit-list').style.display = 'none';

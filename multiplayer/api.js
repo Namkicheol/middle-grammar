@@ -48,7 +48,18 @@ async function request(path, options = {}) {
 }
 
 async function getTeacherSession() {
-  const session = await request("/auth/session");
+  csrfToken = "";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  let session;
+  try {
+    session = await request("/auth/session", { signal: controller.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (typeof session?.authenticated !== "boolean" || typeof session?.configured !== "boolean") {
+    throw new ApiError("교사 로그인 응답을 확인하지 못했어요.", 0, "INVALID_AUTH_RESPONSE");
+  }
   csrfToken = session?.authenticated && typeof session.csrfToken === "string" ? session.csrfToken : "";
   return session;
 }

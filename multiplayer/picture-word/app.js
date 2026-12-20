@@ -450,6 +450,10 @@ function renderSolo() {
     app.innerHTML = `<div class="eyebrow">PRACTICE COMPLETE</div><h1 class="section-title">${solo.level === soloStageCount ? "마지막 단계 완료!" : `${solo.level}단계 완료!`}</h1><p class="sub">10문제를 모두 풀었어요.</p><div class="card"><div class="eyebrow">YOUR SCORE</div><div class="answer">${solo.wins} / ${deck.length}</div><p>맞힌 문제</p></div>${solo.level < soloStageCount ? button("다음 단계 도전", "solo-next-stage", "orange") : ""}${button("이 단계 다시 하기", "solo-restart", "ghost")}${button("단계 선택", "solo-stages", "ghost")}`;
     return;
   }
+  if (solo.loading || solo.imageError) {
+    app.innerHTML = `<div class="meta"><span class="pill">${solo.level}단계 · ${solo.index + 1} / ${deck.length}</span><span class="timer">대기 중</span></div><div class="card" role="status"><h2>${solo.imageError ? "그림을 불러오지 못했어요." : "그림 준비 중…"}</h2><p>그림이 준비되면 제한시간이 시작돼요.</p></div>${solo.imageError ? button("그림 다시 불러오기", "solo-retry", "orange") : ""}${button("단계 선택", "solo-stages", "ghost")}`;
+    return;
+  }
   if (solo.ended) {
     app.innerHTML = `<div class="eyebrow">ROUND ${solo.index + 1} / ${deck.length}</div><h1 class="section-title">${solo.won ? "정답이에요! ✳" : "이번 단어는"}</h1><div class="card">${photos(p)}<div class="answer">${esc(p.answer)}</div><p>${esc(p.meaning)}</p></div>${button(solo.index === deck.length - 1 ? "결과 보기" : "다음 문제", "solo-next", "orange")}${!solo.won ? button("이 문제 다시 풀기", "solo-retry", "ghost") : ""}`;
     return;
@@ -479,16 +483,42 @@ function drawSoloPuzzle() {
   }
   return puzzle;
 }
-function resetSoloRound() {
+async function resetSoloRound() {
   if (!deck[solo.index]) deck[solo.index] = drawSoloPuzzle();
-  solo.deadline = soloSeconds ? Date.now() + soloSeconds * 1000 : null;
-  solo.nextHint = Date.now() + 10000;
+  const round = solo;
+  const attempt = Symbol();
+  round.imageAttempt = attempt;
+  round.loading = true;
+  round.imageError = false;
+  round.deadline = null;
+  round.nextHint = Infinity;
   solo.prefix = "";
   solo.ended = false;
   solo.won = false;
   selected = [];
   message = "";
   render();
+  const image = new Image();
+  image.src = deck[round.index].sheet;
+  let timeout;
+  try {
+    await Promise.race([
+      image.decode(),
+      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Image timeout")), 10000); }),
+    ]);
+    if (mode !== "solo" || solo !== round || round.imageAttempt !== attempt) return;
+    round.deadline = soloSeconds ? Date.now() + soloSeconds * 1000 : null;
+    round.nextHint = Date.now() + 10000;
+  } catch {
+    if (mode !== "solo" || solo !== round || round.imageAttempt !== attempt) return;
+    round.imageError = true;
+  } finally {
+    clearTimeout(timeout);
+    if (mode === "solo" && solo === round && round.imageAttempt === attempt) {
+      round.loading = false;
+      render();
+    }
+  }
 }
 app.addEventListener("change", (e) => {
   if (e.target.id === "solo-seconds") {

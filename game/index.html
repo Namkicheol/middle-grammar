@@ -693,7 +693,7 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
 
 /* ── LANDSCAPE WARN ── */
 #landscape-warn{display:none;position:fixed;inset:0;background:var(--dark);z-index:9999;color:#fff;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;text-align:center;padding:20px;}
-@media (orientation:landscape) and (max-height:500px){#landscape-warn{display:flex;}}
+@media (orientation:landscape) and (max-height:330px){#landscape-warn{display:flex;}}
 </style>
 <link rel="stylesheet" href="./arena.css">
 <link rel="stylesheet" href="./arcade-lobby.css">
@@ -852,7 +852,7 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
 @media(max-width:420px){#speed-screen .speed-wrap,#boss-screen .boss-wrap{padding:12px}#speed-screen .speed-card,#boss-screen .boss-card{padding:16px 14px}#speed-screen .speed-projection{min-height:230px;padding:20px 14px}#boss-screen .boss-duel{height:205px}}
 </style>
 <style id="speed-race-polish">
-/* Speed race: graphite track, amber timing and the existing arcade answer panels. */
+/* Speed quiz: graphite scoreboard and amber timer. */
 #speed-screen{min-height:100vh;background:#192b36;color:#f8f1df}
 #speed-screen .speed-hud{max-width:720px;min-height:60px;padding:8px 12px;background:#101e26;border-bottom:3px solid #ffad32;box-shadow:none}
 #speed-screen .speed-hud button{min-height:44px;border:1px solid #596973;border-radius:10px;background:#273b47;color:#f8f1df;font-size:.8rem;font-weight:600}
@@ -866,7 +866,7 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
 #speed-screen .speed-race-label{position:absolute;z-index:2;left:10px;top:7px;color:#ffcb70;font-size:.72rem;font-weight:600}
 #speed-screen .speed-car{position:absolute;z-index:3;left:calc(10px + (100% - 70px)*var(--race-progress,0));bottom:5px;font-size:1.8rem;line-height:1;transition:left .28s ease;filter:drop-shadow(0 2px 2px #0008)}
 #speed-screen .speed-card{padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
-#speed-screen .speed-projection{min-height:180px;padding:28px 30px;background:var(--arena-ivory) url('./assets/arena-v1/projection-frame.webp') center/100% 100% no-repeat;border:1px solid #0f3338;border-radius:10px;box-shadow:0 10px 24px #07141b88}
+#speed-screen .speed-projection{min-height:180px;padding:28px 30px;background:#f6f8f9;border:1px solid #a7b8c4;border-radius:10px;box-shadow:0 4px 12px #081c2940}
 #speed-screen .speed-meta{margin-bottom:10px;color:#8b5c25;font-size:.82rem;font-weight:600}
 #speed-screen .speed-q{font-size:clamp(1.45rem,4vw,2.3rem);font-weight:600}
 #speed-screen .speed-kor{font-size:.92rem;font-weight:500}
@@ -892,6 +892,13 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
   #speed-screen .speed-projection{min-height:168px;padding:25px 22px}
   #speed-screen .speed-options{gap:8px}
   #speed-screen .speed-opt{min-height:68px;padding:19px 8px 10px;font-size:1.25rem}
+}
+@media(min-width:541px) and (max-height:500px) {
+  #speed-screen .speed-wrap{padding:8px 12px 16px}
+  #speed-screen .speed-projection{padding:12px 16px;min-height:130px}
+  #speed-screen .speed-opt{min-height:52px;padding:13px 8px 8px;font-size:1.13rem}
+  #speed-screen .speed-q{font-size:1.35rem}
+  #speed-screen .speed-stat{padding:4px}
 }
 </style>
 <link rel="stylesheet" href="../multiplayer/game-type.css">
@@ -1020,6 +1027,20 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
   <div id="drop-meter"><span id="drop-fill"></span><em id="drop-label">다음 하강 45초</em></div>
   <div id="grammar-meter"><span id="grammar-fill"></span><em id="grammar-label">📚 문법 찬스 0/8</em></div>
   <div id="game-wrap">
+    <section id="bubble-ready" class="bubble-ready" hidden aria-labelledby="bubble-ready-title">
+      <div class="bubble-ready-card">
+        <h2 id="bubble-ready-title">버블 슈터</h2>
+        <p id="bubble-ready-time"></p>
+        <ul>
+          <li><strong>조준 · 발사</strong> 마우스로 조준하고 클릭하세요. 모바일은 원하는 위치를 터치하세요.</li>
+          <li><strong>색 버블</strong> 같은 색 3개 이상을 모으면 터집니다.</li>
+          <li><strong>😇 천사</strong> 맞힌 버블과 같은 색을 모두 지워요.</li>
+          <li><strong>💣 폭탄</strong> 내려오는 폭탄에 맞히면 다음 발로 주변 버블을 제거할 수 있어요.</li>
+          <li><strong>📚 문법 찬스</strong> 8발마다 문제를 풀어요. 정답이면 폭탄 버블을 얻습니다.</li>
+        </ul>
+        <button type="button" id="bubble-ready-button" onclick="beginBubbleRound()">시작하기</button>
+      </div>
+    </section>
     <canvas id="gameCanvas"></canvas>
     <div id="next-bubble-preview">
       <div class="nb-label">NEXT</div>
@@ -1202,10 +1223,18 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
     <span class="speed-time" id="speed-time">5:00</span>
     <span class="speed-pill" id="speed-unit">스피드 퀴즈</span>
     <span class="speed-pill" id="speed-score">0점</span>
+    <button id="speed-pause" type="button" onclick="pauseSpeedQuiz()">일시정지</button>
     <button class="speed-power" id="speed-power" type="button" onclick="armSpeedDouble()" aria-pressed="false">더블 찬스 · 비어 있음</button>
   </div>
   <div class="speed-wrap">
-    <div class="speed-card">
+    <section class="speed-instructions" id="speed-instructions" aria-labelledby="speed-ready-title">
+      <h2 id="speed-ready-title">스피드 퀴즈</h2>
+      <p id="speed-ready-time"></p>
+      <p>정답 +100점부터, 오답 −20점. 연속 정답은 콤보 보너스를 받아요. 오답 확인 중에는 타이머가 멈춰요.</p>
+      <p>정답을 고르거나 키보드 A–D (1–4)를 누르세요. 화면을 벗어나면 자동으로 일시정지됩니다.</p>
+      <button id="speed-ready-button" type="button" onclick="resumeSpeedQuiz()">시작하기</button>
+    </section>
+    <div class="speed-card" id="speed-play" hidden>
       <div class="speed-projection">
         <div class="speed-meta">
           <span id="speed-progress">1/10</span>
@@ -1213,7 +1242,7 @@ button:focus-visible,a:focus-visible,.unit-card:focus-visible,.grade-random:focu
         </div>
         <div class="speed-kor" id="speed-kor"></div>
         <div class="speed-q" id="speed-q"></div>
-        <div class="speed-review" id="speed-review"></div>
+        <div class="speed-review" id="speed-review" role="status" aria-live="polite"></div><button id="speed-review-next" type="button" onclick="continueSpeedReview()" hidden>다음 문제 · 타이머 재개</button>
       </div>
       <div class="speed-options" id="speed-options"></div>
     </div>
@@ -1677,6 +1706,10 @@ let speedTotal = 0;
 let speedStreak = 0;
 let speedBestStreak = 0;
 let speedStartTs = 0;
+let speedPausedAt = 0;
+let speedReviewStartedAt = 0;
+let speedStarted = false;
+let speedPendingAdvance = false;
 let speedLocked = false;
 let speedFinished = false;
 let speedNextTimer = null;
@@ -1708,7 +1741,12 @@ function startSpeedQuiz(unitKey) {
   speedBestStreak = 0;
   speedWrongItems = [];
   resetSpeedDouble();
-  speedStartTs = Date.now();
+  speedStartTs = 0;
+  speedPausedAt = 0;
+  speedReviewStartedAt = 0;
+  document.getElementById('speed-review-next').hidden = true;
+  speedStarted = false;
+  speedPendingAdvance = false;
   speedLocked = false;
   speedFinished = false;
 
@@ -1722,14 +1760,65 @@ function startSpeedQuiz(unitKey) {
   document.getElementById('pause-overlay').classList.remove('show');
   document.getElementById('speed-unit').textContent = unitKey === 'all' ? '전체 랜덤' : GAME_QUESTIONS[unitKey].label;
 
+  document.getElementById('speed-play').hidden = true;
+  document.getElementById('speed-instructions').hidden = false;
+  document.getElementById('speed-ready-title').textContent = '스피드 퀴즈';
+  document.getElementById('speed-ready-time').textContent = timeLimitSec ? `제한 시간 ${timeLimitSec / 60}분 · 시작하기를 눌러 타이머를 시작하세요.` : '시간 제한 없음 · 전체 문제를 풀어보세요.';
+  document.getElementById('speed-ready-button').textContent = '시작하기';
+  document.getElementById('speed-pause').disabled = true;
   updateSpeedHUD();
   updateSpeedTime();
-  if (timeLimitSec > 0) speedTimerId = setInterval(updateSpeedTime, 250);
-  nextSpeedQuestion();
 }
 
+function speedRoundActive() {
+  return document.getElementById('speed-screen').style.display === 'block' && speedStarted && !speedFinished;
+}
+
+function pauseSpeedQuiz() {
+  if (!speedRoundActive() || speedPausedAt) return;
+  speedPausedAt = Date.now();
+  clearSpeedTimer();
+  document.getElementById('speed-play').hidden = true;
+  document.getElementById('speed-instructions').hidden = false;
+  document.getElementById('speed-ready-title').textContent = '일시정지';
+  document.getElementById('speed-ready-time').textContent = '타이머가 멈췄어요. 준비되면 계속하기를 누르세요.';
+  document.getElementById('speed-ready-button').textContent = '계속하기';
+  document.getElementById('speed-pause').disabled = true;
+  updateSpeedTime();
+  updateSpeedHUD();
+}
+
+function resumeSpeedQuiz() {
+  if (speedFinished || (speedStarted && !speedPausedAt)) return;
+  const firstStart = !speedStarted;
+  if (firstStart) speedStartTs = Date.now();
+  else { const pauseDuration=Date.now()-speedPausedAt; speedStartTs+=pauseDuration; if(speedReviewStartedAt) speedReviewStartedAt+=pauseDuration; }
+  speedStarted = true;
+  speedPausedAt = 0;
+  document.getElementById('speed-instructions').hidden = true;
+  document.getElementById('speed-play').hidden = false;
+  document.getElementById('speed-pause').disabled = false;
+  updateSpeedTime();
+  speedTimerId = setInterval(updateSpeedTime, 250);
+  if (firstStart) nextSpeedQuestion();
+  else if (speedPendingAdvance && !speedReviewStartedAt) speedNextTimer = setTimeout(nextSpeedQuestion, 600);
+  updateSpeedHUD();
+}
+
+window.addEventListener('blur', pauseSpeedQuiz);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseSpeedQuiz(); });
+document.addEventListener('keydown', e => {
+  if (!speedRoundActive() || speedPausedAt || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const index = 'abcd'.indexOf(e.key.toLowerCase());
+  const number = /^[1-4]$/.test(e.key) ? Number(e.key) - 1 : index;
+  if (number < 0 || e.key.length !== 1) return;
+  const option = document.querySelectorAll('#speed-options .speed-opt')[number];
+  if (option && !option.disabled) { e.preventDefault(); option.click(); }
+});
+
 function speedElapsedSec() {
-  return Math.max(0, Math.floor((Date.now() - speedStartTs) / 1000));
+  if (!speedStarted) return 0;
+  return Math.max(0, Math.floor(((speedReviewStartedAt || speedPausedAt || Date.now()) - speedStartTs) / 1000));
 }
 
 function speedRemainingSec() {
@@ -1747,7 +1836,9 @@ function updateSpeedTime() {
 }
 
 function nextSpeedQuestion() {
-  if (speedFinished) return;
+  if (speedFinished || speedPausedAt || !speedStarted) return;
+  speedPendingAdvance = false;
+  document.getElementById('speed-review-next').hidden = true;
   if (speedPool.length === 0) {
     endSpeedQuiz('empty');
     return;
@@ -1786,9 +1877,10 @@ function nextSpeedQuestion() {
 }
 
 function answerSpeedQuiz(chosen, q, optsEl) {
-  if (speedLocked || speedFinished) return;
+  if (speedLocked || speedFinished || speedPausedAt || !speedStarted) return;
   speedLocked = true;
   speedTotal++;
+  optsEl.querySelectorAll('input, .solo-input-form button').forEach(el => { el.disabled = true; });
   const isCorrect = chosen === q.ans;
   const power = consumeSpeedDouble(isCorrect, 0);
 
@@ -1807,24 +1899,36 @@ function answerSpeedQuiz(chosen, q, optsEl) {
     speedScore += earnScore;
     awardSpeedDouble();
     document.getElementById('speed-review').textContent = power.used ? `⚡ 더블 찬스! +${earnScore}점` : speedStreak > 1 ? `${speedStreak}콤보! +${earnScore}점` : `정답! +${earnScore}점`;
-    document.getElementById('speed-review').style.color = '#16a34a';
+    document.getElementById('speed-review').style.color = '#17613f';
     showScoreFx(speedStreak > 1 ? `${speedStreak}콤보 +${earnScore}` : `+${earnScore}`, speedStreak > 1 ? 'combo' : 'pop');
     playEarn();
   } else {
     speedStreak = 0;
     speedScore = Math.max(0, speedScore - 20);
-    document.getElementById('speed-review').textContent = makeReviewText(q);
-    document.getElementById('speed-review').style.color = '#ef4444';
+    document.getElementById('speed-review').textContent = '오답 −20점 · ' + makeReviewText(q);
+    document.getElementById('speed-review').style.color = '#9b2424';
     speedWrongItems.push({ question: q.kor + ' / ' + q.eng, my: chosen, right: q.ans, hintHtml: makeReviewText(q) });
     playSnap();
   }
 
   updateSpeedHUD();
-  speedNextTimer = setTimeout(nextSpeedQuestion, isCorrect ? 420 : 1150);
+  speedPendingAdvance = true;
+  if (isCorrect) speedNextTimer = setTimeout(nextSpeedQuestion, 600);
+  else {
+    speedReviewStartedAt=Date.now();
+    document.getElementById('speed-review-next').hidden=false;
+    updateSpeedTime();
+  }
+}
+function continueSpeedReview() {
+  if (!speedReviewStartedAt || speedPausedAt || speedFinished) return;
+  speedStartTs += Date.now()-speedReviewStartedAt;
+  speedReviewStartedAt=0;
+  nextSpeedQuestion();
 }
 
 function armSpeedDouble() {
-  if (classroomMode || speedFinished || speedLocked || !speedDoubleCharged || speedDoubleArmed) return false;
+  if (classroomMode || speedFinished || !speedStarted || speedPausedAt || speedLocked || !speedDoubleCharged || speedDoubleArmed) return false;
   speedDoubleCharged = false;speedDoubleArmed = true;updateSpeedHUD();return true;
 }
 
@@ -1851,13 +1955,14 @@ function updateSpeedHUD() {
   const power = document.getElementById('speed-power');
   power.textContent = classroomMode ? '더블 찬스 · 교실 모드 OFF' : speedDoubleArmed ? '⚡ 더블 찬스 · 다음 답에 사용' : speedDoubleCharged ? '더블 찬스 · 사용하기' : `더블 찬스 · ${Math.min(speedStreak,5)}/5`;
   power.className = 'speed-power' + (speedDoubleArmed ? ' armed' : speedDoubleCharged ? ' charged' : '');
-  power.disabled = classroomMode || speedFinished || speedLocked || !speedDoubleCharged || speedDoubleArmed;
+  power.disabled = classroomMode || speedFinished || !speedStarted || speedPausedAt || speedLocked || !speedDoubleCharged || speedDoubleArmed;
   power.setAttribute('aria-pressed', speedDoubleArmed ? 'true' : 'false');
 }
 
 function endSpeedQuiz(reason) {
   if (speedFinished) return;
   speedFinished = true;
+  document.getElementById('speed-pause').disabled = true;
   clearSpeedTimer();
   const best = saveSpeedBest(speedUnit, speedScore, speedCorrect, speedTotal, speedBestStreak);
   updateSpeedHUD();
@@ -1865,13 +1970,12 @@ function endSpeedQuiz(reason) {
   const title = reason === 'time' ? '시간 종료!' : '스피드 퀴즈 완료!';
   showToast(best.isNew ? '스피드 퀴즈 신기록!' : title, best.isNew ? 'ok' : '');
   showScorePopup(speedCorrect, speedTotal, {
-    recordScope: 'speed',
-    nextText: '메인화면',
+    nextText: '게임 목록',
     onNextClick: goStart,
     wrongItems: speedWrongItems
   });
   const retryBtn = document.getElementById('sp-retry');
-  if (retryBtn) retryBtn.onclick = () => startSpeedQuiz(speedUnit);
+  if (retryBtn) { retryBtn.textContent = '🔄 같은 주제로 다시'; retryBtn.onclick = () => startSpeedQuiz(speedUnit); }
 }
 
 // ═══════════════════════════════════════
@@ -3765,6 +3869,7 @@ let feverPops = 0;
 // Timer state
 let timeLimitSec = 300;        // 5 min default; 0 = unlimited
 let gameStartTs = 0;
+let bubbleReady = false;
 let timeLeftSec = 0;
 let lastDescentSec = 0;
 const DESCENT_INTERVAL_SEC = 45;  // bubbles drop 2 rows every 45s (parity-safe)
@@ -3894,7 +3999,8 @@ async function startGame(unitKey, stage) {
   usedQIds.clear();
   gameScore = 0; quizCorrect = 0; quizTotal = 0;
   gamePaused = false; gameOver = false;
-  canShoot = true;
+  canShoot = false;
+  bubbleReady = !classroomMode;
   manualPause = false;
   pauseStartedTs = 0;
   pausedTotalMs = 0;
@@ -3928,7 +4034,7 @@ async function startGame(unitKey, stage) {
   nextColor = randomActiveColor();
 
   // Timer init
-  gameStartTs = Date.now();
+  gameStartTs = 0;
   lastDescentSec = 0;
   lastWarnedSec = -1;
   timeLeftSec = timeLimitSec;
@@ -3938,8 +4044,26 @@ async function startGame(unitKey, stage) {
   updateHUD();
   updateTimerHUD();
   cancelAnimationFrame(rafId);
+  document.getElementById('bubble-ready').hidden = !bubbleReady;
+  document.getElementById('bubble-ready-time').textContent = timeLimitSec ? `제한 시간 ${timeLimitSec / 60}분 · 시작하기를 눌러 타이머를 시작하세요.` : '시간 제한 없이 버블을 터뜨려 보세요.';
+  document.getElementById('pause-btn').disabled = bubbleReady;
+  if (bubbleReady) {
+    // Draw the starting board but keep the clock, input and animation stopped.
+    drawBackground();
+    drawGrid();
+    drawShooter();
+  } else beginBubbleRound();
+}
+
+function beginBubbleRound() {
+  if (gameStartTs || gameOver || document.getElementById('game-screen').style.display === 'none') return;
+  bubbleReady = false;
+  document.getElementById('bubble-ready').hidden = true;
+  document.getElementById('pause-btn').disabled = false;
+  canShoot = true;
+  gameStartTs = Date.now();
   rafId = requestAnimationFrame(loop);
-  startBubbleBgm();   // 단원 선택 클릭(제스처) 안에서 즉시 — iOS BGM 재생 보장
+  startBubbleBgm();
   showToast('🎯 버블 8발마다 문법 찬스!', 'ok');
 }
 
@@ -4641,7 +4765,7 @@ function updatePauseButton() {
 }
 
 function togglePause() {
-  if (gameOver || document.getElementById('game-screen').style.display === 'none') return;
+  if (bubbleReady || gameOver || document.getElementById('game-screen').style.display === 'none') return;
   if (isQuizOpen()) return;
   manualPause = !manualPause;
   if (manualPause) {

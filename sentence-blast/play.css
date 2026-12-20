@@ -25,12 +25,12 @@ body{min-height:100vh;color:var(--blast-ink);background:var(--blast-paper);font-
 @media(prefers-reduced-motion:reduce){.piece,.cell{transition:none}.board.line-clear,.blast-flash.on,.blast-flash.on::after{animation:none!important}}
 
 /* Keep the entire board and all three choices in reach on a landscape tablet. */
-@media (orientation: landscape) and (min-width: 768px) and (min-height: 440px) {
+@media (orientation: landscape) and (min-width: 560px) and (min-height: 440px) {
   .app {
-    --mini-track: clamp(15px, 1.9vw, 20px);
+    --mini-track: clamp(10px, 1.8vw, 20px);
     display: grid;
-    grid-template-columns: min(56vw, 640px, calc(100dvh - 32px)) minmax(0, 360px);
-    grid-template-rows: 1fr repeat(4, auto) 1fr;
+    grid-template-columns: min(53vw, 640px, calc(100dvh - 32px)) minmax(0, 360px);
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
     column-gap: clamp(12px, 2vw, 24px);
     justify-content: center;
     width: min(100%, 1060px);
@@ -39,7 +39,7 @@ body{min-height:100vh;color:var(--blast-ink);background:var(--blast-paper);font-
   }
   .app > * { grid-column: 2; }
   .board-wrap {
-    grid-area: 1 / 1 / 7 / 2;
+    grid-area: 1 / 1 / 8 / 2;
     align-self: center;
     width: 100%;
     min-width: 0;
@@ -51,9 +51,16 @@ body{min-height:100vh;color:var(--blast-ink);background:var(--blast-paper);font-
   .top-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px; }
   .phase { grid-row: 2; }
   .mission { grid-row: 3; }
-  .tray-title { grid-row: 4; }
-  .tray { grid-row: 5; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #placement-status { grid-row: 4; }
+  .tray-title { grid-row: 5; flex-wrap:wrap;gap:4px }
+  .tray { grid-row: 6; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mini { gap: 3px; }
   .mini i { width: var(--mini-track); height: var(--mini-track); }
-  .tip { grid-row: 6; align-self: start; }
+  .tip { grid-row: 7; align-self: start; }
+}
+
+@media(orientation:landscape) and (min-width:560px) and (max-width:767px){
+  .top{padding-inline:8px}.top-row{grid-template-columns:36px minmax(40px,1fr) auto;gap:4px}
+  .back{width:36px;height:40px}.audio-tools{gap:3px}.audio-btn{width:30px;height:34px}.time{min-width:48px;padding:9px 5px}
+  .score-head small{white-space:nowrap}.score-head b{font-size:1.6rem}
 }

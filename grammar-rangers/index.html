@@ -160,6 +160,20 @@ body{background:#18251d;font-family:'Noto Sans KR',system-ui,sans-serif;color:#f
 #qcard{background:#fffaf0;border:1px solid #c9c3ad;border-radius:14px;box-shadow:0 8px 24px rgba(18,27,18,.26);color:#253229}#q-unit{color:#396248;background:#e1eee0}#q-eng{font-weight:700}#q-kor{color:#596b5d}.opt{font-weight:650}#q-reward{color:#39754a;font-weight:650}
 .res-card{background:#25372a;border:1px solid #78836c;border-radius:18px;box-shadow:0 24px 58px rgba(0,0,0,.4)}.res-stage{color:#f2c86f;text-shadow:none}.res-sub,.res-best{color:#d6e0d2}.b-retry{background:#477b50;box-shadow:none}.b-list{background:#34463a;border-color:#68776b}
 @media(max-width:480px){#hud{gap:4px;padding:5px}.gate-sub br{display:none}.tower-btn{gap:4px}.unit-card{border-radius:11px}}
+
+/* Keep unavailable costs legible while preserving their disabled appearance. */
+.tower-btn.poor,.upgrade-btn.poor,.summon-btn.poor{opacity:1;background:#273a31;color:#d3ded6;border:1px dashed #789280}
+.tower-btn.poor .tower-cost,.tower-btn.poor .tower-effect{color:#d3ded6}
+.summon-btn:focus-visible,.upgrade-btn:focus-visible,.tower-btn:focus-visible{outline:3px solid #f8ce74;outline-offset:2px}
+/* Keep units and the battlefield legible on short, narrow windows. */
+@media (min-width:561px) and (max-width:819px) and (max-height:760px){
+ #stage-wrap{max-width:calc(100% - 12px)}
+ #summon-bar,#summon-bar.advanced{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .unit-card{grid-template-columns:48px minmax(0,1fr);padding:5px;gap:3px 5px}
+ .unit-card canvas{width:48px;height:48px}.unit-role{font-size:.68rem;line-height:1.2}
+ .summon-btn,.upgrade-btn{min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;font-size:.75rem}
+ #army-count{font-size:.72rem;white-space:normal;overflow:visible}
+}
 </style>
 <script>
   // Mark direct solo launches before the body paints so the legacy gate never flashes.
@@ -194,7 +208,7 @@ body{background:#18251d;font-family:'Noto Sans KR',system-ui,sans-serif;color:#f
     <div class="up-row"><span class="up-label">중2</span><div class="up-grid" id="up-grid-g2"></div></div>
   </div>
   <button id="gate-go">⚔️ 진격 시작!</button>
-  <div class="gate-tip">① 문제 정답 → ② 병력 소환 → ③ 유닛·성벽·대포 강화</div>
+  <div class="gate-tip">① 정답으로 기력 모으기 → ② 병력 소환 → ③ 유닛·성벽·대포 강화</div>
   <a class="gate-back" href="../game/index.html">← 목록</a>
 </div>
 
@@ -465,7 +479,7 @@ function startStage(s){
   const g=GS;g.stage=s;
   g.foeHPMax=g.foeHP=105+s*45;
   g.foeSpawnT=s===1?6.5:1.15;g.bossSpawned=false;g.castleArcherCool=s>=2?2.5:3.2;g.castleArcherAnim='idle';g.castleArcherAnimT=0;g.castleArcherAnimLock=0;
-  banner(s===1?'정답 → 소환 → 강화!':'👑 '+bossStageLabel(s)+' 출현!');sfx.stage();updateHud();
+  banner(s===1?'정답 → 기력 → 소환·강화!':'👑 '+bossStageLabel(s)+' 출현!');sfx.stage();updateHud();
 }
 function bossStageLabel(s){
   if(s===2)return '작은 보스 · 공허 기사';

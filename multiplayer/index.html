@@ -6,6 +6,13 @@
   <meta name="theme-color" content="#073d3b">
   <meta name="description" content="교사가 방을 만들고 학생이 번호로 참여하는 문법 아케이드 교실 점수전">
   <title>같이 하기 | 문법 아케이드</title>
+  <script>
+    // Classroom sessions and rooms belong to the Worker origin.
+    if (location.hostname === "middle-grammar.vercel.app" ||
+        (location.hostname === "namkicheol.github.io" && location.pathname.startsWith("/middle-grammar/multiplayer"))) {
+      location.replace("https://middle-grammar-multiplayer.obangti.workers.dev/multiplayer/" + location.search + location.hash);
+    }
+  </script>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./student-gameplay.css">
   <link rel="stylesheet" href="./entry.css">
@@ -24,6 +31,7 @@
       <small class="product-beta-badge" aria-label="베타 버전">β BETA</small>
     </a>
     <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="teacher-header-link" href="./?teacher=1">교사 메뉴</a>
       <button class="game-sound-toggle" type="button" data-game-sound-toggle aria-pressed="false" aria-label="경기 효과음 끄기">🔊 소리</button>
       <a class="solo-link" href="https://middle-grammar.vercel.app/game/">혼자 하기</a>
       <span id="connection-badge" class="connection-badge" data-state="idle">준비</span>

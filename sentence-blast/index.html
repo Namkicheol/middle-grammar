@@ -72,6 +72,11 @@ body{background:#0c2f5c;color:#fff;font-family:ui-rounded,'SF Pro Rounded','Aria
 @media(max-width:560px){.card{max-height:calc(100dvh - 32px);overflow-y:auto}}
 @media(max-width:360px){.top{padding-left:12px;padding-right:12px}.board-wrap{padding:0 12px}.board{gap:3px}.mission{margin-left:13px;margin-right:13px}.tray{padding-left:8px;padding-right:8px}.mini i{width:17px;height:17px}}
 @media(max-height:650px){.top{padding-top:5px}.top-row{min-height:56px}.score-head b{font-size:2rem}.stats{margin-top:2px}.mission{margin-top:7px;margin-bottom:6px}.mission span{display:none}.board-wrap{width:min(calc(100% - 24px),calc(100vh - 310px));min-width:238px;margin:auto;padding:0}.blast-flash{inset:0}.tray-title{padding-top:10px}.tray{min-height:78px}.piece{min-height:72px}.tip{padding-bottom:6px}}
+#placement-status{margin:5px 14px 0;text-align:center;font-size:.82rem;line-height:1.3;color:#243e50;font-weight:700}
+.cell.preview{outline:2px solid #8ff2c6;outline-offset:-2px;transform:none}
+.cell.bad{animation:none;outline:2px solid #ff8c8c;outline-offset:-2px;background:#8d3139}
+.cell:focus-visible,.piece:focus-visible{outline:3px solid white;outline-offset:2px}
+.tray-title span{font-size:.78rem;color:#243e50}
 </style>
 <link rel="stylesheet" href="../game/question-surface.css">
 <link rel="stylesheet" href="./play.css">
@@ -96,7 +101,7 @@ body{background:#0c2f5c;color:#fff;font-family:ui-rounded,'SF Pro Rounded','Aria
   <div class="phase"><div class="phase-fill" id="phase-fill"></div><span class="phase-label" id="phase-label">문장 챌린지까지 15초</span></div>
   <section class="mission"><div class="mission-copy"><strong id="unit-label">블록을 채워 줄을 지워요</strong><small class="effect-status" id="effect-status" role="status" aria-live="polite" aria-atomic="true"></small></div><span class="mission-hint">15초 집중 플레이<br>문제 시간은 차감되지 않아요</span></section>
   <section class="board-wrap"><div class="board" id="board" aria-label="8×8 블록 보드"></div><div class="impact-layer" id="impact-layer"></div><div class="blast-flash" id="blast-flash"></div></section>
-  <div class="tray-title"><strong>블록 선택</strong><span>블록을 끌어 보드에 놓으세요</span></div>
+  <p id="placement-status" role="status" aria-live="polite">블록을 선택하고 놓을 첫 칸을 고르세요.</p><div class="tray-title"><strong>블록 선택</strong><span>끌어 놓거나 블록 선택 → 칸 누르기</span></div>
   <section class="tray" id="tray"></section>
   <p class="tip">무료 구조 2회 · 이후 긴급 구조는 점수와 콤보가 줄어요.</p>
 </main>
@@ -227,18 +232,19 @@ function pickChallenge(){
 function renderBoard(highlight=[]){
   const fresh=new Set(highlight);
   const el=$('board');el.innerHTML='';
-  board.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v!==null?' filled':'')+(fresh.has(i)?' placed':'');b.dataset.i=i;b.setAttribute('aria-label',(Math.floor(i/SIZE)+1)+'행 '+(i%SIZE+1)+'열');if(v!==null){b.style.setProperty('--block',COLORS[v][0]);b.style.setProperty('--block-hi',COLORS[v][1])}b.onclick=()=>placeAt(i);b.onmouseenter=()=>{if(!dragState)previewAt(i)};b.onmouseleave=()=>{if(!dragState)clearPreview()};el.appendChild(b)});
+  board.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v!==null?' filled':'')+(fresh.has(i)?' placed':'');b.dataset.i=i;b.setAttribute('aria-label',(Math.floor(i/SIZE)+1)+'행 '+(i%SIZE+1)+'열');if(v!==null){b.style.setProperty('--block',COLORS[v][0]);b.style.setProperty('--block-hi',COLORS[v][1])}b.onclick=()=>placeAt(i);b.onmouseenter=b.onfocus=()=>{if(!dragState)previewAt(i)};b.onmouseleave=b.onblur=()=>{if(!dragState)clearPreview()};el.appendChild(b)});
 }
 function impactAt(indices,color,strong=false){const boardEl=$('board'),layer=$('impact-layer'),rect=boardEl.getBoundingClientRect(),cell=rect.width/SIZE;boardEl.classList.remove('bonk','line-clear');void boardEl.offsetWidth;boardEl.classList.add(strong?'line-clear':'bonk');const picks=indices.slice(0,strong?32:8),center=picks.reduce((a,idx)=>({x:a.x+(idx%SIZE+.5)*cell,y:a.y+(Math.floor(idx/SIZE)+.5)*cell}),{x:0,y:0});if(picks.length){const ring=document.createElement('i');ring.className='impact-ring';ring.style.left=center.x/picks.length+'px';ring.style.top=center.y/picks.length+'px';ring.style.setProperty('--dot',color);layer.appendChild(ring);setTimeout(()=>ring.remove(),420)}picks.forEach((idx,k)=>{const r=Math.floor(idx/SIZE),c=idx%SIZE;for(let j=0;j<(strong?4:3);j++){const d=document.createElement('i');d.className='impact-dot';d.style.left=(c*cell+cell*.5)+'px';d.style.top=(r*cell+cell*.5)+'px';d.style.setProperty('--dot',color);const angle=(k*1.7+j*2.15),dist=(strong?44:28)+j*11;d.style.setProperty('--dx',Math.cos(angle)*dist+'px');d.style.setProperty('--dy',Math.sin(angle)*dist+'px');layer.appendChild(d);setTimeout(()=>d.remove(),580)}})}
 function shapeBox(shape){const rows=Math.max(...shape.c.map(x=>x[0]))+1,cols=Math.max(...shape.c.map(x=>x[1]))+1;return{rows,cols}}
 function renderTray(){
   const el=$('tray');el.innerHTML='';
-  tray.forEach((item,i)=>{const box=shapeBox(item.shape),b=document.createElement('button');b.className='piece'+(selected===i?' on':'')+(item.used?' used':'');b.style.setProperty('--piece',COLORS[item.color][0]);b.style.setProperty('--piece-hi',COLORS[item.color][1]);const cells=new Set(item.shape.c.map(x=>x.join(',')));let mini='';for(let r=0;r<box.rows;r++)for(let c=0;c<box.cols;c++)mini+=cells.has(r+','+c)?'<i></i>':'<span></span>';b.innerHTML=`<div class="mini" style="grid-template-columns:repeat(${box.cols},var(--mini-track,20px))">${mini}</div><small>${esc(item.shape.n)}</small>`;b.onclick=()=>{selected=item.used?-1:i;renderTray()};b.onpointerdown=e=>startDrag(e,i);el.appendChild(b)});
+  tray.forEach((item,i)=>{const box=shapeBox(item.shape),b=document.createElement('button');b.className='piece'+(selected===i?' on':'')+(item.used?' used':'');b.style.setProperty('--piece',COLORS[item.color][0]);b.style.setProperty('--piece-hi',COLORS[item.color][1]);const cells=new Set(item.shape.c.map(x=>x.join(',')));let mini='';for(let r=0;r<box.rows;r++)for(let c=0;c<box.cols;c++)mini+=cells.has(r+','+c)?'<i></i>':'<span></span>';b.innerHTML=`<div class="mini" style="grid-template-columns:repeat(${box.cols},var(--mini-track,20px))">${mini}</div><small>${esc(item.shape.n)}</small>`;b.setAttribute('aria-pressed',String(selected===i));b.disabled=item.used;b.onclick=()=>{selected=item.used?-1:i;renderTray();$('placement-status').textContent='선택됨 · 놓을 첫 칸을 고르세요.'};b.onpointerdown=e=>startDrag(e,i);el.appendChild(b)});
 }
 function newTray(ensurePlayable=false){tray=Array.from({length:3},()=>({shape:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:Math.floor(Math.random()*COLORS.length),used:false}));if(ensurePlayable)tray[0].shape=SHAPES[0];selected=tray.findIndex(x=>!x.used);renderTray();setTimeout(checkMoves,0)}
 function cellsFor(index,shape){const row=Math.floor(index/SIZE),col=index%SIZE;return shape.c.map(([dr,dc])=>[row+dr,col+dc]).filter(([r,c])=>r>=0&&r<SIZE&&c>=0&&c<SIZE).map(([r,c])=>r*SIZE+c)}
 function canPlace(index,shape){const targets=cellsFor(index,shape);return targets.length===shape.c.length&&targets.every(i=>board[i]===null)}
-function previewAt(index){clearPreview();if(phase!=='play'||selected<0||!tray[selected]||tray[selected].used)return;const item=tray[selected],targets=cellsFor(index,item.shape),style=canPlace(index,item.shape)?'preview':'bad';targets.forEach(i=>{const c=$('board').children[i];if(c){c.classList.add(style);c.style.setProperty('--preview',COLORS[item.color][0])}})}
+function placementReason(index,shape){const targets=cellsFor(index,shape);return targets.length!==shape.c.length?'보드 밖으로 나가는 칸이 있어요.':targets.some(i=>board[i]!==null)?'이미 놓인 블록과 겹쳐요.':''}
+function previewAt(index){clearPreview();if(phase!=='play'||selected<0||!tray[selected]||tray[selected].used)return;const item=tray[selected],targets=cellsFor(index,item.shape),reason=placementReason(index,item.shape),style=reason?'bad':'preview';$('placement-status').textContent=reason||'놓을 수 있어요.';targets.forEach(i=>{const c=$('board').children[i];if(c){c.classList.add(style);c.style.setProperty('--preview',COLORS[item.color][0])}})}
 function clearPreview(){document.querySelectorAll('.cell.preview,.cell.bad').forEach(c=>c.classList.remove('preview','bad'))}
 function startDrag(e,index){
   if(phase!=='play'||dragState||e.button!==0||!e.isPrimary||!tray[index]||tray[index].used)return;
@@ -261,7 +267,7 @@ function startDrag(e,index){
   document.body.appendChild(ghost);
   dragState={
     item,ghost,left,top,step,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
-    offsetX:(box.cols*step-gap)/2,offsetY:74+(box.rows*step-gap)/2,target:-1,frame:0
+    offsetX:cell/2,offsetY:cell/2+(e.pointerType==='touch'?48:0),target:-1,frame:0
   };
   moveDrag(e);
   document.addEventListener('pointermove',moveDrag,{passive:true});
@@ -273,7 +279,7 @@ function dragTarget(d,e){
   const col=Math.round((e.clientX+window.scrollX-d.offsetX-d.left)/d.step);
   const row=Math.round((e.clientY+window.scrollY-d.offsetY-d.top)/d.step);
   const index=row*SIZE+col;
-  return row>=0&&col>=0&&row<SIZE&&col<SIZE&&canPlace(index,d.item.shape)?index:-1;
+  return row>=0&&col>=0&&row<SIZE&&col<SIZE?index:-1;
 }
 function moveDrag(e){
   const d=dragState;
@@ -287,7 +293,7 @@ function moveDrag(e){
     const target=dragTarget(d,point);
     if(target===d.target)return;
     d.target=target;
-    if(target>=0)previewAt(target);else clearPreview();
+    if(target>=0)previewAt(target);else{clearPreview();$('placement-status').textContent='보드 안으로 옮겨 주세요.';}
   });
 }
 function cancelDrag(){
@@ -308,8 +314,8 @@ function endDrag(e){
 }
 function placeAt(index){
   if(phase!=='play'||selected<0||!tray[selected]||tray[selected].used)return;
-  const item=tray[selected];if(!canPlace(index,item.shape)){gameSfx.bad();toast('여기에는 놓을 수 없어요','ng');return}
-  const targets=cellsFor(index,item.shape);targets.forEach(i=>board[i]=item.color);score+=targets.length*10;item.used=true;
+  const item=tray[selected];if(!canPlace(index,item.shape)){gameSfx.bad();toast(placementReason(index,item.shape),'ng');$('placement-status').textContent=placementReason(index,item.shape);return}
+  $('placement-status').textContent='배치 완료 · 다음 블록을 고르세요.';const targets=cellsFor(index,item.shape);targets.forEach(i=>board[i]=item.color);score+=targets.length*10;item.used=true;
   const cleared=clearLines();if(cleared.count){combo++;bestCombo=Math.max(bestCombo,combo);const lineBonus=cleared.count*100*combo;score+=lineBonus;gameSfx.line(combo,cleared.count);impactAt(cleared.gone,COLORS[item.color][1],true);navigator.vibrate?.([20,22,42]);setEffectStatus(combo>1?`🔥 콤보 ${combo} · 라인 클리어 · ${cleared.count}줄 제거 · +${lineBonus}`:`💥 라인 클리어 · ${cleared.count}줄 제거 · +${lineBonus}`)}else{combo=0;gameSfx.place(targets.length);impactAt(targets,COLORS[item.color][1]);navigator.vibrate?.(16)}
   selected=tray.findIndex(x=>!x.used);if(tray.every(x=>x.used))newTray();else{renderTray();checkMoves()}renderBoard(cleared.count?[]:targets);updateHUD();
 }

@@ -1662,6 +1662,28 @@ async function showQuestion() {
   liftArenaForQpop();   // 캐릭터를 팝업 위로 — 문제 푸는 동안에도 전투가 보인다
 }
 
+function showSoloWrongFeedback(correct, continueAction, timedOut = false) {
+  const fb = document.getElementById('qpop-fb');
+  const q = GS.currentQ;
+  fb.className = 'qpop-fb ng'; fb.replaceChildren();
+  const summary = document.createElement('p'); summary.textContent = `${timedOut ? '시간 초과!' : '오답!'} 정답: ${correct}`; fb.append(summary);
+  if (q.type !== 'ox' && /_{3,}/.test(q.eng || '')) {
+    const sentence = document.createElement('p'); sentence.textContent = '정답 문장: ' + q.eng.replace(/_{3,}/, correct); fb.append(sentence);
+  } else if (q.type === 'ox') {
+    const explanations = {
+      g1_l1_ox_1: 'My uncle은 3인칭 단수이므로 is가 알맞아요.',
+      g1_l1_ox_2: 'They are good at soccer. · 주어가 They이면 be동사 are를 써요.',
+      g1_l1_ox_3: "She doesn't eat breakfast. · doesn't 뒤에는 동사원형을 써요.",
+    };
+    const reason = document.createElement('p');
+    reason.textContent = explanations[q.id] || (correct === 'O' ? '어법에 맞는 문장이에요.' : '어법상 틀린 문장이에요.');
+    fb.append(reason);
+  }
+  if (q.kor) { const meaning = document.createElement('p'); meaning.textContent = q.kor; fb.append(meaning); }
+  const next = document.createElement('button'); next.type = 'button'; next.textContent = '계속하기';
+  next.addEventListener('click', () => { next.disabled = true; continueAction(); }, {once:true}); fb.append(next); next.focus();
+}
+
 async function handleAnswer(chosen, correct, clickedBtn) {
   if (GS.phase !== 2) return;
   cancelAnimationFrame(qTimer); qTimer = null;
@@ -1690,12 +1712,14 @@ async function handleAnswer(chosen, correct, clickedBtn) {
     fb.textContent = isCorrect ? '✅ 정답!' : ('❌ 오답 — 정답: ' + correct);
     fb.className = 'qpop-fb ' + (isCorrect ? 'ok' : 'ng');
     if (isCorrect) playSfx('correct'); else playSfx('wrong');
-    setTimeout(() => practiceFinish(isCorrect), isCorrect ? 800 : 1500);
+    if (!isCorrect && !classroomOn()) showSoloWrongFeedback(correct, () => practiceFinish(false));
+    else setTimeout(() => practiceFinish(isCorrect), isCorrect ? 800 : 1500);
     return;
   }
   fb.textContent = (isCorrect ? (GS._ansFrac >= 0.55 ? '⚡ 빠른 정답! 크리티컬!' : '✅ 정답! 공격!') : '❌ 오답! 피격!')+(result?' · 경기 '+classroomScore+'점':'');
   fb.className = 'qpop-fb ' + (isCorrect ? 'ok' : 'ng');
-  setTimeout(() => finishQuestion(isCorrect), isCorrect ? 650 : 950);
+  if (!isCorrect && !classroomOn()) showSoloWrongFeedback(correct, () => finishQuestion(false));
+  else setTimeout(() => finishQuestion(isCorrect), isCorrect ? 650 : 950);
 }
 
 async function timeExpired(correct) {
@@ -1714,7 +1738,8 @@ async function timeExpired(correct) {
   fb.textContent = '⏰ 시간 초과! 피격!';
   fb.className = 'qpop-fb ng';
   wrongLog.push({ eng: GS.currentQ.eng, ans: correct, wrong: '(시간초과)', type: GS.currentQ.type, kor: GS.currentQ.kor });
-  setTimeout(() => finishQuestion(false), 950);
+  if (!classroomOn()) showSoloWrongFeedback(correct, () => finishQuestion(false), true);
+  else setTimeout(() => finishQuestion(false), 950);
 }
 
 function finishQuestion(isCorrect) {

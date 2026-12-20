@@ -735,3 +735,64 @@ body:has(#app .student-play) #app {
     transition: none;
   }
 }
+
+/* Shared arena: readable neutral choices with explicit answer states. */
+#app .arena-game .arena-projection {
+  background: #fff;
+  border: 1px solid #d5deea;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px #061b2226;
+}
+#app .arena-game .arena-answers .answer-button {
+  color: #192f4b;
+  background: #fff;
+  border: 2px solid #b9c9dc;
+  box-shadow: 0 3px 0 #9aadc1;
+  text-shadow: none;
+}
+#app .arena-game .arena-answers .answer-key {
+  color: #294968;
+  background: #eaf0f7;
+  border-color: #b4c5d8;
+  text-shadow: none;
+}
+#app .arena-game .arena-answers .answer-button:hover:not(:disabled),
+#app .arena-game .arena-answers .answer-button:focus-visible,
+#app .arena-game .arena-answers .answer-button.selected {
+  color: #102c4b;
+  background: #e8f0ff;
+  border-color: #3d67ae;
+  filter: none;
+  transform: none;
+  box-shadow: 0 0 0 3px #f4c95d;
+}
+#app .arena-game .arena-answers .answer-button.correct {
+  color: #0b5136;
+  background: #d5f4e5;
+  border-color: #168258;
+  filter: none;
+  box-shadow: 0 0 0 2px #168258;
+}
+#app .arena-game .arena-answers .answer-button.wrong {
+  color: #842326;
+  background: #ffe3e3;
+  border-color: #bf4545;
+  filter: none;
+  box-shadow: 0 0 0 2px #bf4545;
+}
+#app .arena-game .arena-answers .answer-button:disabled:not(.correct):not(.wrong):not(.selected) {
+  filter: none;
+  opacity: .8;
+}
+@media (max-height: 600px) and (max-width: 820px) {
+  #app .arena-game .arena-scoreboard { min-height: 48px; padding: 5px 10px; }
+  #app .arena-game .arena-floor { min-height: calc(100svh - 48px); padding: 48px 10px 12px; gap: 8px; }
+  #app .arena-game .arena-question-console { gap: 8px; }
+  #app .arena-game .arena-projection { min-height: 105px; padding: 12px 16px; aspect-ratio: auto; }
+  #app .arena-game .arena-projection .question-console-top { margin-bottom: 5px; }
+  #app .arena-game .arena-projection .question-kor { margin-bottom: 5px; font-size: 13px; line-height: 1.3; }
+  #app .arena-game .arena-projection .question-eng { font-size: clamp(20px, 4vw, 27px); line-height: 1.2; }
+  #app .arena-game .arena-answers { gap: 7px; }
+  #app .arena-game .arena-answers .answer-button { min-height: 52px; padding: 8px 10px; font-size: 17px; }
+  #app .arena-game .arena-ranking > summary { min-height: 44px; }
+}

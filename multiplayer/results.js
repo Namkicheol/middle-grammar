@@ -65,6 +65,20 @@ async function playFanfare() {
   };
   [[392, 0, .26], [523.25, .32, .16], [659.25, .51, .17]].forEach(([f, t, d]) => brass(f, t, d));
   [261.63, 523.25, 659.25, 783.99, 1046.5].forEach((f) => brass(f, .76, 1.38, .28));
+  // A brief high chime separates the champion reveal from ordinary game sounds.
+  [1046.5, 1318.5, 1568].forEach((frequency, index) => {
+    const bell = context.createOscillator();
+    const envelope = context.createGain();
+    const at = start + .92 + index * .1;
+    bell.type = "sine";
+    bell.frequency.value = frequency;
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(.12, at + .02);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + .8);
+    bell.connect(envelope).connect(bus);
+    bell.start(at);
+    bell.stop(at + .82);
+  });
   const noise = context.createBuffer(1, Math.ceil(context.sampleRate * .25), context.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -82,6 +96,11 @@ async function playFanfare() {
   });
   window.setTimeout(() => { bus.disconnect(); limiter.disconnect(); }, 2600);
   return true;
+}
+
+export async function playWinnerFanfare() {
+  if (!await unlockAudio()) return false;
+  return playFanfare();
 }
 
 function syncSoundControls(root) {
@@ -112,7 +131,6 @@ export function initResultPresentation() {
     if (replay) {
       await unlockAudio();
       if (await playFanfare()) {
-        replay.hidden = true;
         const key = replay.closest("[data-results-stage]")?.dataset.resultStorageKey;
         if (key) sessionStorage.setItem(key, "1");
       }
@@ -136,15 +154,12 @@ export async function updateResultPresentation(root, roomIdentity) {
   const replay = stage.querySelector("[data-results-fanfare]");
   const key = roomKey(roomIdentity);
   stage.dataset.resultStorageKey = key;
-  if (muted() || sessionStorage.getItem(key) === "1") {
-    if (replay) replay.hidden = true;
-    return;
-  }
-  if (replay) replay.hidden = true;
+  if (replay) replay.hidden = false;
+  if (stage.dataset.hasWinners === "0" || muted() || sessionStorage.getItem(key) === "1") return;
   window.setTimeout(async () => {
     if (!stage.isConnected || muted() || sessionStorage.getItem(key) === "1") return;
     const played = gestureReady && await playFanfare();
     if (played) sessionStorage.setItem(key, "1");
-    if (replay) replay.hidden = Boolean(played);
+
   }, reducedMotion ? 0 : 800);
 }

@@ -138,6 +138,7 @@ body{background:#0c2f5c;color:#fff;font-family:ui-rounded,'SF Pro Rounded','Aria
 <script>
 'use strict';
 const classroomMode=!!window.ClassroomMatch?.enabled;
+if(classroomMode)document.documentElement.dataset.classroomLaunch='1';
 const SIZE=8, PLAY_PHASE_SECONDS=15, CHALLENGE_SECONDS=10, FREE_RESCUES=2, EMERGENCY_RESCUE_PENALTY=300;
 const COLORS=[['#0891b2','#67e8f9'],['#2563eb','#93c5fd'],['#7c3aed','#c4b5fd'],['#db2777','#f9a8d4'],['#ea580c','#fdba74'],['#059669','#6ee7b7'],['#ca8a04','#fde047']];
 const SHAPES=[
@@ -336,7 +337,7 @@ function checkMoves(){
 }
 
 function reconcilePlayClock(now=performance.now()){
-  if(classroomMode){remainingMs=Math.max(0,ClassroomMatch.remainingMs());remaining=Math.ceil(remainingMs/1000);return}
+  if(classroomMode){remainingMs=Math.max(0,ClassroomMatch.remainingMs());phaseRemainingMs=Math.max(0,phaseDeadline-now);remaining=Math.ceil(remainingMs/1000);phaseRemaining=Math.ceil(phaseRemainingMs/1000);return}
   remainingMs=Math.max(0,playDeadline-now);phaseRemainingMs=Math.max(0,phaseDeadline-now);
   remaining=Math.ceil(remainingMs/1000);phaseRemaining=Math.ceil(phaseRemainingMs/1000);
 }

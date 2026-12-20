@@ -203,3 +203,54 @@ body.entry-mode .teacher-auth-gate .teacher-student-link{
   body.entry-mode:has(.entry-screen) .site-header .brand .product-beta-badge{display:none}
   .teacher-materials{grid-template-columns:1fr}
 }
+
+/* Keep both classroom entry choices visible on short landscape screens. */
+@media (max-height: 600px) and (max-width: 820px) {
+  body.entry-mode:has(.entry-screen) .site-header { padding-top: 8px; padding-bottom: 8px; }
+  body.entry-mode:has(.entry-screen) #app { padding: 10px 0; min-height: 0; }
+  .entry-screen { grid-template-columns: 1fr; gap: 8px; }
+  .entry-copy:after { display: none; }
+  .entry-copy h1 { font-size: 25px; line-height: 1.1; }
+  .entry-copy h1 br { display: none; }
+  .entry-kicker { margin-bottom: 4px; }
+  .entry-copy .lead { margin: 5px 0; font-size: 13px; line-height: 1.35; }
+  .entry-actions { padding: 10px; gap: 8px; }
+  .entry-primary, .entry-secondary { min-height: 52px; padding: 8px 14px; }
+  .entry-primary small, .entry-secondary small { margin-bottom: 2px; }
+  .entry-primary strong, .entry-secondary strong { font-size: 17px; }
+  .entry-creator-link { grid-column: 1; }
+}
+
+/* Shared arena choices use neutral surfaces until an answer is marked. */
+#app .arena-game .arena-projection{background:#fff;border:1px solid #d5deea;border-radius:14px;box-shadow:0 5px 18px #061b2226}
+#app .arena-game .arena-answers .answer-button:not(.correct):not(.wrong){color:#192f4b;background:#fff;border:2px solid #b9c9dc;border-radius:10px;box-shadow:0 3px 0 #9aadc1;text-shadow:none}
+#app .arena-game .arena-answers .answer-button:not(.correct):not(.wrong):hover:not(:disabled),
+#app .arena-game .arena-answers .answer-button:not(.correct):not(.wrong):focus-visible,
+#app .arena-game .arena-answers .answer-button.selected:not(.correct):not(.wrong){color:#102c4b;background:#e8f0ff;border-color:#3d67ae;filter:none;transform:none;box-shadow:0 0 0 3px #f4c95d}
+#app .arena-game .arena-answers .answer-button.correct{color:#0b5136;background:#d5f4e5;border-color:#168258;filter:none;box-shadow:0 0 0 2px #168258}
+#app .arena-game .arena-answers .answer-button.wrong{color:#842326;background:#ffe3e3;border-color:#bf4545;filter:none;box-shadow:0 0 0 2px #bf4545}
+@media (max-height:600px) and (max-width:820px){
+  .teacher-game-picker .game-cover-grid{margin-top:12px;gap:10px}
+  .teacher-game-picker .game-cover{gap:4px;padding-bottom:10px}
+  .teacher-game-picker .game-cover img{height:88px;aspect-ratio:auto;object-fit:cover}
+  .teacher-game-picker .game-cover strong{font-size:15px}
+  .teacher-game-picker .game-cover small{font-size:12px;line-height:1.3}
+  .teacher-game-picker .game-cover-tag{margin-top:4px}
+  .teacher-game-picker .game-cover-coming-soon{min-height:180px}
+}
+.teacher-game-picker .game-cover:focus-visible{outline:3px solid #225ce7;outline-offset:3px}
+/* Space answer labels must remain inside their touch targets at narrow widths. */
+#app .space-answers .answer-button{display:flex;align-items:center;gap:10px;height:auto;min-height:48px;text-align:left;line-height:1.25}
+#app .space-answers .answer-key{flex:0 0 auto}
+@media (max-width:680px){
+  #app .space-hero{min-height:0;padding:12px 20px}
+  #app .space-hero-copy h1{font-size:20px}
+  #app .space-hero-copy p:last-child{font-size:12px}
+  #app .space-stage{padding-top:12px}
+}
+@media (max-height:600px) and (max-width:820px){
+  #app .space-hero{min-height:0;padding:8px 16px}
+  #app .space-hero-copy h1{font-size:18px}
+  #app .space-hero-copy p:last-child{margin-top:4px;font-size:12px}
+  #app .space-stage{padding-top:8px}
+}

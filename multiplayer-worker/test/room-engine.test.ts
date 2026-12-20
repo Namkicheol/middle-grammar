@@ -650,6 +650,14 @@ describe("room engine", () => {
     ]);
     expect(view.leaderboard.every((entry) => !("playerId" in entry))).toBe(true);
 
+    // After the game only, authenticated participants can see all winners.
+    const finished = { ...state, status: "finished" as const, finishedAt: 10_000 };
+    const finalView = publicRoomState(finished, "player-5");
+    expect(finalView.leaderboard.map((entry) => entry.rank)).toEqual([1, 2, 3, 4, 5]);
+    expect(finalView.leaderboard[0]).toEqual({ rank: 1, nickname: "학생1", score: 500, isSelf: false });
+    expect(finalView.leaderboard.every((entry) => !("playerId" in entry) && !("accuracy" in entry) && !("averageResponseTimeMs" in entry))).toBe(true);
+    expect(publicRoomState(finished).leaderboard).toEqual([]);
+
     const lobbyView = publicRoomState(state);
     expect(lobbyView.leaderboard).toHaveLength(5);
     expect(lobbyView.leaderboard[0]).toEqual({

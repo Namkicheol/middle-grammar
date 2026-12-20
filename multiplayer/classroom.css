@@ -37,3 +37,15 @@ body:has(.classroom-host) > .status-message { position:fixed; z-index:20; top:10
 .blast-rivals li b, .blast-rivals li strong { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .blast-rivals li b { color:#277260; }
 .blast-rivals li.blast-rivals-empty { padding-inline:0; border:0; background:none; color:#4e665f; }
+
+.classroom-frame-wrap{position:relative}
+.classroom-connection[hidden]{display:none}
+.classroom-connection{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:#0b1e2be8;color:#f7fafc}
+.classroom-connection-card{width:min(100%,420px);padding:20px;border:1px solid #88b4c8;border-radius:12px;background:#142b3a;text-align:center;box-shadow:0 12px 26px #06131b66}
+.classroom-connection-card strong{display:block;font-size:1.2rem;line-height:1.4}
+.classroom-connection-card p{margin:10px 0;font-size:.9rem;line-height:1.5}
+.classroom-connection-card button{width:100%;min-height:44px;border:1px solid #a5d8e5;border-radius:8px;background:#2b667e;color:#fff;font-weight:800}
+.classroom-connection-card button[hidden]{display:none}
+.classroom-connection-card button:focus-visible,.classroom-ranks summary:focus-visible{outline:3px solid #ffc94d;outline-offset:2px}
+.classroom-ranks summary{min-height:44px}
+body:has(.classroom-connection:not([hidden])) > .status-message { display:none; }

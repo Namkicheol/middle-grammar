@@ -260,6 +260,7 @@ const RETIRED_GAME_MODES = [
 const CLASSROOM_GAME_MODES = new Set(["boss_battle", "bubble_battle", "tower_race", "rangers_siege", "whack_race", "sentence_blast"]);
 let classroomHost = null;
 let kartFrame = null;
+let displayedResultIdentity = "";
 let kartMovePending = false;
 
 const app = document.querySelector("#app");
@@ -275,6 +276,7 @@ const state = {
   view: "role",
   role: null,
   roomCode: sanitizeCode(initialParams.get("room") || ""),
+  joinNickname: "",
   room: null,
   roomConfig: null,
   report: null,
@@ -429,6 +431,7 @@ function setConnection(name) {
   connectionBadge.dataset.state = name;
   connectionBadge.textContent = labels[name] || "연결 확인";
   state.connectionState = name;
+  if (kartFrame?.contentWindow) kartFrame.contentWindow.postMessage({ type: "grammar-kart-connection", connected: name === "connected" }, kartSiteOrigin());
 }
 
 function parseRoom(payload) {
@@ -634,7 +637,9 @@ function currentPlayer(room = state.room) {
 }
 
 function sortedPlayers(room = state.room) {
-  return [...roomPlayers(room)].sort((a, b) => {
+  const players = [...roomPlayers(room)];
+  if (players.every((player) => Number(player?.rank) > 0)) return players.sort((a, b) => Number(a.rank) - Number(b.rank));
+  return players.sort((a, b) => {
     if (roomMode(room) === "grammar_kart") {
       const first = a.kart || {}, second = b.kart || {};
       if (first.finishedAt && second.finishedAt) return first.finishedAt - second.finishedAt;
@@ -1050,6 +1055,7 @@ function applyTeacherDraft() {
 
 function connectLiveRoom() {
   resetConnection();
+  if (state.room && roomStatus() === "finished") return;
   state.socket = createRoomSocket({
     getUrl: async () => {
       const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -1074,8 +1080,10 @@ function connectLiveRoom() {
     },
     onMessage: handleSocketMessage,
     onStatus: ({ name, attempt, maxReconnects, reason }) => {
+      if (state.room && roomStatus() === "finished") return;
       setConnection(name);
       classroomHost?.connectionChanged(name === "connected");
+      classroomHost?.setConnectionState(name);
       if (["reconnecting", "closed", "exhausted", "rejected"].includes(name)) {
         if (escapeModeActive()) {
           state.escapeAmbientBlocked = true;
@@ -1099,11 +1107,11 @@ function connectLiveRoom() {
       } else if (name === "connected") {
         if (statusRegion.textContent.includes("연결")) setStatus();
       } else if (name === "exhausted") {
-        setStatus("서버와 연결이 끊겼어요. 페이지를 새로고침해 주세요.", "error");
+        setStatus("서버와 연결이 끊겼어요. 다시 연결 버튼을 눌러 주세요.", "error");
       } else if (name === "rejected") {
         setStatus(reason || "재접속 시간이 지났어요. 선생님께 알려 주세요.", "error");
       }
-      if (["exhausted", "rejected"].includes(name)) render();
+      if (["exhausted", "rejected"].includes(name) || (kartFrame && ["connecting", "reconnecting", "connected"].includes(name))) render();
     },
   });
 }
@@ -1276,11 +1284,15 @@ function handleSocketMessage(message) {
       kartFrame?.contentWindow?.postMessage({ type: "grammar-kart-error", message: friendlyError(error) }, kartSiteOrigin());
     }
   }
+  if (state.room && roomStatus() === "finished") {
+    resetConnection();
+    if (statusRegion.textContent.includes("연결")) setStatus("게임 종료", "success");
+  }
   render();
 }
 
 function reconnectPanel() {
-  if (!state.room || !["exhausted", "rejected"].includes(state.connectionState)) return "";
+  if (!state.room || roomStatus() === "finished" || !["exhausted", "rejected"].includes(state.connectionState)) return "";
   const rejected = state.connectionState === "rejected";
   return `<div class="reconnect-panel" role="alert">
     <span>${rejected ? "재접속 시간이 끝났어요. 선생님께 알려 주세요." : "연결이 끊겼어요."}</span>
@@ -1293,7 +1305,7 @@ function roleChooser() {
     <section class="screen entry-screen" aria-labelledby="welcome-title">
       <div class="entry-copy">
         <p class="entry-kicker">실시간 교실 게임 <span class="product-beta-badge" aria-label="베타 버전">β BETA</span></p>
-        <h1 id="welcome-title">수업이 시작되면,<br><span>경기가 된다.</span></h1>
+        <h1 id="welcome-title">수업이 시작되면, <br><span>경기가 된다.</span></h1>
         <p class="lead">학생은 방 번호로 바로 참가하고, 선생님은 게임방을 만들어 수업을 시작하세요.</p>
       </div>
       <div class="entry-actions">
@@ -1334,7 +1346,7 @@ function studentJoinView() {
         </div>
         <div class="field">
           <label for="nickname">별명</label>
-          <input id="nickname" name="nickname" maxlength="20" autocomplete="off" placeholder="별명" required>
+          <input id="nickname" name="nickname" maxlength="20" autocomplete="off" placeholder="별명" value="${escapeHtml(state.joinNickname)}" required>
         </div>
         <fieldset class="kart-join-choice" id="kart-join-choice" ${kartJoinMode === "grammar_kart" ? "" : "hidden"}><legend>내 카트 만들기</legend><div class="kart-join-custom"><canvas id="kart-join-preview" width="180" height="180" aria-label="선택한 카트 미리보기"></canvas><div><span>디자인</span><div class="kart-join-design">${[["teal","NEON"],["red","BLAZE"],["yellow","BOLT"]].map(([id,label]) => `<button type="button" data-kart-design="${id}" aria-pressed="${kartJoinDesign === id}">${label}</button>`).join("")}</div><span>색상</span><div class="kart-join-colors">${Object.keys(kartPaint).map(id => `<button type="button" data-kart-color="${id}" aria-label="${id}" aria-pressed="${kartJoinColor === id}" style="--kart-paint:${kartPaint[id]}"></button>`).join("")}</div></div></div><p>디자인과 색상은 외형만 바뀌며 속도는 같아요.</p></fieldset>
         <button class="primary-button" type="submit" ${state.busy ? "disabled" : ""}>${state.busy ? "들어가는 중…" : "게임방 참가하기"}</button>
@@ -1556,6 +1568,7 @@ function studentLobbyView() {
         <h1 id="lobby-title">선생님을 기다리는 중</h1>
         <p class="room-code" aria-label="방 번호 ${escapeHtml(state.roomCode)}">${escapeHtml(state.roomCode)}</p>
         <p class="lead">참가 완료! 선생님이 시작하면 문제가 바로 나타나요.</p>
+        ${CLASSROOM_GAME_MODES.has(roomMode()) ? `<p class="muted">교실 순위는 문법 정답 100점과 연속 정답 보너스로 정해져요. 게임 안의 점수와는 별도예요.</p>` : ""}
         <div class="room-meta" style="justify-content:center">
           <span class="tag live">● ${players.length || Number(state.room?.participantCount || 1)}명 참가</span>
           ${teamBadgeHtml()}
@@ -1585,6 +1598,7 @@ function teacherLobbyView() {
           <p class="eyebrow">JOIN CODE</p>
           <h2 id="teacher-lobby-title">방 번호</h2>
           <p class="room-code" aria-label="방 번호 ${escapeHtml(state.roomCode)}">${escapeHtml(state.roomCode)}</p>
+          <button class="secondary-button" type="button" data-action="copy-room-link">학생 입장 링크 복사</button>
           <div class="section-title"><h3>참가 학생</h3><span class="tag live">${players.length}명 준비</span></div>
           <div class="player-cloud">${playerChips(players)}</div>
           <button class="primary-button" type="button" data-action="start-room" ${state.busy || players.length === 0 ? "disabled" : ""}>${players.length === 0 ? "학생을 기다리는 중" : `${escapeHtml(modeLabel())} 시작`}</button>
@@ -1612,7 +1626,7 @@ function leaderboardHtml(players, { studentView = false } = {}) {
     return `<li class="rank-row ${isMe ? "me" : ""}">
       <span class="rank-number">${rank}</span>
       <span class="rank-name">${escapeHtml(playerName(player))}${isMe ? " (나)" : ""}</span>
-      <span class="rank-score">${roomMode() === "space_raiders" ? `${playerEnergy(player).toLocaleString()}⚡${Number(player?.spaceShield ?? player?.space_shield ?? 0) ? ` · 🛡${Number(player.spaceShield ?? player.space_shield)}` : ""}` : `${playerScore(player).toLocaleString()}점`}</span>
+      <span class="rank-score">${roomMode() === "grammar_kart" ? escapeHtml(resultMetric(player)) : roomMode() === "space_raiders" ? `${playerEnergy(player).toLocaleString()}⚡${Number(player?.spaceShield ?? player?.space_shield ?? 0) ? ` · 🛡${Number(player.spaceShield ?? player.space_shield)}` : ""}` : `${playerScore(player).toLocaleString()}점`}</span>
     </li>`;
   }).join("")}</ol>`;
 }
@@ -1957,9 +1971,10 @@ function renderClassroomGame() {
   const mode = roomMode();
   if (!classroomHost || classroomHost.mode !== mode) {
     classroomHost?.destroy();
-    classroomHost = new ClassroomHost({ mount: app, mode, submitAnswer: submitClassroomAnswer });
+    classroomHost = new ClassroomHost({ mount: app, mode, submitAnswer: submitClassroomAnswer, retryConnection, leaveRoom });
   }
   const me = currentPlayer() || {};
+  classroomHost.setConnectionState(state.connectionState);
   classroomHost.update({ question: currentQuestion(), deadlineAt: classroomDeadlineAt(), score: playerScore(me), rank: playerRank(me), leaderboard: sortedPlayers(), connected: state.connectionState === "connected", lastAnswer: me.lastAnswer || me.last_answer });
 }
 
@@ -1970,10 +1985,19 @@ function sendKartState() {
 
 function renderKartStudent() {
   if (!kartFrame || !app.contains(kartFrame)) {
-    app.innerHTML = `${reconnectPanel()}<section class="kart-student-shell"><iframe id="kart-race-frame" title="Grammar Grand Prix 교실 레이스" src="${kartAssetUrl("multi.html")}?parentOrigin=${encodeURIComponent(location.origin)}"></iframe></section>`;
+    app.innerHTML = `<section class="kart-student-shell"><iframe id="kart-race-frame" title="Grammar Grand Prix 교실 레이스" src="${kartAssetUrl("multi.html")}?parentOrigin=${encodeURIComponent(location.origin)}"></iframe></section>`;
     kartFrame = app.querySelector("#kart-race-frame");
     kartMovePending = false;
   }
+  let notice = app.querySelector("#kart-connection-notice");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "kart-connection-notice";
+    app.prepend(notice);
+  }
+  notice.innerHTML = reconnectPanel() || (["connecting", "reconnecting"].includes(state.connectionState) ? '<div class="reconnect-panel" role="status"><span>서버에 다시 연결하고 있어요…</span></div>' : "");
+  notice.querySelector('[data-action="retry-connection"]')?.addEventListener("click", retryConnection);
+  notice.querySelector('[data-action="leave-room"]')?.addEventListener("click", leaveRoom);
   sendKartState();
 }
 
@@ -1982,6 +2006,7 @@ window.addEventListener("message", (event) => {
   const message = event.data || {};
   if (message.type === "grammar-kart-ready") {
     kartFrame.contentWindow.postMessage({ type: "grammar-kart-init", room: state.room, playerId: state.playerId }, kartSiteOrigin());
+    kartFrame.contentWindow.postMessage({ type: "grammar-kart-connection", connected: state.connectionState === "connected" }, kartSiteOrigin());
     kartFrame.contentWindow.postMessage({ type: "grammar-kart-mute", muted: gameAudio.muted() }, kartSiteOrigin());
     return;
   }
@@ -2178,7 +2203,7 @@ function teacherLiveView() {
           <div class="mini-stat"><span>남은 시간</span><strong id="game-timer">${formatTime(remainingSeconds())}</strong></div>
         </div>
         ${roomMode() === "treasure_heist" ? treasureEventCardHtml() : roomMode() === "space_raiders" ? spaceTeacherEventHtml() : ""}
-        <div class="section-title"><h2 id="live-title">개인 순위 · ${roomMode() === "space_raiders" ? "에너지" : "점수"}</h2><span class="tag live">● LIVE</span></div>
+        <div class="section-title"><h2 id="live-title">개인 순위 · ${escapeHtml(resultMetricLabel())}</h2><span class="tag live">● LIVE</span></div>
         <button class="danger-button" style="margin:12px 0 18px" type="button" data-action="finish-room" ${state.busy ? "disabled" : ""}>게임 종료</button>
         ${leaderboardHtml(players)}
         ${isTeamMode() ? `<div class="leaderboard-divider"></div><div class="section-title"><h2>팀 순위 · 합산 점수</h2><span class="tag team-badge">🛡️ 팀전</span></div>${teamLeaderboardHtml()}` : ""}
@@ -2217,12 +2242,12 @@ function teacherKartLiveView() {
     const color = kartPaint[group[0].player.kart?.color] || kartPaint.cyan;
     return `<span class="kart-marker ${group.some(({ player }) => player.kart?.finishedAt) ? "finished" : ""}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--kart-marker:${color}" title="${escapeHtml(names)} · ${Math.round(Number(group[0].player.kart?.distance || 0))}m">${group.length > 1 ? `${group.length}명` : group[0].rank}</span>`;
   }).join("");
-  const rows = players.map((player, index) => `<li><b>${index + 1}위</b><span>${escapeHtml(playerName(player))}</span><strong>${player.kart?.finishedAt ? formatTime((Number(player.kart.finishedAt) - Number(state.room?.startedAt || 0)) / 1000) : `${Math.round(Number(player.kart?.distance || 0))}m`}</strong><small>정답 ${playerCorrect(player)}/${playerAnswered(player)}</small></li>`).join("");
+  const rows = players.map((player, index) => `<li><b>${Number(player.rank) > 0 ? `${Number(player.rank)}위` : "-"}</b><span>${escapeHtml(playerName(player))}</span><strong>${player.kart?.finishedAt ? formatTime((Number(player.kart.finishedAt) - Number(state.room?.startedAt || 0)) / 1000) : `${Math.round(Number(player.kart?.distance || 0))}m`}</strong><small>정답 ${playerCorrect(player)}/${playerAnswered(player)}</small></li>`).join("");
   const ended = roomStatus() === "finished";
   return `<section class="screen kart-teacher" aria-labelledby="kart-live-title">
     <div class="panel-header"><div><p class="eyebrow">GRAMMAR GRAND PRIX · ${ended ? "RESULT" : "LIVE"}</p><h1 id="kart-live-title">${ended ? "교실 레이스 결과" : "교실 레이스 트랙"}</h1><p>${players.length}명 레이싱${ended ? " · 경기 종료" : ` · 남은 시간 <strong id="game-timer">${formatTime(remainingSeconds())}</strong>`}</p></div>${ended ? "" : `<button class="danger-button" type="button" data-action="finish-room" ${state.busy ? "disabled" : ""}>게임 종료</button>`}</div>
     <div class="kart-teacher-grid"><div class="kart-teacher-track"><div class="kart-oval"><div class="kart-infield"><span>NEON CIRCUIT</span><b>🏁</b><small>${laps}랩 · ${total.toLocaleString()} m</small></div>${markers}</div><div class="kart-track-key">숫자 = 현재 순위 · 위치 = 전체 트랙 진행률</div></div>
-    <div class="kart-teacher-board"><h2>🏆 실시간 순위</h2><ol>${rows}</ol></div></div>
+    <div class="kart-teacher-board"><h2>🏆 ${ended ? "최종 순위" : "실시간 순위"}</h2><ol>${rows}</ol></div></div>
   </section>`;
 }
 
@@ -2276,6 +2301,19 @@ function serverRankedEntries(entries = []) {
     .sort((a, b) => Number(a.rank) - Number(b.rank));
 }
 
+function resultMetric(entry) {
+  if (roomMode() === "grammar_kart") {
+    const kart = entry.kart || {};
+    return kart.finishedAt ? `${formatTime((Number(kart.finishedAt) - Number(state.room?.startedAt || 0)) / 1000)} 완주` : `${Math.round(Number(kart.distance || 0)).toLocaleString()}m`;
+  }
+  if (roomMode() === "space_raiders") return `${playerEnergy(entry).toLocaleString()} 에너지`;
+  return `${playerScore(entry).toLocaleString()}점`;
+}
+
+function resultMetricLabel() {
+  return roomMode() === "grammar_kart" ? "주행 기록" : roomMode() === "space_raiders" ? "에너지" : "교실 정답 점수";
+}
+
 function resultPodiumHtml(entries, { team = false, escape = false } = {}) {
   const ranked = serverRankedEntries(entries).filter((entry) => Number(entry.rank) <= 3);
   if (!ranked.length) {
@@ -2291,11 +2329,11 @@ function resultPodiumHtml(entries, { team = false, escape = false } = {}) {
         const name = team ? `${Number(entry.teamNumber) || rank}팀` : playerName(entry);
         const detail = escape
           ? (record?.escapedAt ? escapeTimeLabel(record) : `${Number(record?.roomsCleared || 0)}/3개 방`)
-          : `${Number(entry.score || 0).toLocaleString()}점`;
+          : (team ? `${Number(entry.score || 0).toLocaleString()}점` : resultMetric(entry));
         return `<div class="results-podium-person"><strong title="${escapeHtml(name)}">${escapeHtml(name)}</strong><span>${escapeHtml(detail)}</span></div>`;
       }).join("");
       return `<li class="results-podium-place results-podium-place-${rank}" data-result-reveal data-rank="${rank}">
-        <div class="results-podium-emblem">${rank === 1 ? crown : medal(rank)}</div>
+        <div class="results-podium-emblem">${rank === 1 ? `<object class="results-winner-trophy" data="./assets/arena-v1/winner-trophy-v2.webp" type="image/webp" aria-label="우승 트로피">${crown}</object>` : medal(rank)}</div>
         <span class="results-podium-rank">${rank}위${tied.length > 1 ? ` · 공동 ${tied.length}명` : ""}</span>
         <div class="results-podium-people">${people}</div>
         <div class="results-podium-block" aria-hidden="true"><span>${rank}</span></div>
@@ -2307,23 +2345,18 @@ function resultPodiumHtml(entries, { team = false, escape = false } = {}) {
 function resultStageHtml(entries, options = {}) {
   const retention = state.room?.studentRecordRetention || state.report?.room?.studentRecordRetention;
   const notice = retention === "session" ? `<p class="results-retention-note">닉네임과 이번 게임 기록은 종료 30분 후 서버에서 삭제돼요. 다시 보려면 그 전에 확인해 주세요.</p>` : "";
-  return `<section class="results-stage" data-results-stage aria-label="최종 시상대">
+  return `<section class="results-stage" data-results-stage data-has-winners="${serverRankedEntries(entries).length ? "1" : "0"}" aria-label="최종 시상대">
     <div class="results-confetti" aria-hidden="true">${Array.from({ length: 12 }, (_, index) => `<i style="--x:${4 + index * 8.1}%;--delay:${index * 45}ms;--drift:${(index - 6) * 5}px"></i>`).join("")}</div>
     <div class="results-stage-toolbar">
-      <div><p class="eyebrow">FINAL RESULTS</p><h2>${options.team ? "오늘의 챔피언 팀" : "오늘의 챔피언"}</h2></div>
+      <div><p class="eyebrow">FINAL RESULTS</p><h2 tabindex="-1">${escapeHtml(modeLabel())} ${options.team ? "챔피언 팀" : "챔피언"}</h2><p>${escapeHtml(options.escape ? "탈출 기록" : options.team ? "팀 합산 점수" : resultMetricLabel())}</p>${CLASSROOM_GAME_MODES.has(roomMode()) ? `<p>문법 정답 100점 + 연속 정답 보너스 · 게임 점수와 별도</p>` : ""}</div>
       <button class="results-sound-toggle" type="button" data-results-sound-toggle aria-pressed="false">소리 켜짐</button>
     </div>
     ${resultPodiumHtml(entries, options)}
-    <button class="results-fanfare-replay" type="button" data-results-fanfare hidden>팡파르 다시 듣기</button>
+    ${serverRankedEntries(entries).length ? `<button class="results-fanfare-replay" type="button" data-results-fanfare>팡파르 다시 듣기</button>` : ""}
   </section>${notice}`;
 }
 
 function studentResultView() {
-  if (roomMode() === "grammar_kart") {
-    const me = currentPlayer() || {};
-    const rows = sortedPlayers().map((player, index) => `<li><b>${index + 1}위</b><span>${escapeHtml(playerName(player))}</span><strong>${player.kart?.finishedAt ? formatTime((Number(player.kart.finishedAt) - Number(state.room?.startedAt || 0)) / 1000) : `${Math.round(Number(player.kart?.distance || 0))}m`}</strong></li>`).join("");
-    return `<section class="screen kart-teacher"><div class="panel-header"><div><p class="eyebrow">RACE COMPLETE</p><h1>🏁 ${Number(me.rank) || "-"}위로 완주!</h1><p>정답 ${playerCorrect(me)}/${playerAnswered(me)} · 주행 ${Math.round(Number(me.kart?.distance || 0))}m</p></div><button class="secondary-button" type="button" data-action="back-role">다른 방 참가하기</button></div><div class="kart-teacher-board"><h2>최종 순위</h2><ol>${rows}</ol></div></section>`;
-  }
   if (roomMode() === "grammar_escape") return studentEscapeResultView();
   const me = currentPlayer() || state.room?.result || {};
   const rank = Number(me.rank) > 0 ? Number(me.rank) : "-";
@@ -2335,7 +2368,7 @@ function studentResultView() {
         <div class="result-rank" aria-label="내 순위 ${rank}위">${rank}위</div>
         <p class="eyebrow">MY RECORD</p>
         <h1 id="result-title">${escapeHtml(playerName(me))}, 수고했어요!</h1>
-        <p class="result-score">${playerScore(me).toLocaleString()}<small style="font-size:.38em">점</small></p>
+        <p class="result-score">${escapeHtml(resultMetric(me))}</p><p>${escapeHtml(resultMetricLabel())}</p>
         <p class="lead">이번 게임 기록은 선생님도 확인할 수 있어요.</p>
       </div>
       <div class="stat-grid">
@@ -2343,6 +2376,8 @@ function studentResultView() {
         <div class="stat-card"><strong>${playerCorrect(me)} / ${playerAnswered(me)}</strong><span>맞힌 문제 / 푼 문제</span></div>
         <div class="stat-card"><strong>${playerAverageMs(me) ? `${(playerAverageMs(me) / 1000).toFixed(1)}초` : "-"}</strong><span>평균 응답</span></div>
       </div>
+      <div class="section-title"><h2>최종 순위 · ${escapeHtml(resultMetricLabel())}</h2></div>
+      ${leaderboardHtml(sortedPlayers())}
       <div class="button-row">
         <button class="primary-button" type="button" data-action="back-role">다른 방 참가하기</button>
         <a class="button secondary-button" style="display:grid;place-items:center;text-decoration:none" href="${soloGameUrl()}">혼자 연습하기</a>
@@ -2380,7 +2415,6 @@ function reportRows() {
 }
 
 function teacherReportView() {
-  if (roomMode() === "grammar_kart") return teacherKartLiveView();
   if (roomMode() === "grammar_escape") return teacherEscapeReportView();
   const players = reportRows();
   const teams = state.report?.teamLeaderboard || state.report?.team_leaderboard || state.room?.teamLeaderboard || [];
@@ -2415,11 +2449,11 @@ function teacherReportView() {
         <div class="section-title"><h2>개인별 기록</h2><span class="tag">교사 전용 · 정답률 포함</span></div>
         <div class="table-wrap">
           <table class="report-table">
-            <thead><tr><th scope="col">순위</th><th scope="col">닉네임</th><th scope="col">점수</th><th scope="col">정답률</th><th scope="col">정답 수</th><th scope="col">응답 수</th><th scope="col">평균 응답</th></tr></thead>
+            <thead><tr><th scope="col">순위</th><th scope="col">닉네임</th><th scope="col">${resultMetricLabel()}</th><th scope="col">정답률</th><th scope="col">정답 수</th><th scope="col">응답 수</th><th scope="col">평균 응답</th></tr></thead>
             <tbody>${players.map((player) => `<tr>
               <td>${Number(player.rank) > 0 ? `${Number(player.rank)}위` : "-"}</td>
               <td><strong>${escapeHtml(playerName(player))}</strong></td>
-              <td>${playerScore(player).toLocaleString()}점</td>
+              <td>${escapeHtml(resultMetric(player))}</td>
               <td>${playerAccuracy(player)}%</td>
               <td>${playerCorrect(player)}개</td>
               <td>${playerAnswered(player)}개</td>
@@ -2444,7 +2478,7 @@ function teacherEscapeReportView() {
       <div class="stat-grid"><div class="stat-card"><strong>${players.length}명</strong><span>참가 학생</span></div><div class="stat-card"><strong>${escaped}명</strong><span>탈출 성공</span></div><div class="stat-card"><strong>${players.length ? Math.round((escaped / players.length) * 100) : 0}%</strong><span>탈출률</span></div></div></article>
     <article class="panel result-screen">${resultStageHtml(isTeamMode() ? teams : players, { team: isTeamMode(), escape: true })}</article>
     ${isTeamMode() && Array.isArray(teams) && teams.length ? `<article class="panel"><div class="section-title"><h2>팀별 탈출 진행</h2><span class="tag team-badge">🛡️ 공유 진행</span></div>${escapeProgressHtml(teams, { team: true })}</article>` : ""}
-    <article class="panel"><div class="section-title"><h2>개인별 탈출 기록</h2><span class="tag">교사 전용 · 전체 기록</span></div><div class="table-wrap"><table class="report-table escape-report-table"><thead><tr><th scope="col">순위</th><th scope="col">닉네임</th><th scope="col">방 진행</th><th scope="col">탈출 시간</th><th scope="col">점수</th><th scope="col">정답률</th><th scope="col">정답 수</th><th scope="col">응답 수</th></tr></thead><tbody>${players.map((player) => { const record = escapeRecord(player); return `<tr><td>${Number(player.rank) > 0 ? `${Number(player.rank)}위` : "-"}</td><td><strong>${escapeHtml(playerName(player))}</strong></td><td>${Number(record.roomsCleared || 0)}/3</td><td>${escapeTimeLabel(record)}</td><td>${playerScore(player).toLocaleString()}점</td><td>${playerAccuracy(player)}%</td><td>${playerCorrect(player)}개</td><td>${playerAnswered(player)}개</td></tr>`; }).join("") || `<tr><td colspan="8">집계된 학생 기록이 없어요.</td></tr>`}</tbody></table></div><div class="button-row"><button class="primary-button" type="button" data-action="new-room">새 게임방 만들기</button><a class="button secondary-button" style="display:grid;place-items:center;text-decoration:none" href="${soloGameUrl()}">혼자 하기 화면</a></div></article>
+    <article class="panel"><div class="section-title"><h2>개인별 탈출 기록</h2><span class="tag">교사 전용 · 전체 기록</span></div><div class="table-wrap"><table class="report-table escape-report-table"><thead><tr><th scope="col">순위</th><th scope="col">닉네임</th><th scope="col">방 진행</th><th scope="col">탈출 시간</th><th scope="col">점수</th><th scope="col">정답률</th><th scope="col">정답 수</th><th scope="col">응답 수</th></tr></thead><tbody>${players.map((player) => { const record = escapeRecord(player); return `<tr><td>${Number(player.rank) > 0 ? `${Number(player.rank)}위` : "-"}</td><td><strong>${escapeHtml(playerName(player))}</strong></td><td>${Number(record.roomsCleared || 0)}/3</td><td>${escapeTimeLabel(record)}</td><td>${escapeHtml(resultMetric(player))}</td><td>${playerAccuracy(player)}%</td><td>${playerCorrect(player)}개</td><td>${playerAnswered(player)}개</td></tr>`; }).join("") || `<tr><td colspan="8">집계된 학생 기록이 없어요.</td></tr>`}</tbody></table></div><div class="button-row"><button class="primary-button" type="button" data-action="new-room">새 게임방 만들기</button><a class="button secondary-button" style="display:grid;place-items:center;text-decoration:none" href="${soloGameUrl()}">혼자 하기 화면</a></div></article>
   </section>`;
 }
 
@@ -2536,8 +2570,15 @@ function render() {
   else escapeAudioInstance()?.stopAmbient?.();
   gameAudio.sync();
   bindEvents();
-  updateResultPresentation(app, `${state.roomCode}-${state.room?.startedAt || state.room?.finishedAt || ""}`).catch(() => {});
-  const restored = restoreFocus(savedFocus);
+  const resultIdentity = state.room && roomStatus() === "finished" ? `${state.roomCode}-${state.room?.startedAt || state.room?.finishedAt || ""}` : "";
+  const enteringResults = Boolean(resultIdentity && displayedResultIdentity !== resultIdentity);
+  displayedResultIdentity = resultIdentity;
+  updateResultPresentation(app, resultIdentity).catch(() => {});
+  if (enteringResults) {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    app.querySelector("[data-results-stage] h2")?.focus({ preventScroll: true });
+  }
+  const restored = enteringResults ? false : restoreFocus(savedFocus);
   if (savedFocus?.action === "answer" && !restored) state.needsQuestionFocus = true;
   const nextQuestionKey = questionOccurrenceKey();
   const questionChanged = Boolean(previousQuestionKey && nextQuestionKey && previousQuestionKey !== nextQuestionKey);
@@ -2565,6 +2606,12 @@ function bindEvents() {
     if (action === "choose-teacher") element.addEventListener("click", chooseTeacher);
     if (action === "back-role") element.addEventListener("click", backToRole);
     if (action === "leave-room") element.addEventListener("click", leaveRoom);
+    if (action === "copy-room-link") element.addEventListener("click", async () => {
+      const url = new URL("./", location.href);
+      url.search = new URLSearchParams({ join: "1", room: state.roomCode }).toString();
+      try { await navigator.clipboard.writeText(url.href); setStatus("학생 입장 링크를 복사했어요.", "success"); }
+      catch { setStatus("링크를 복사하지 못했어요. 학생에게 방 번호를 알려 주세요.", "error"); }
+    });
     if (action === "start-room") element.addEventListener("click", startRoom);
     if (action === "finish-room") element.addEventListener("click", finishRoom);
     if (action === "answer") element.addEventListener("click", submitAnswer);
@@ -2607,10 +2654,20 @@ function bindEvents() {
   document.querySelector("#join-form")?.addEventListener("submit", joinRoom);
   document.querySelector("#create-form")?.addEventListener("submit", createRoom);
   const codeInput = document.querySelector("#room-code");
+  codeInput?.addEventListener("paste", (event) => {
+    event.preventDefault();
+    const pasted = event.clipboardData?.getData("text") || "";
+    const start = codeInput.selectionStart ?? codeInput.value.length;
+    const end = codeInput.selectionEnd ?? start;
+    codeInput.value = sanitizeCode(codeInput.value.slice(0, start) + pasted + codeInput.value.slice(end));
+    codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   codeInput?.addEventListener("input", () => {
     codeInput.value = sanitizeCode(codeInput.value);
+    state.roomCode = codeInput.value;
     previewKartJoin(codeInput.value);
   });
+  document.querySelector("#nickname")?.addEventListener("input", (event) => { state.joinNickname = event.target.value; });
   if (codeInput?.value.length === 6 && kartJoinMode !== "grammar_kart") previewKartJoin(codeInput.value);
   else if (kartJoinMode === "grammar_kart") paintKartJoinPreview();
   app.querySelectorAll("[data-kart-design]").forEach(button => button.addEventListener("click", () => {
@@ -2986,6 +3043,8 @@ async function joinRoom(event) {
   const form = new FormData(event.currentTarget);
   const code = sanitizeCode(form.get("roomCode"));
   const nickname = String(form.get("nickname") || "").trim().replace(/\s+/g, " ");
+  state.roomCode = code;
+  state.joinNickname = nickname;
   if (code.length !== 6) {
     setStatus("방 번호 6자리를 확인해 주세요.", "error");
     document.querySelector("#room-code")?.focus();
@@ -3131,6 +3190,7 @@ async function finishRoom() {
     const payload = await roomApi.finishRoom(state.roomCode);
     state.room = setRoomFromPayload(payload);
     state.busy = false;
+    if (roomStatus() === "finished") resetConnection();
     await loadTeacherReport();
     setStatus("게임 결과를 집계했어요.", "success");
     render();

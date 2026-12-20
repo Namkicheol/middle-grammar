@@ -309,6 +309,8 @@
       ctx.restore();
       if (label) { ctx.fillStyle = '#ffffff'; ctx.font = `900 ${player ? 13 : 11}px Nunito`; ctx.textAlign = 'center'; ctx.fillText(label, x, y - 43 * size); }
     }
+    let answerGate = null;
+    let laneTarget = null;
     function draw() {
       if (document.hidden || destroyed) return;
       if (!size.w || !size.h) resize();
@@ -526,6 +528,26 @@
         if (p.y > horizon + 10 && p.y < h * .82) kart(p.x, p.y, .12 + p.scale * .98, o.color, o.name,
           false, o.design, o.kartColor, o.hit || elapsed < (o.hitUntil || 0));
       }
+      if (answerGate) {
+        const delta = Math.max(0, answerGate.at - distance);
+        const t = 1 - delta / viewDepth;
+        if (t >= 0) {
+          const centers = answerGate.lanes;
+          const nearest = centers.reduce((best, center, i) => Math.abs(lane-center) < Math.abs(lane-centers[best]) ? i : best, 0);
+          centers.forEach((center, i) => {
+            const p = roadPoint(t, center * .65);
+            const width = w * .24 * p.scale, height = Math.max(22, h * .23 * p.scale);
+            ctx.strokeStyle = i === nearest ? '#ffe183' : '#a4f0ff';
+            ctx.lineWidth = Math.max(2, 6 * p.scale);
+            ctx.strokeRect(p.x - width / 2, p.y - height, width, height);
+            ctx.fillStyle = '#102435ed'; ctx.fillRect(p.x-width/2, p.y-height, width, height * .36);
+            ctx.fillStyle = i === nearest ? '#ffe183' : '#fff';
+            ctx.font = 'bold ' + Math.max(12, Math.floor(height * .31)) + 'px system-ui';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(i+1), p.x, p.y-height*.81);
+          });
+        }
+      }
       const py = h * .88;
       const px = roadPoint(1, lane * .65).x + (elapsed < slipUntil ? Math.sin(elapsed * 22) * w * .016 : 0);
       if (Math.abs(lean) > .3 && speed > 14) {
@@ -578,6 +600,11 @@
       drawnAt = now;
       const dt = Math.min(.05, (now - previous) / 1000 || 0); previous = now; elapsed += dt;
       const oldLane = lane;
+      if (laneTarget !== null) {
+        const delta = laneTarget - lane;
+        steer = Math.sign(delta);
+        if (Math.abs(delta) < dt * 1.28) { lane = laneTarget; laneTarget = null; steer = 0; }
+      }
       lane = clamp(lane + steer * dt * 1.28 * (elapsed < slipUntil ? .45 : 1) +
         (elapsed < slipUntil ? Math.sin(elapsed * 27) * dt * .28 : 0), -.88, .88);
       lean += (steer - lean) * Math.min(1, dt * 7);
@@ -590,7 +617,7 @@
       if (offRoad && !wasOffRoad) { effects.push({ text: '노견! 감속', until: elapsed + .8, color: '#ffda9b' }); options.onEvent?.({ kind: 'offroad', distance: Math.round(distance) }); }
       wasOffRoad = offRoad;
       if (mode === 'multi') {
-        if (!finished) distance = Math.min(total, distance + speed * dt);
+        if (!finished) distance = Math.min(total, distance + speed * (offRoad ? .66 : 1) * dt);
         updateProjectiles();
         if (elapsed - progressAt > .2) { progressAt = elapsed; onProgress(getState()); }
         effects = effects.filter(fx => fx.until > elapsed);
@@ -661,7 +688,9 @@
     function start() { if (playing || finished) return; shuffle(); playing = true; previous = performance.now(); draw(); raf = requestAnimationFrame(frame); }
     function stop() { playing = false; cancelAnimationFrame(raf); }
     function destroy() { stop(); destroyed = true; observer?.disconnect(); window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVisibilityChange); }
-    function setSteer(value) { steer = clamp(value, -1, 1); }
+    function setAnswerGate(gate) { answerGate = gate; laneTarget = null; }
+    function setLaneTarget(value) { laneTarget = clamp(value, -.88, .88); }
+    function setSteer(value) { steer = clamp(value, -1, 1); if (steer) laneTarget = null; }
     function setProgress(value) { distance = clamp(Number(value) || 0, 0, total); draw(); }
     function setRemoteState(kart) {
       if (!kart) return;
@@ -698,7 +727,7 @@
         if (cue.kind === 'banana_hit' || cue.kind === 'contact') slipUntil = Math.max(slipUntil, elapsed + .9);
       }
     }
-    return { start, stop, destroy, answer, useItem, useWeapon, setSteer, setOpponents, setProgress, setRemoteState, playCue, getState, draw, get question() { return question; } };
+    return { start, stop, destroy, answer, useItem, useWeapon, setSteer, setLaneTarget, setAnswerGate, setOpponents, setProgress, setRemoteState, playCue, getState, draw, get question() { return question; } };
   }
   window.GrammarKart = { createRace: makeRace, paintPreview, paintShowcase, distance: TOTAL, course: COURSE };
 })();

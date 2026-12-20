@@ -8,3 +8,16 @@
 
 /* Keep the embedded game within the visible browser viewport in either orientation. */
 .kart-student-shell iframe { min-height: 0; height: calc(100vh - 75px); height: calc(100dvh - 75px); }
+
+/* During a race, the embedded track owns the visible viewport. The connection
+   notice overlays the paused track without replacing the iframe. */
+body:has(.kart-student-shell) { overflow:hidden; background:#071528; }
+body:has(.kart-student-shell) > .site-header,
+body:has(.kart-student-shell) > .site-footer { display:none; }
+body:has(.kart-student-shell) #app { position:relative; width:100%; min-height:0; height:100svh; margin:0; padding:0; }
+body:has(.kart-student-shell) > .status-message { position:fixed; z-index:25; top:5px; left:50%; transform:translateX(-50%); margin:0; max-width:calc(100% - 20px); }
+body:has(.kart-student-shell) .kart-student-shell { width:100%; max-width:none; height:100%; }
+body:has(.kart-student-shell) .kart-student-shell iframe { min-height:0; height:100%; }
+#kart-connection-notice:not(:empty) { position:absolute; z-index:40; top:10px; left:50%; transform:translateX(-50%); width:min(520px,calc(100% - 24px)); }
+#kart-connection-notice .reconnect-panel { margin:0; box-shadow:0 4px 20px #0005; }
+body:has(#kart-connection-notice:not(:empty)) > .status-message { display:none; }

@@ -1,3 +1,5 @@
+import { initResultPresentation, playWinnerFanfare } from "../results.js?v=20261220";
+
 const app = document.querySelector("#app");
 const API = "/api/picture-word/rooms";
 const STUDENT_SESSION = "mg_picture_word_student";
@@ -193,7 +195,13 @@ function setRoomState(next) {
       sound?.feedback("hint");
     }
   } else if (next.phase === "finished") {
-    if (sameRoom && state.phase !== "finished") sound?.feedback("complete");
+    if (sameRoom && state.phase !== "finished" && canPlayRoomFanfare(next)) {
+      const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
+      window.setTimeout(() => {
+        if (!document.hidden && mode === "room" && state?.code === next.code && state.phase === "finished" && canPlayRoomFanfare(state))
+          playWinnerFanfare().catch(() => {});
+      }, delay);
+    }
     sound?.stop();
   }
   state = next;
@@ -328,6 +336,48 @@ function letters(p, prefix = "") {
 function leaderboard(list) {
   return `<ol class="score-list">${(list || []).map((p) => `<li><span>${esc(p.rank)}위 &nbsp; ${esc(p.name)}</span><b>${esc(p.score)}점</b></li>`).join("")}</ol>`;
 }
+function canPlayRoomFanfare(room) {
+  if (!room?.leaderboard?.length) return false;
+  try {
+    const key = room.role === "teacher" ? "pw-music-main" : "pw-music-student";
+    return localStorage.getItem(key) !== "off" &&
+      localStorage.getItem("mg.multiplayer.soundMuted") !== "1" &&
+      localStorage.getItem("mg.multiplayer.resultsMuted") !== "1";
+  } catch { return false; }
+}
+function roomFinalResults(room) {
+  const list = room.leaderboard || [];
+  const groups = [1, 2, 3].map((rank) => ({ rank, players: list.filter((p) => p.rank === rank) }))
+    .filter(({ players }) => players.length > 0);
+  const own = room.me && list.find((p) => p.name === room.me.name);
+  const champion = groups.find(({ rank }) => rank === 1);
+  const runnersUp = groups.filter(({ rank }) => rank > 1);
+  const winners = champion?.players || [];
+  const runnerCards = runnersUp.map(({ rank, players }) => `
+    <li class="pw-runner pw-runner-${rank}">
+      <span>${players.length > 1 ? "공동 " : ""}${rank}위</span>
+      <strong>${players.map((p) => esc(p.name)).join(" · ")}</strong>
+      <b>${esc(players[0].score)}점</b>
+    </li>`).join("");
+  return `<section class="pw-winner-stage" aria-labelledby="pw-winner-title">
+    <h1 id="pw-winner-title">사진 속 한 단어 시상식</h1>
+    ${winners.length ? `<div class="pw-champion">
+      <img class="pw-trophy" src="../assets/arena-v1/winner-trophy-v2.webp" alt="" width="180" height="190">
+      <div class="pw-champion-record">
+        <span>${winners.length > 1 ? "공동 우승" : "1위 우승"}</span>
+        <strong>${winners.map((p) => esc(p.name)).join(" · ")}</strong>
+        <b>${esc(winners[0].score)}<small>점</small></b>
+      </div>
+    </div>` : '<p>최종 점수가 없어요.</p>'}
+    ${runnerCards ? `<ol class="pw-runners" aria-label="상위 순위">${runnerCards}</ol>` : ""}
+    <p>${own ? `내 순위 ${esc(own.rank)}위 · ${esc(own.score)}점` : "모두 수고했어요!"}</p>
+    ${canPlayRoomFanfare(room) ? button("팡파르 다시 듣기", "winner-fanfare", "ghost") : ""}
+  </section>
+  <section class="card pw-final-ranking"><h2>최종 순위</h2>${leaderboard(list)}</section>
+  ${room.solution ? `<section class="card"><h3>마지막 문제 정답</h3><div class="answer">${esc(room.solution.answer)}</div><p>${esc(room.solution.meaning)}</p></section>` : ""}
+  ${button("처음으로", "home", "ghost")}`;
+}
+
 function render() {
   if (mode === "solo") {
     renderSolo();
@@ -355,8 +405,10 @@ function render() {
       const next = waiting ? `아직 ${waiting}명이 풀고 있어요.` : "시간이 끝나면 정답을 공개해요.";
       html += `<div class="card"><h2>정답이에요! ✳</h2><p>${next}</p><b>현재 ${esc(s.me.score)}점</b></div>`;
     } else html += letters(p, p.hint || "");
+  } else if (s.phase === "finished") {
+    html += roomFinalResults(s);
   } else {
-    html += `<h1 class="section-title">${s.phase === "finished" ? "게임 끝!" : "이번 라운드 정답"}</h1><p class="sub">${s.phase === "finished" ? "모두 수고했어요. 최종 점수를 확인해요." : "네 그림의 공통 단어를 확인해요."}</p><div class="card">${s.solution ? `<div class="eyebrow">THE WORD</div><div class="answer">${esc(s.solution.answer)}</div><p>${esc(s.solution.meaning)}</p>` : ""}<h3>${s.phase === "finished" ? "최종 순위" : "현재 순위"}</h3>${leaderboard(s.leaderboard)}</div>${teacher && s.phase === "results" ? button(s.roundNumber >= s.settings.rounds ? "최종 결과 보기" : "다음 문제", "next", "orange") : ""}${s.phase === "finished" ? button("처음으로", "home", "ghost") : !teacher ? '<p class="hint-note">선생님이 다음 화면을 열 때까지 기다려 주세요.</p>' : ""}`;
+    html += `<h1 class="section-title">이번 라운드 정답</h1><p class="sub">네 그림의 공통 단어를 확인해요.</p><div class="card">${s.solution ? `<div class="eyebrow">THE WORD</div><div class="answer">${esc(s.solution.answer)}</div><p>${esc(s.solution.meaning)}</p>` : ""}<h3>현재 순위</h3>${leaderboard(s.leaderboard)}</div>${teacher ? button(s.roundNumber >= s.settings.rounds ? "최종 결과 보기" : "다음 문제", "next", "orange") : '<p class="hint-note">선생님이 다음 화면을 열 때까지 기다려 주세요.</p>'}`;
   }
   app.innerHTML =
     html +
@@ -614,6 +666,10 @@ app.addEventListener("click", async (e) => {
     home();
     return;
   }
+  if (a === "winner-fanfare") {
+    if (canPlayRoomFanfare(state)) await playWinnerFanfare().catch(() => false);
+    return;
+  }
   if (a === "copy-link") {
     try {
       await navigator.clipboard.writeText(
@@ -747,6 +803,7 @@ app.addEventListener("click", async (e) => {
     busy = false;
   }
 });
+initResultPresentation();
 home();
 const initial = new URLSearchParams(location.search);
 if (initial.has("room")) resumeStudent(initial.get("room"));

@@ -505,6 +505,8 @@ html[data-solo-launch] #screen-start{display:none!important;}
   // visible until the classroom bridge is ready.
   if (new URLSearchParams(location.search).get('classroom') !== '1') {
     document.documentElement.dataset.soloLaunch = '1';
+  } else {
+    document.documentElement.dataset.classroomLaunch = '1';
   }
 </script>
 <link rel="stylesheet" href="../game/question-surface.css">
@@ -1023,17 +1025,26 @@ function scheduleSpawn(delay) {
 
 function spawnMole() {
   if (!gameRunning || answered || whackPaused) return;
-  if (liveMoles.size >= MAX_LIVE_MOLES) {
+  const q = questionPool[qIdx];
+  const aliveWords = new Set([...liveMoles.values()].filter(v => !v.kind).map(v => v.word));
+  // In a classroom, answer availability must not depend on the random spawn
+  // order. Keep all distinct choices in play rather than limiting them to 3.
+  const atCapacity = classroomMode
+    ? aliveWords.size >= Math.min(SLOT_COUNT, q.opts.length)
+    : liveMoles.size >= MAX_LIVE_MOLES;
+  if (atCapacity) {
     scheduleSpawn(420);
     return;
   }
   if (!pendingOpts.length) {
     // re-cycle full option set so the correct answer keeps reappearing
-    const q = questionPool[qIdx];
     pendingOpts = shuffle(q.opts.slice());
   }
+  if (classroomMode) {
+    pendingOpts = pendingOpts.filter(word => !aliveWords.has(word));
+    if (!pendingOpts.length) { scheduleSpawn(180); return; }
+  }
   // ensure the correct answer is alive or queued: if not, promote it
-  const aliveWords = new Set([...liveMoles.values()].map(v => v.word));
   if (!classroomMode && !aliveWords.has(currentAns) && !pendingOpts.includes(currentAns)) {
     pendingOpts.unshift(currentAns);
   }
@@ -1080,7 +1091,7 @@ function spawnMole() {
     }
   }, life);
   liveMoles.set(slotIdx, { mole, lifeTimer, word });
-  scheduleSpawn(SPAWN_INTERVAL[0] + Math.random() * (SPAWN_INTERVAL[1] - SPAWN_INTERVAL[0]));
+  scheduleSpawn(classroomMode ? 100 : SPAWN_INTERVAL[0] + Math.random() * (SPAWN_INTERVAL[1] - SPAWN_INTERVAL[0]));
 }
 
 // 폭탄/하트 등 특수 모래 스폰

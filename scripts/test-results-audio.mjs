@@ -110,7 +110,7 @@ async function runTimers(h, delay) {
   await runTimers(h,800);
   assert.equal(h.replay.hidden,false);
   await h.events.get("click")({ target:{ closest:(selector)=>selector === "[data-results-fanfare]" ? h.replay : null } });
-  assert.equal(h.replay.hidden,true);
+  assert.equal(h.replay.hidden,false,"manual replay remains available");
   assert.equal(h.sessionStorage.getItem("mg.multiplayer.resultFanfare:room-manual"),"1");
 }
 

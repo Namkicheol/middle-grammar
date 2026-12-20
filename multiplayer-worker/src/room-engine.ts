@@ -1743,7 +1743,7 @@ export function publicRoomState(
     throw new EngineError("UNKNOWN_PLAYER", "The player is not in this room.");
   }
   const visibleRanked = viewerPlayerId
-    ? state.mode === "grammar_kart" ? ranked : ranked.slice(Math.max(0, viewerRankIndex - 1), viewerRankIndex + 2)
+    ? (state.mode === "grammar_kart" || (state.status === "finished" && (state.mode === "score_race" || isClassroomMode(state.mode)))) ? ranked : ranked.slice(Math.max(0, viewerRankIndex - 1), viewerRankIndex + 2)
     : state.status === "lobby"
       ? ranked
       : [];

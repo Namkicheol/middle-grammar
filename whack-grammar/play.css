@@ -18,3 +18,29 @@ body:has(.qcard:not(.prestart-hidden)) #sp-badge{display:none!important}
   .qcard,:is(#qcard,.qpop-inner,.qcard,#challenge>.card){margin-inline:9px;padding:11px 13px 10px;min-height:96px}
   .qmeta{gap:5px 10px;font-size:.64rem}
 }
+
+/* The classroom iframe is shorter than the tablet viewport. In landscape,
+   two rows leave enough vertical space for each answer sign above its mole. */
+@media (max-height: 540px) and (min-width: 490px) {
+  html[data-classroom-launch="1"] #app > header { min-height: 36px; padding: 3px 12px; }
+  html[data-classroom-launch="1"] #app > header .back { min-height: 30px; padding: 3px 8px; }
+  html[data-classroom-launch="1"] #app > header .title small { display: none; }
+  html[data-classroom-launch="1"] .hud { padding-bottom: 3px; }
+  html[data-classroom-launch="1"] .hud-card { padding: 4px 8px; }
+  html[data-classroom-launch="1"] .qcard { flex: 0 0 auto; min-height: 68px; padding: 7px 12px; margin: 2px 12px 4px; }
+  html[data-classroom-launch="1"] .qeng { font-size: .96rem; line-height: 1.25; }
+  html[data-classroom-launch="1"] .qkor { margin-bottom: 2px; }
+  html[data-classroom-launch="1"] .qhint { margin-top: 2px; }
+  html[data-classroom-launch="1"] .qmeta { margin-top: 3px; }
+  html[data-classroom-launch="1"] .field { align-items: start; padding: 28px 0 0; margin-top: 0; }
+  html[data-classroom-launch="1"] .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 540px; gap: 24px 6px; padding: 0 6px; }
+  html[data-classroom-launch="1"] .slot { height: 56px; aspect-ratio: auto; }
+  html[data-classroom-launch="1"] .mole { width: 52px; max-width: 62%; }
+  html[data-classroom-launch="1"] .mole-sign { font-size: .78rem; max-width: 92px; }
+}
+@media (max-height: 540px) and (min-width: 490px) {
+  html[data-classroom-launch="1"] .qkor:empty { display: none; }
+  /* The idle animation must take over immediately; its original delay briefly
+     restores the below-hole transform after the pop animation ends. */
+  html[data-classroom-launch="1"] .mole.up { animation-delay: 0s; animation-fill-mode: both; }
+}

@@ -1,4 +1,8 @@
 const CHANNEL = "mg-classroom-v1";
+const GAME_LABELS = {
+  boss_battle: "문법 보스전", bubble_battle: "버블 배틀", tower_race: "타워 레이스",
+  rangers_siege: "문법 레인저스", whack_race: "문법 두더지", sentence_blast: "블록 블라스트",
+};
 
 function escapeHtml(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -47,10 +51,13 @@ export function classroomGameUrl(mode) {
 }
 
 export class ClassroomHost {
-  constructor({ mount, mode, submitAnswer }) {
+  constructor({ mount, mode, submitAnswer, retryConnection, leaveRoom }) {
     this.mount = mount;
     this.mode = mode;
     this.submitAnswer = submitAnswer;
+    this.retryConnection = retryConnection;
+    this.leaveRoom = leaveRoom;
+    this.connectionState = "connecting";
     this.url = classroomGameUrl(mode);
     this.childOrigin = this.url.origin;
     this.question = null;
@@ -67,15 +74,24 @@ export class ClassroomHost {
   }
 
   renderShell() {
-    this.mount.innerHTML = `<section class="screen classroom-host" aria-label="교실 게임">
+    const title = escapeHtml(GAME_LABELS[this.mode] || "교실 게임");
+    this.mount.innerHTML = `<section class="screen classroom-host" aria-label="${title}">
       <header class="classroom-hud"><div><small>대회 점수</small><strong data-classroom-score>0점</strong></div><div><small>현재 순위</small><strong data-classroom-rank>-위</strong></div><div><small>남은 시간</small><strong data-classroom-time>0:00</strong></div><button class="game-sound-toggle in-game" type="button" data-game-sound-toggle aria-pressed="false">🔊 소리</button></header>
       <p class="classroom-score-note">게임마다 승리 조건을 확인하고 시작하세요.</p>
-      <div class="classroom-frame-wrap"><iframe class="classroom-frame" title="${this.mode}" src="${this.url.href}" allow="autoplay; fullscreen" referrerpolicy="strict-origin"></iframe></div>
+      <div class="classroom-frame-wrap"><iframe class="classroom-frame" title="${title} 교실 경기" src="${this.url.href}" allow="autoplay; fullscreen" referrerpolicy="strict-origin"></iframe>
+        <div class="classroom-connection" data-classroom-connection hidden>
+          <div class="classroom-connection-card" role="status" aria-live="polite"><strong data-connection-title></strong><p data-connection-detail></p><button type="button" data-connection-action hidden></button></div>
+        </div>
+      </div>
       ${this.mode === "sentence_blast"
         ? '<aside class="blast-rivals" aria-label="내 주변 친구 점수"><strong>친구 점수</strong><ol data-classroom-ranks></ol></aside>'
         : '<details class="classroom-ranks"><summary>내 주변 순위</summary><ol data-classroom-ranks></ol></details>'}
     </section>`;
     this.iframe = this.mount.querySelector(".classroom-frame");
+    this.mount.querySelector("[data-connection-action]")?.addEventListener?.("click", () => {
+      if (this.connectionState === "rejected") this.leaveRoom?.();
+      else this.retryConnection?.();
+    });
   }
 
   post(message) {
@@ -104,6 +120,7 @@ export class ClassroomHost {
     const q = safeQuestion(message.question);
     const key = q ? `${q.occurrenceIndex}:${q.id}` : "";
     if (!this.active || !q || key !== this.questionKey) return this.respond(message.requestId, false, "STALE_QUESTION");
+    if (this.connectionState && this.connectionState !== "connected") return this.respond(message.requestId, false, "연결을 확인하고 다시 제출해 주세요.");
     if (this.pending) return this.respond(message.requestId, false, "DUPLICATE_ANSWER");
     if (Number(this.config?.deadlineAt) && Date.now() >= Number(this.config.deadlineAt)) return this.respond(message.requestId, false, "DEADLINE_PASSED");
     const answer = message.answer === null ? "" : String(message.answer ?? "");
@@ -159,6 +176,27 @@ export class ClassroomHost {
       ranks.innerHTML = (leaderboard || []).slice(0, 5).map((entry) => `<li><span>${escapeHtml(entry.name || entry.nickname || "학생")}</span><strong>${Number(entry.score || 0).toLocaleString()}점</strong></li>`).join("");
     }
     if (connected === false) this.connectionChanged(false);
+  }
+
+  setConnectionState(name) {
+    if (!this.active) return;
+    const previous = this.connectionState;
+    this.connectionState = name;
+    const connected = name === "connected";
+    if (this.iframe) this.iframe.inert = !connected;
+    const notice = this.mount.querySelector("[data-classroom-connection]");
+    if (!notice) return;
+    notice.hidden = connected;
+    if (connected) return;
+    const title = this.mount.querySelector("[data-connection-title]");
+    const detail = this.mount.querySelector("[data-connection-detail]");
+    const button = this.mount.querySelector("[data-connection-action]");
+    const terminal = name === "exhausted" || name === "rejected";
+    title.textContent = name === "rejected" ? "참가 정보가 만료됐어요" : terminal ? "연결이 끊겼어요" : "서버에 다시 연결 중";
+    detail.textContent = name === "rejected" ? "선생님에게 새 방 번호를 확인해 주세요." : "연결이 복구되면 같은 경기로 돌아와요. 교실 경기 시간은 계속 진행돼요.";
+    button.hidden = !terminal;
+    button.textContent = name === "rejected" ? "나가기" : "다시 연결";
+    if (terminal && previous !== name) button.focus({ preventScroll: true });
   }
 
   connectionChanged(connected) {

@@ -57,7 +57,10 @@ with sync_playwright() as p:
         for i, student in enumerate(students):
             student.locator('[data-results-stage]').wait_for(timeout=20000)
             student.wait_for_timeout(1000)
-            assert student.locator('.results-podium-person').count() == 3
+            assert student.locator('.student-result-summary .student-result-record').count() == 1
+            assert student.locator('.student-result-summary .student-result-stats').is_visible()
+            assert student.locator('.student-result-summary .student-result-actions').is_visible()
+            assert student.locator('.results-podium-person').count() == 0
             assert student.locator('.leaderboard .rank-row').count() == 4
             assert '시상0' in student.locator('.leaderboard').last.inner_text()
             assert not student.locator('.reconnect-panel').count()

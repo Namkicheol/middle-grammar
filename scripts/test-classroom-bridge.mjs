@@ -11,7 +11,7 @@ const listeners = new Map();
 const parent = { postMessage(message, origin) { posted.push({ message, origin }); } };
 const window = {
   parent,
-  location: { search: `?classroom=1&parentOrigin=${encodeURIComponent(parentOrigin)}` },
+  location: { pathname: "/tower/", search: `?classroom=1&parentOrigin=${encodeURIComponent(parentOrigin)}` },
   addEventListener(type, callback) { listeners.set(type, callback); },
 };
 const context = vm.createContext({ window, location: window.location, URL, URLSearchParams, Promise, Error, Date, String, Number, Set, Map });
@@ -28,6 +28,10 @@ listeners.get("message")({ source: parent, origin: "https://attacker.example", d
 assert.equal(posted.length, 1, "wrong origin must be ignored");
 listeners.get("message")({ source: parent, origin: parentOrigin, data: { channel: "mg-classroom-v1", type: "config", value: { mode: "boss_battle", deadlineAt: Date.now() + 60_000 } } });
 const config = await window.ClassroomMatch.ready;
+window.ClassroomMatch.markReady();
+assert.equal(posted.at(-1).message.type, "prepared");
+window.ClassroomMatch.markReady();
+assert.equal(posted.filter(item => item.message.type === "prepared").length, 1);
 assert.equal(config.mode, "boss_battle");
 assert.equal("playerId" in config || "resumeToken" in config || "token" in config, false);
 

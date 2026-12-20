@@ -13,6 +13,9 @@ import {
   publicRoomState,
   resolveMysteryEffect,
   startRoom,
+  prepareClassroomPlayer,
+  releaseClassroomQuestion,
+  CLASSROOM_PREPARE_MS,
   submitAnswer,
   teacherRoomState,
   TREASURE_LOOT_AMOUNT,
@@ -428,7 +431,7 @@ describe("room engine", () => {
       questionId: QUESTIONS[1].id,
       correct: true,
     });
-    expect(Object.keys(player.lastAnswer ?? {})).toHaveLength(6);
+    expect(Object.keys(player.lastAnswer ?? {})).toHaveLength(7);
     expect(player).toMatchObject({
       answered: 1_000,
       correct: 1_000,
@@ -1587,5 +1590,72 @@ describe("grammar escape", () => {
       },
     };
     expect(teacherRoomState(state).leaderboard[0].playerId).toBe(first);
+  });
+});
+
+describe("classroom browser preparation and question exposure", () => {
+  function fixture() {
+    let state = createRoomState({
+      code: "123456", teacherEmail: "teacher@example.com", questions: QUESTIONS,
+      createdAt: 1_000, durationSeconds: 60, mode: "bubble_battle",
+    });
+    for (const id of ["a", "b"]) state = joinPlayer(state, {
+      id, nickname: id, resumeTokenHash: id, joinedAt: 2_000, classroomPrepare: true,
+    }).state;
+    return state;
+  }
+  it("holds a single common clock until ready, then measures each exposure once", () => {
+    let state = fixture();
+    expect(state.players.b.classroomPrepared).toBe(true);
+    expect(state.players.b.classroomReady).toBe(false);
+    state = prepareClassroomPlayer(state, "a", 2_000, true);
+    state = prepareClassroomPlayer(state, "a", 2_001);
+    expect(state.players.a.classroomReady).toBe(false);
+    state = prepareClassroomPlayer(state, "a", 2_002, true);
+    state = prepareClassroomPlayer(state, "b", 2_000);
+    state = startRoom(state, 3_000);
+    expect(state.startedAt).toBe(3_000 + CLASSROOM_PREPARE_MS);
+    expect(publicRoomState(state, "a").self?.currentQuestion).toBeUndefined();
+    expect(() => releaseClassroomQuestion(state, "a", 5_000)).toThrow();
+    state = prepareClassroomPlayer(state, "b", 8_000, true);
+    expect(state.startedAt).toBe(8_000);
+    state = releaseClassroomQuestion(state, "a", 24_000);
+    expect(state.players.a.questionStartedAt).toBe(24_000);
+    expect(releaseClassroomQuestion(state, "a", 27_000)).toBe(state);
+    expect(publicRoomState(state, "b").self?.currentQuestion).toBeUndefined();
+    const question = publicRoomState(state, "a").self!.currentQuestion!;
+    state = submitAnswer(state, { playerId: "a", occurrenceIndex: question.occurrenceIndex,
+      questionId: question.id, answer: QUESTIONS.find(q => q.id === question.id)!.ans, serverNow: 28_000 }).state;
+    expect(state.players.a.lastAnswer?.responseTimeMs).toBe(4_000);
+    expect(teacherRoomState(state).leaderboard.find(p => p.playerId === "a")?.averageResponseTimeMs).toBe(4_000);
+    expect(publicRoomState(state, "a").self?.currentQuestion).toBeUndefined();
+    expect(publicRoomState(state, "a").self?.lastAnswer?.prompt).toBe(question.eng);
+    expect(publicRoomState(state, "b").self?.lastAnswer).toBeUndefined();
+    state = releaseClassroomQuestion(state, "a", 40_000);
+    expect(state.players.a.questionStartedAt).toBe(40_000);
+  });
+
+  it("starts after the bounded preparation even if a device never becomes ready", () => {
+    let state = fixture();
+    state = prepareClassroomPlayer(state, "a", 2_000, true);
+    state = prepareClassroomPlayer(state, "b", 2_000);
+    state = startRoom(state, 3_000);
+    const start = state.startedAt!;
+    state = releaseClassroomQuestion(state, "a", start);
+    state = prepareClassroomPlayer(state, "b", start + 5_000, true);
+    expect(state.startedAt).toBe(start);
+    expect(() => releaseClassroomQuestion(state, "b", start + 60_000)).toThrow();
+  });
+  it("shows a student's final graded answer without exposing other answers", () => {
+    let state = room();
+    state = joinPlayer(state, { id: "a", nickname: "a", joinedAt: 2_000, resumeTokenHash: "x" }).state;
+    state = startRoom(state, 3_000);
+    const q = publicRoomState(state, "a").self!.currentQuestion!;
+    state = submitAnswer(state, { playerId: "a", questionId: q.id, occurrenceIndex: q.occurrenceIndex,
+      answer: q.opts[0], serverNow: 4_000 }).state;
+    expect(publicRoomState(state, "a").self?.lastAnswer).toBeUndefined();
+    const finished: RoomState = { ...state, status: "finished", finishedAt: 5_000 };
+    expect(publicRoomState(finished, "a").self?.lastAnswer).toMatchObject({ prompt:q.eng, selectedAnswer:q.opts[0] });
+    expect(publicRoomState(finished).self).toBeUndefined();
   });
 });

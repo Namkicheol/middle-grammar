@@ -28,7 +28,7 @@ with sync_playwright() as p:
    page.locator('#room-code').fill(room);page.locator('#nickname').fill('QA-Activity')
    page.get_by_role('button',name='게임방 참가하기').click()
    page.get_by_text('선생님을 기다리는 중',exact=True).wait_for(timeout=15000)
-   page.locator('#connection-badge[data-state=connected]').wait_for(timeout=15000)
+   page.locator('#connection-badge[data-state=connected]').wait_for(state="attached", timeout=15000)
    page.wait_for_timeout(600)
    response=api.post(f'/api/teacher/rooms/{room}/start');assert response.ok,response.text()
    page.locator('iframe.classroom-frame').wait_for(timeout=15000)
@@ -130,8 +130,8 @@ with sync_playwright() as p:
    page.screenshot(path=str(artifacts/f'classroom-{mode}-after.png'))
    assert not errors,errors
    fin=api.post(f'/api/teacher/rooms/{room}/finish');assert fin.ok,fin.text()
-   page.get_by_text('FINAL RESULTS',exact=True).wait_for(timeout=15000)
-   assert '챔피언' in page.locator('body').inner_text()
+   page.locator('.student-result-summary').wait_for(timeout=15000)
+   assert '최종 순위' in page.locator('body').inner_text()
    assert 'QA-Activity' in page.locator('body').inner_text()
    print(mode,'PASS correct/wrong, server score, final standings, no JS errors',flush=True)
   except Exception as e:

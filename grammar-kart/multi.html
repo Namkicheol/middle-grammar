@@ -1,3 +1,50 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Grammar Grand Prix · 교실 레이스</title><link rel="stylesheet" href="style.css?v=verbs-20261124"><link rel="stylesheet" href="race-skin.css?v=multi-gate-20261220"></head>
-<body><div class="shell race-shell classroom-race"><div class="race-top"><div class="race-title">GRAMMAR GRAND PRIX<small>교실 레이스</small></div><div class="speed"><span id="speed">0</span><small>KM/H</small></div><div class="place" id="place">—</div></div><div class="track-wrap"><canvas id="track" aria-label="교실 레이스 트랙"></canvas><div class="race-hud"><div class="hud-card">⏱ RACE TIME<strong id="time">0:00.0</strong></div><div class="hud-card">🏁 TRACK<strong id="meters">0 m</strong></div></div><div id="toast-area" aria-live="polite"></div></div><div class="progress"><i id="bar"></i></div><div class="race-bottom"><section class="question waiting" id="question" aria-live="polite"><div><h2>선생님이 출발 신호를 보내면 시작해요!</h2></div></section><div class="controls"><button type="button" class="control" id="left" aria-label="왼쪽으로 조향">◀</button><button type="button" class="control" id="right" aria-label="오른쪽으로 조향">▶</button><button type="button" class="control item" id="item">⚡ 0%</button><button type="button" class="control weapon" id="weapon" disabled>아이템 없음</button></div></div><p class="hint">← → 조향 · 1–4 정답 차선 선택 · Space 부스터 · X 아이템</p></div><script src="race.js?v=multi-gate-20261220"></script><script src="kart-audio.js"></script><script src="multi.js?v=multi-gate-20261220"></script></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071528">
+  <title>Grammar Grand Prix · 교실 레이스</title>
+  <link rel="stylesheet" href="solo-style.css?v=landmarks-v1">
+  <link rel="stylesheet" href="solo-race-skin.css?v=stutter-20261205">
+  <link rel="stylesheet" href="grandprix.css?v=20261028f">
+  <link rel="stylesheet" href="classroom-race.css">
+</head>
+<body>
+  <div class="shell race-shell classroom-race">
+    <main>
+      <div class="race-top">
+        <div class="race-title">COASTAL CIRCUIT<small>GRAMMAR GP · 교실 레이스</small></div>
+        <div class="speed"><span id="speed">0</span><small>KM/H</small></div>
+        <div class="place" id="place">—</div>
+      </div>
+      <section class="question waiting" id="question" hidden aria-live="polite"></section>
+      <div class="track-wrap">
+        <canvas id="track" aria-label="Coastal Circuit 교실 레이스 트랙"></canvas>
+        <div class="race-hud">
+          <div class="hud-card">RACE TIME<strong id="time">0:00.0</strong></div>
+          <div class="hud-card">🏁 <span id="lap">LAP 1</span><strong id="meters">0 m</strong></div>
+        </div>
+        <div id="toast-area" aria-live="polite"></div>
+        <button type="button" class="control" id="left" aria-label="왼쪽으로 조향">◀</button>
+        <button type="button" class="control" id="right" aria-label="오른쪽으로 조향">▶</button>
+      </div>
+      <div class="progress" aria-label="트랙 진행률"><i id="bar"></i></div>
+      <div class="race-bottom">
+        <div class="controls">
+          <button type="button" class="control item" id="item" disabled>부스터 0%</button>
+          <button type="button" class="control weapon" id="weapon" disabled>아이템 없음</button>
+          <button type="button" class="control weapon" id="missile" disabled>미사일 0</button>
+          <button type="button" class="control weapon" id="shield" disabled>방어막 0</button>
+        </div>
+      </div>
+      <div class="hint"><span>◀ ▶ 조향 · A–D 탭 또는 키 1–4 · 판정선 통과 시 제출</span><span id="item-status" role="status"></span></div>
+    </main>
+  </div>
+  <script src="city-scenery.js?v=1"></script>
+  <script src="classic-scenery.js?v=1"></script>
+  <script src="solo-race.js?v=classroom-shared-20261220"></script>
+  <script src="solo-audio.js?v=20261028f"></script>
+  <script src="multi.js?v=classroom-shared-20261220"></script>
+</body>
+</html>

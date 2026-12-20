@@ -4,7 +4,7 @@ export const KART_DESIGNS = ["teal", "red", "yellow"] as const;
 export const KART_COLORS = ["cyan", "coral", "gold", "violet", "lime", "pink"] as const;
 export type KartEvent = "hit" | "pad" | "star" | "box" | "banana";
 export type KartWeapon = "banana" | "missile" | "shield";
-export const KART_QUESTION_MARKS = [550, 1100, 1650];
+export const KART_QUESTION_MARKS = [450, 900, 1350];
 const recommendedDurationByLaps = new Map([[1, 180], [3, 300], [5, 600]]);
 export function validKartLaps(value: number): boolean { return recommendedDurationByLaps.has(value); }
 export function recommendedKartDuration(laps = 3): number { return recommendedDurationByLaps.get(laps) ?? 300; }
@@ -184,6 +184,7 @@ export function kartView(source: KartState, now: number) {
   const kart = advanceKart(source, now);
   return { design: kart.design || "teal", color: kart.color || "cyan", distance: Math.round(kart.distance), lane: kart.lane, speed: Math.round(kart.speed * 3.6),
     charge: Math.round(kart.charge * 100) / 100, boostStock: kart.boostStock, missiles: kart.missiles, shields: kart.shields,
+    itemCooldownMs: Math.max(0, (kart.itemReadyAt ?? 0) - now),
     heldItem: kart.heldItem, banana: kart.banana && kart.banana.until > now ? kart.banana : undefined,
     lastCue: kart.lastCue && now - kart.lastCue.at < 2500 ? kart.lastCue : undefined,
     boosted: now < kart.boostUntil, shielded: now < kart.shieldUntil, slipping: now < kart.slipUntil,

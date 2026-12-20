@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const ORIGIN = "http://127.0.0.1:8787";
+const ORIGIN = process.env.MG_QA_ORIGIN || "http://127.0.0.1:8787";
 const TEACHER = "teacher@local.test";
 const WRONG_TEACHER = "other-teacher@local.test";
 const MODES = ["boss_battle", "bubble_battle", "tower_race", "rangers_siege", "whack_race", "sentence_blast"];
@@ -47,12 +47,12 @@ class Inbox {
   }
 }
 
-async function openStudent(code, nickname) {
-  const joined=await json(await request(`/api/rooms/${code}/join`, { method:"POST", body:JSON.stringify({ nickname }) }));
+async function openStudent(code, nickname, classroomPrepare = false) {
+  const joined=await json(await request(`/api/rooms/${code}/join`, { method:"POST", body:JSON.stringify({ nickname, classroomPrepare }) }));
   const ticket=await json(await request(`/api/rooms/${code}/socket-ticket`, {
     method:"POST", headers:{ "X-Resume-Token":joined.resumeToken }, body:JSON.stringify({ playerId:joined.playerId }),
   }));
-  const socket=new WebSocket(`ws://127.0.0.1:8787/api/rooms/${code}/ws?ticket=${encodeURIComponent(ticket.ticket)}`);
+  const socket=new WebSocket(`${ORIGIN.replace(/^http/, "ws")}/api/rooms/${code}/ws?ticket=${encodeURIComponent(ticket.ticket)}`);
   await new Promise((resolve,reject)=>{ socket.addEventListener("open",resolve,{once:true}); socket.addEventListener("error",reject,{once:true}); });
   const inbox=new Inbox(socket);
   const hello=await inbox.next("hello");
@@ -122,6 +122,58 @@ async function runMode(mode) {
   }
 }
 
+
+async function runPreparation() {
+  const room = await json(await request("/api/teacher/rooms", {
+    teacher: TEACHER, method: "POST", body: JSON.stringify({
+      mode: "bubble_battle", durationSeconds: 60, questionCount: 5, setTitle: "QA readiness",
+      customQuestions: CUSTOM, playStyle: "individual", shuffleQuestions: false,
+    }),
+  }));
+  const students = [];
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  try {
+    students.push(await openStudent(room.code, "Ready-A", true));
+    students.push(await openStudent(room.code, "Slow-B", true));
+    students[0].socket.send(JSON.stringify({ type: "classroom_ready" }));
+    const initial = await json(await request(`/api/teacher/rooms/${room.code}/start`, { teacher: TEACHER, method: "POST" }));
+    const proposed = initial.state.startedAt;
+    assert.ok(proposed > Date.now() + 15_000, "join-time preparation must hold teacher's early start");
+    assert.equal(currentQuestion(await ownState(room.code, students[0].joined)), undefined);
+    students[0].socket.send(JSON.stringify({ type: "classroom_question" }));
+    await students[0].inbox.next("error");
+    await wait(350);
+    students[1].socket.send(JSON.stringify({ type: "classroom_ready" }));
+    let started;
+    for (let i = 0; i < 12; i++) {
+      const row = await ownState(room.code, students[0].joined);
+      if (row.startedAt < proposed && row.startedAt <= Date.now()) { started = row.startedAt; break; }
+      await wait(100);
+    }
+    assert.ok(started, "everyone ready should release shared clock early");
+    await wait(2000); // gameplay before the quiz appears
+    students[0].socket.send(JSON.stringify({ type: "classroom_question" }));
+    const released = await students[0].inbox.next("classroom_question");
+    const q = currentQuestion(released);
+    assert.ok(q);
+    await wait(300);
+    students[0].socket.send(JSON.stringify({ type: "classroom_question" }));
+    const repeated = await students[0].inbox.next("classroom_question");
+    assert.equal(currentQuestion(repeated).id, q.id);
+    students[0].socket.send(JSON.stringify({ type: "answer", questionId: q.id, occurrenceIndex: q.occurrenceIndex, answer: answerByPrompt.get(q.eng) }));
+    const graded = await students[0].inbox.next("answer_result");
+    assert.equal(graded.result.score, 100);
+    const responseTime = graded.state.self.lastAnswer.responseTimeMs;
+    assert.ok(responseTime >= 250 && responseTime < 1300, `unexpected measured latency ${responseTime}`);
+    assert.equal(currentQuestion(await ownState(room.code, students[0].joined)), undefined);
+    assert.equal(currentQuestion(await ownState(room.code, students[1].joined)), undefined);
+    console.log("browser preparation protocol: common clock, delayed exposure and replay-safe latency", responseTime, "ms");
+  } finally {
+    await request(`/api/teacher/rooms/${room.code}/finish`, { teacher: TEACHER, method: "POST" }).catch(() => {});
+    for (const student of students) student.socket.close(1000, "local readiness test complete");
+  }
+}
+
 const health=await fetch(`${ORIGIN}/api/auth/session`).catch(()=>null);
 assert.ok(health,"Local Worker is not running on 127.0.0.1:8787");
 for (const mode of MODES) {
@@ -129,3 +181,4 @@ for (const mode of MODES) {
   console.log(`${result.mode}: ok (${result.players} players, top ${result.topScore})`);
 }
 console.log(`classroom local e2e: ${MODES.length} modes passed`);
+await runPreparation();

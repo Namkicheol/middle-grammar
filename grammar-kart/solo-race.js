@@ -95,7 +95,7 @@
     const context = canvas.getContext('2d'); context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
   }
-  const COURSE = Array.from({ length: 13 }, (_, i) => {
+  const BASE_COURSE = Array.from({ length: 13 }, (_, i) => {
     const base = 115 + i * 125;
     const obstacleLane = [-.55, 0, .55, 0, .55, -.55][i % 6];
     const padLane = obstacleLane === 0 ? (i % 2 ? -.55 : .55) : 0;
@@ -106,7 +106,8 @@
       { at: base + 68, lane: i % 2 ? .55 : -.55, kind: 'box' },
       ...(i % 2 === 0 ? [{ at: base + 96, lane: i % 4 ? -.55 : .55, kind: 'banana' }] : [])
     ];
-  }).flat().concat(
+  }).flat();
+  const COURSE = BASE_COURSE.concat(
     [[270,-.55],[810,.55],[1260,0]].flatMap(([at,lane]) =>
       Array.from({length:3},(_,i) => ({at:at+i*12,lane,kind:'coin'}))),
     [[1250,-.55]].flatMap(([at,lane]) => [
@@ -141,7 +142,7 @@
     const city = isCity(map);
     const cityScenery = city ? window.KartCityScenery : null;
     const scenery = cityScenery || window.KartClassicScenery;
-    const laps = mode === 'solo' ? clamp(Math.floor(Number(options.laps) || 7), 1, 15) : 1;
+    const laps = mode === 'solo' ? clamp(Math.floor(Number(options.laps) || 7), 1, 15) : [1, 3, 5].includes(options.laps) ? options.laps : 1;
     const total = TOTAL * laps;
     const pool = lessonQuestions(lesson);
     const questionLimit = Math.min(pool.length, laps * QUESTION_MARKS.length);
@@ -158,12 +159,12 @@
     const gateZones = [];
     let completedGate = '';
     let laneTarget = null;
-    function setGateQuestion(q, occurrence) {
+    function setGateQuestion(q, occurrence, gateAt) {
       if (!q) { gate = null; return; }
       const key = `${q.id}:${occurrence ?? q.occurrenceIndex ?? 0}`;
       if (gate?.key === key || completedGate === key) return;
       const reading = (q.eng || '').length + (q.opts || []).join(' ').length;
-      gate = { key, question: q, at: Math.min(total - 20, distance + (reading > 170 ? 380 : 360)) };
+      gate = { key, question: q, at: Number.isFinite(gateAt) ? clamp(gateAt, distance, total) : Math.min(total - 20, distance + (reading > 170 ? 380 : 360)) };
       gateZones.push(gate.at);
     }
     function selectGateLane(index) {
@@ -241,10 +242,15 @@
       homeLane: [-.62,.52,.06,-.28,.32,-.48,.68,-.08][i]
     }));
     if (mode === 'solo') opponents = ai;
-    const course = Array.from({ length: laps }, (_, lap) => COURSE.map(event => ({ ...event, at: event.at + lap * TOTAL, lane: ['hill','snow'].includes(options.map) ? -event.lane : event.lane }))).flat();
+    // Match the classroom server's collision course; solo has extra coin/obstacle events.
+    const classroomCourse = BASE_COURSE.filter(event =>
+      !['cone','barrier','oil','roadblock','banana'].includes(event.kind) ||
+      !QUESTION_MARKS.some(mark => event.at >= mark - 20 && event.at <= mark + 270));
+    const lapCourse = mode === 'multi' ? classroomCourse : COURSE;
+    const course = Array.from({ length: laps }, (_, lap) => lapCourse.map(event => ({ ...event, at: event.at + lap * TOTAL, lane: ['hill','snow'].includes(options.map) ? -event.lane : event.lane }))).flat();
     const courseBananas = course.filter(event => event.kind === 'banana');
     const hazard = event => ['cone','banana','barrier','oil','roadblock'].includes(event.kind);
-    const gateSafeEvent = event => hazard(event) && gateZones.some(at => Math.abs(event.at - at) <= 55);
+    const gateSafeEvent = event => mode === 'solo' && hazard(event) && gateZones.some(at => Math.abs(event.at - at) <= 55);
     if (!['fox','robot','owl','raccoon','digger','penguin','frog','rabbit'].includes(playerDesign)) for (const pose of ['rear', 'left', 'right']) {
       const source = art[pose === 'rear' ? playerDesign : `${playerDesign}-${pose}`];
       if (source?.complete && source.naturalWidth) spriteFor(playerDesign, playerColor, pose);
@@ -337,7 +343,7 @@
       opponents = rows.filter(row => row.id !== options.playerId).map((row, i) => ({
         id: row.id, name: row.name || `RACER ${i + 1}`, color: row.color || COLORS[(i + 1) % COLORS.length],
         design: row.design || 'teal', kartColor: row.kartColor || 'cyan',
-        lane: clamp(Number(row.lane) || 0, -.88, .88), distance: clamp(Number(row.distance) || 0, 0, TOTAL),
+        lane: clamp(Number(row.lane) || 0, -.88, .88), distance: clamp(Number(row.distance) || 0, 0, total),
         finished: !!row.finished, hit: !!row.hit
       }));
       for (const row of rows) if (row.lastCue?.kind === 'missile') playCue(row.lastCue);
@@ -897,7 +903,7 @@
     function setRemoteState(kart) {
       if (!kart) return;
       if (!remoteInitialized) { lane = clamp(Number(kart.lane) || 0, -.88, .88); remoteInitialized = true; }
-      distance = clamp(Number(kart.distance) || 0, 0, TOTAL);
+      distance = clamp(Number(kart.distance) || 0, 0, total);
       speed = Math.max(0, (Number(kart.speed) || 0) / 3.6);
       charge = clamp(Number(kart.charge) || 0, 0, 3);
       boostStock = Math.max(0, Number(kart.boostStock) || 0);
@@ -911,7 +917,7 @@
       if (kart.lastCue?.kind !== 'missile') playCue(kart.lastCue);
       finished = Boolean(kart.finishedAt);
       if (kart.finishedAt) speed = 0;
-      draw();
+      if (!playing || kart.finishedAt) draw();
     }
     function playCue(cue) {
       if (!cue?.kind || !Number.isFinite(cue.at)) return;
@@ -931,5 +937,5 @@
     }
     return { start, stop, pause, resume, destroy, answer, useItem, useWeapon, setSteer, setOpponents, setProgress, setRemoteState, setGateQuestion, selectGateLane, retryGate, playCue, getState, draw, get question() { return question; } };
   }
-  window.GrammarKart = { createRace: makeRace, paintPreview, paintShowcase, distance: TOTAL, course: COURSE, courseCenter, getLessonQuestionIds: lesson => lessonQuestions(lesson).map(q => q.id) };
+  window.GrammarKart = { createRace: makeRace, paintPreview, paintShowcase, distance: TOTAL, course: COURSE, questionMarks: QUESTION_MARKS, courseCenter, getLessonQuestionIds: lesson => lessonQuestions(lesson).map(q => q.id) };
 })();

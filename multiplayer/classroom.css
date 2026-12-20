@@ -49,3 +49,17 @@ body:has(.classroom-host) > .status-message { position:fixed; z-index:20; top:10
 .classroom-connection-card button:focus-visible,.classroom-ranks summary:focus-visible{outline:3px solid #ffc94d;outline-offset:2px}
 .classroom-ranks summary{min-height:44px}
 body:has(.classroom-connection:not([hidden])) > .status-message { display:none; }
+
+/* The hidden iframe still preloads in the lobby, but its solo layout never
+   flashes through. A clear loading/rejoin overlay stays until it is ready. */
+.classroom-frame-wrap.classroom-loading .classroom-frame { visibility:hidden }
+.classroom-connection-card .classroom-leave { margin-top:10px;background:transparent;border-color:#657e90 }
+.classroom-connection-card .classroom-leave[hidden] { display:none }
+@media(max-height:680px) {
+  .classroom-hud { padding:4px;gap:4px }
+  .classroom-hud > div { padding:4px 6px }
+  .classroom-ranks { margin:2px 4px;padding:0 8px;background:#fff }
+  .classroom-ranks[open] { max-height:112px }
+  .classroom-ranks summary { min-height:28px }
+  .classroom-frame-wrap { margin-top:3px }
+}

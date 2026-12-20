@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { advanceKart, createKart, KART_COURSE, KART_DISTANCE, recommendedKartDuration, rewardKart, steerKart, useKartItem } from "../src/kart-game";
+import { advanceKart, createKart, kartView, useKartWeapon, KART_COURSE, KART_DISTANCE, recommendedKartDuration, rewardKart, steerKart, useKartItem } from "../src/kart-game";
 import { createRoomState, joinPlayer, publicRoomState, startRoom, teacherRoomState, kartAction, settleKartRace, submitAnswer, type Question } from "../src/room-engine";
 
 const startedAt = 1_000_000;
@@ -38,7 +38,7 @@ describe("grammar kart authoritative race", () => {
     vi.useFakeTimers();
     try {
       let room = startRoom(joinPlayer(newKartRoom(), { id: "p0", nickname: "A", resumeTokenHash: "a", joinedAt: startedAt - 500 }).state, startedAt);
-      for (const [idx, meter] of [550, 1100, 1650, 2350].entries()) {
+      for (const [idx, meter] of [450, 900, 1350, 2250].entries()) {
         const now = startedAt + (idx + 1) * 1000;
         vi.setSystemTime(now);
         const player = room.players.p0;
@@ -88,6 +88,11 @@ describe("grammar kart authoritative race", () => {
     expect(used.charge).toBe(earned.charge);
     expect(used.boostUntil).toBeGreaterThan(startedAt + 4400);
     expect(used.shieldUntil).toBe(0);
+    const banana = { ...used, heldItem: "banana" as const };
+    expect(kartView(banana, startedAt + 4900).itemCooldownMs).toBe(4500);
+    expect(() => useKartWeapon(banana, startedAt + 4900, "banana")).toThrow("KART_ITEM_NOT_READY");
+    expect(kartView(banana, startedAt + 9400).itemCooldownMs).toBe(0);
+    expect(useKartWeapon(banana, startedAt + 9400, "banana").heldItem).toBeUndefined();
     let recharged = used;
     for (let i = 0; i < 3; i++) recharged = rewardKart(recharged, true, startedAt + 4500 + i * 100);
     expect(() => useKartItem(recharged, startedAt + 4900)).toThrow("KART_ITEM_NOT_READY");

@@ -180,9 +180,67 @@ body{background:#18251d;font-family:'Noto Sans KR',system-ui,sans-serif;color:#f
   // All standalone entry paths resolve through the hub when their unit is
   // missing/invalid; hide the legacy gate during that redirect too.
   document.documentElement.dataset.soloLaunch = '1';
+  if(new URLSearchParams(location.search).get('classroom')==='1')document.documentElement.dataset.classroomGame='1';
 </script>
 <link rel="stylesheet" href="../game/question-surface.css">
 <link rel="stylesheet" href="../multiplayer/game-type.css">
+<style>
+/* The classroom dock changes commands in place so the battle and question stay visible. */
+html[data-classroom-game] #game[style*="display: flex"]{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(62px,1fr) auto auto;gap:4px;padding:4px;align-items:stretch;justify-content:stretch;overflow:hidden}
+html[data-classroom-game] #game > #hud{grid-row:1;width:100%;max-width:none;padding:0 4px;min-height:44px}
+html[data-classroom-game] #hud :is(#hud-exit,#best-chip2,#spd-btn){display:none}
+html[data-classroom-game] #hud :is(#bgm-btn,#sfx-btn){min-width:44px;min-height:44px;padding:4px;font-size:.85rem}
+html[data-classroom-game] #energy-track{height:21px;border-radius:5px}
+html[data-classroom-game] #energy-txt{font-size:.85rem}
+html[data-classroom-game] #game > #stage-wrap{grid-row:2;width:100%;max-width:none;min-height:0;display:flex;justify-content:center;align-items:center;overflow:hidden}
+html[data-classroom-game] #field{width:100%;height:100%;max-width:900px;object-fit:contain;border-radius:6px;border-width:1px;background:#203329;box-shadow:none}
+html[data-classroom-game] #wave-banner{top:14%;padding:4px 8px;font-size:.78rem;border-radius:5px}
+html[data-classroom-game] #game > #qcard{grid-row:3;margin:0 auto;width:100%;max-width:900px;min-height:0;max-height:100%;overflow:auto;padding:6px 8px;border-radius:8px}
+html[data-classroom-game] #q-top{margin:0}
+html[data-classroom-game] #q-unit{display:none}
+@media(max-height:540px){html[data-classroom-game] #rangers-prompt{max-height:92px;overflow:auto;overscroll-behavior:contain}}
+html[data-classroom-game] #q-eng{font-size:clamp(1rem,2vw,1.3rem);line-height:1.28}
+html[data-classroom-game] #q-kor{font-size:.85rem;line-height:1.25;margin:2px 0 4px}
+html[data-classroom-game] #opts{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-classroom-game] #opts > .opt{min-height:44px;padding:5px 8px;line-height:1.2;font-size:.96rem}
+html[data-classroom-game] #q-reward{font-size:.78rem;line-height:1.3;margin-top:4px;min-height:0;padding:3px 5px}
+html[data-classroom-game] #q-reward:empty{padding:0;margin:0}
+html[data-classroom-game] #classroom-dock{grid-row:4;width:100%;max-width:900px;margin:auto;min-width:0;display:grid;gap:4px;align-content:start}
+html[data-classroom-game] #classroom-dock-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+html[data-classroom-game] #classroom-dock-tabs button{min-height:44px;background:#283f32;border:1px solid #7d977f;border-radius:5px;color:#edf5ed;font-size:.78rem;line-height:1.1;padding:2px 4px;white-space:normal;font-weight:800}
+html[data-classroom-game] #classroom-dock-tabs button[aria-pressed="true"]{background:#dda94a;border-color:#ffe6a1;color:#172217}
+html[data-classroom-game] #classroom-dock-tabs button:disabled{opacity:.65}
+html[data-classroom-game] #classroom-dock-tabs button:focus-visible{outline:3px solid #fde68a;outline-offset:-3px}
+html[data-classroom-game] #classroom-dock #summon-bar,html[data-classroom-game] #classroom-dock #tower-bar{padding:0;gap:4px;width:100%;max-width:none;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-classroom-game] #classroom-dock #tower-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-classroom-game] #classroom-dock [hidden]{display:none!important}
+html[data-classroom-game] #classroom-dock #unit-switch{display:none}
+html[data-classroom-game] #classroom-dock .unit-card{display:block;padding:0;background:transparent;border:0;box-shadow:none}
+html[data-classroom-game] #classroom-dock .unit-card :is(canvas,.unit-role){display:none}
+html[data-classroom-game] #classroom-dock :is(.summon-btn,.upgrade-btn,.tower-btn){width:100%;min-height:44px;white-space:normal;overflow:visible;text-overflow:clip;border-radius:5px;font-size:.8rem;line-height:1.12;padding:4px}
+html[data-classroom-game] #classroom-dock .upgrade-btn{color:#fff7d6}
+html[data-classroom-game] #classroom-dock .tower-btn{padding:4px;gap:2px}
+html[data-classroom-game] #classroom-dock .tower-effect{display:none}
+html[data-classroom-game] #classroom-dock .tower-copy{line-height:1.2}
+html[data-classroom-game] #classroom-dock :is(.tower-name,.tower-cost){font-size:.75rem}
+html[data-classroom-game] #classroom-dock .s-full{display:inline}
+html[data-classroom-game] #classroom-dock .s-short{display:none}
+html[data-classroom-game] #classroom-dock[data-action-mode="summon"] .upgrade-btn,html[data-classroom-game] #classroom-dock[data-action-mode="upgrade"] .summon-btn{display:none}
+html[data-classroom-game] #classroom-army{font-size:.78rem;color:#d9ead8;margin-inline-start:auto;white-space:nowrap}
+@media(min-width:640px) and (max-height:660px){
+ html[data-classroom-game] #game[style*="display: flex"]{grid-template-columns:minmax(0,1fr) minmax(260px,1fr);grid-template-rows:auto minmax(62px,1fr) auto}
+ html[data-classroom-game] #game > #hud{grid-column:1/-1;grid-row:1}
+ html[data-classroom-game] #game > #stage-wrap{grid-column:1;grid-row:2}
+ html[data-classroom-game] #game > #classroom-dock{grid-column:1;grid-row:3;margin:0}
+ html[data-classroom-game] #game > #qcard{grid-column:2;grid-row:2/4;align-self:start}
+}
+@media(min-width:560px) and (min-height:661px){
+ html[data-classroom-game] #game > #qcard{padding:12px 16px}
+ html[data-classroom-game] #opts > .opt{min-height:50px}
+ html[data-classroom-game] #classroom-dock #summon-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
+ html[data-classroom-game] #classroom-dock #summon-bar.advanced{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
 </head>
 <body>
 
@@ -230,8 +288,8 @@ body{background:#18251d;font-family:'Noto Sans KR',system-ui,sans-serif;color:#f
   <div id="summon-bar"></div>
   <div id="qcard">
     <div id="q-top"><span id="q-unit"></span><span id="q-combo"></span></div>
-    <div id="q-eng"></div>
-    <div id="q-kor"></div>
+    <div id="rangers-prompt"><div id="q-eng"></div>
+    <div id="q-kor"></div></div>
     <div id="opts"></div>
     <div id="q-reward"></div>
   </div>
@@ -269,7 +327,7 @@ const SPRITE_FRAME=256;
 
 // 사운드
 let _ac=null,_sfxBus=null;
-let sfxOn=localStorage.getItem('egmGR.sfx')!=='off';
+let sfxOn=true;try{sfxOn=localStorage.getItem('egmGR.sfx')!=='off';}catch(e){}
 function ac(){if(!_ac){try{_ac=new(window.AudioContext||window.webkitAudioContext)();const limiter=_ac.createDynamicsCompressor(),master=_ac.createGain();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.18;master.gain.value=.92;limiter.connect(master);master.connect(_ac.destination);_sfxBus=limiter;}catch(e){return null;}}if(_ac.state==='suspended')_ac.resume().catch(()=>{});return _ac;}
 ['pointerdown','touchstart','click'].forEach(ev=>window.addEventListener(ev,()=>ac(),{capture:true}));
 function tone(f,d,t,v,w,drop){if(!sfxOn)return;const c=ac();if(!c)return;const at=c.currentTime+(w||0),o=c.createOscillator(),g=c.createGain();o.type=t||'square';o.frequency.setValueAtTime(f,at);if(drop)o.frequency.exponentialRampToValueAtTime(Math.max(35,f*drop),at+d);g.gain.setValueAtTime(v||.1,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g);g.connect(_sfxBus||c.destination);o.start(at);o.stop(at+d+.02);}
@@ -302,7 +360,7 @@ const sfx={
   stage(){[523,659,784,1047].forEach((f,i)=>tone(f,.13,'square',.1,i*.1));},
   over(){tone(300,.18,'sawtooth',.11);tone(220,.22,'sawtooth',.11,.16);tone(150,.4,'sawtooth',.11,.34);},
 };
-const bgm=$('bgm');let bgmOn=localStorage.getItem('egmGR.bgm')!=='off',bgmNeedsGesture=false;
+const bgm=$('bgm');let bgmOn=true,bgmNeedsGesture=false;try{bgmOn=localStorage.getItem('egmGR.bgm')!=='off';}catch(e){}
 function syncAudioButtons(){const b=$('bgm-btn');b.textContent=!bgmOn?'🎵×':bgmNeedsGesture?'🎵!':'🎵';b.setAttribute('aria-label',bgmNeedsGesture?'배경음악 재생 재시도':'배경음악 켜기 또는 끄기');$('sfx-btn').textContent=sfxOn?'💥':'💥×';}
 function bgmPlay(){
   if(!bgmOn)return;
@@ -408,7 +466,7 @@ function bestKey(s){return 'egmGR.best.'+(s||'all');}
 let GS=null, raf=0, lastT=0, runSeq=0, starting=false;
 const classroom=window.ClassroomMatch;
 classroom?.ready.catch(()=>{});
-let classroomScore=0, classroomFinished=false;
+let classroomScore=0, classroomFinished=false,classroomConnected=true;
 function classroomOn(){return Boolean(classroom&&classroom.enabled);}
 function leaveActiveRun(){
   if(classroomOn()||!GS||GS.over)return;
@@ -431,7 +489,7 @@ function runLater(fn,delay,runId=GS&&GS.runId){
 function cancelRunTimer(id){if(!id)return;clearTimeout(id);runTimers.delete(id);}
 function clearRunTimers(){for(const id of runTimers)clearTimeout(id);runTimers.clear();bannerT=0;$('wave-banner').classList.remove('show');}
 function stopLoop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
-function startLoop(){if(raf||!GS||GS.over||document.hidden)return;lastT=performance.now();raf=requestAnimationFrame(loop);}
+function startLoop(){if(raf||!GS||GS.over||document.hidden||(classroomOn()&&!classroomConnected))return;lastT=performance.now();raf=requestAnimationFrame(loop);}
 function buildPool(scope){
   const keys=(scope&&scope!=='all')?[scope]:Object.keys(GAME_QUESTIONS).filter(k=>k!=='all'&&!GAME_QUESTIONS[k].hidden);
   const pool=[];keys.forEach(k=>{const u=GAME_QUESTIONS[k];if(!u)return;u.questions.forEach(q=>{if(q.opts&&q.opts.length>=2)pool.push({...q,unitLabel:u.label,unitColor:u.color});});});
@@ -470,9 +528,15 @@ async function startRun(scope,runId){
   $('spd-btn').textContent='▶ 1x';
   if(classroomOn()){$('spd-btn').disabled=true;$('spd-btn').hidden=true;}
   const best=loadRec(bestKey(scope));$('best-chip2').textContent='최고 '+(best?best.stage+'스테이지':'-');
-  activeUnitTier='basic';buildTowerBar();buildSummonBar();updateHud();nextQuestion();
+  activeUnitTier='basic';classroomDockView='basic';classroomActionMode='summon';buildTowerBar();buildSummonBar();renderClassroomDock();updateHud();
   startStage(1);
-  render();startLoop();
+  render();
+  if(classroomOn()){
+    classroom.markReady?.();
+    try{await classroom.ready;}catch(e){return;}
+    if(!classroom.isActive()||runId!==runSeq)return;
+  }
+  nextQuestion();startLoop();
 }
 
 function startStage(s){
@@ -533,6 +597,33 @@ function unitDrawY(u){return u.drawY??u.y;}
 
 // ── 강화 + 소환 바 ──
 let activeUnitTier='basic';
+let classroomDockView='basic',classroomActionMode='summon';
+function setupClassroomDock(){
+  if(!classroomOn())return;
+  const dock=document.createElement('div');dock.id='classroom-dock';
+  const tabs=document.createElement('div');tabs.id='classroom-dock-tabs';
+  [['basic','기본 유닛'],['advanced','고급 유닛'],['tower','기지 강화'],['action','소환']].forEach(([key,label])=>{
+    const btn=document.createElement('button');btn.type='button';btn.dataset.dock=key;btn.textContent=label;
+    btn.onclick=()=>{
+      if(key==='action')classroomActionMode=classroomActionMode==='summon'?'upgrade':'summon';
+      else{classroomDockView=key;if(key!=='tower'){activeUnitTier=key;buildSummonBar();}}
+      renderClassroomDock();
+    };
+    tabs.appendChild(btn);
+  });
+  const army=document.createElement('span');army.id='classroom-army';$('hud').appendChild(army);
+  dock.append(tabs,$('tower-bar'),$('summon-bar'));$('game').appendChild(dock);renderClassroomDock();
+}
+function renderClassroomDock(){
+  const dock=$('classroom-dock');if(!dock)return;
+  dock.dataset.actionMode=classroomActionMode;
+  $('tower-bar').hidden=classroomDockView!=='tower';$('summon-bar').hidden=classroomDockView==='tower';
+  dock.querySelectorAll('[data-dock]').forEach(b=>{
+    const action=b.dataset.dock==='action';
+    b.setAttribute('aria-pressed',String(action?classroomActionMode==='upgrade':classroomDockView===b.dataset.dock));
+    if(action){b.textContent=classroomActionMode==='summon'?'소환 ⇄ 강화':'강화 ⇄ 소환';b.setAttribute('aria-label',classroomActionMode==='summon'?'현재 소환, 유닛 강화로 전환':'현재 유닛 강화, 소환으로 전환');b.disabled=classroomDockView==='tower';}
+  });
+}
 function buildTowerBar(){
   const bar=$('tower-bar');bar.innerHTML='';
   Object.entries(TOWER_UPGRADES).forEach(([key,u])=>{const b=document.createElement('button');b.className='tower-btn';b.dataset.key=key;b.innerHTML=`<span class="tower-icon">${u.icon}</span><span class="tower-copy"><span class="tower-name"></span><span class="tower-cost"></span><span class="tower-effect"></span></span>`;b.onclick=()=>upgradeTower(key);bar.appendChild(b);});
@@ -579,8 +670,8 @@ function upgradeTower(key){
 function updateUpgradeUI(){
   const g=GS;if(!g)return;
   document.querySelectorAll('.tower-btn').forEach(b=>{const d=TOWER_UPGRADES[b.dataset.key],lv=g.towerLv[b.dataset.key],max=lv>=d.max,c=max?'최대 강화':`Lv.${lv} → ${lv+1} · ⚡${d.cost[lv]}`;b.querySelector('.tower-name').textContent=d.name+' Lv.'+lv;b.querySelector('.tower-cost').textContent=c;b.querySelector('.tower-effect').textContent=max?'★ 완료':'다음: '+d.effect(lv);b.classList.toggle('maxed',max);b.classList.toggle('poor',!max&&g.energy<d.cost[lv]);});
-  document.querySelectorAll('.unit-card').forEach(card=>{const u=MY_UNITS.find(x=>x.key===card.dataset.key),lv=g.unitLv[u.key],max=lv>=3,cost=UNIT_UP_COST[lv],summon=card.querySelector('.summon-btn');summon.innerHTML=`${u.emoji} <span class="s-full">${u.name}</span><span class="s-short">${u.short}</span> ⚡${u.cost}`;summon.setAttribute('aria-label',`${u.role} ${u.name} 소환, 기력 ${u.cost}`);card.querySelector('.upgrade-btn').textContent=max?'★ MAX':`Lv.${lv} 강화 ⚡${cost}`;card.classList.toggle('lv3',max);card.querySelector('.upgrade-btn').classList.toggle('maxed',max);card.querySelector('.upgrade-btn').classList.toggle('poor',!max&&g.energy<cost);summon.classList.toggle('poor',g.energy<u.cost);});
-  const alive=g.units.filter(x=>x.side==='my'&&!x.dead).length;if($('army-count'))$('army-count').textContent=`출전 ${alive} / ${MAX_MY_UNITS} · 종료 시 정예 3명 귀환`;
+  document.querySelectorAll('.unit-card').forEach(card=>{const u=MY_UNITS.find(x=>x.key===card.dataset.key),lv=g.unitLv[u.key],max=lv>=3,cost=UNIT_UP_COST[lv],summon=card.querySelector('.summon-btn');summon.innerHTML=`${u.emoji} <span class="s-full">${u.name}</span><span class="s-short">${u.short}</span> ⚡${u.cost}`;summon.setAttribute('aria-label',`${u.role} ${u.name} 소환, 기력 ${u.cost}`);card.querySelector('.upgrade-btn').textContent=classroomOn()?`${u.name} ${max?'최대':`Lv.${lv} → ${lv+1} ⚡${cost}`}`:max?'★ MAX':`Lv.${lv} 강화 ⚡${cost}`;card.classList.toggle('lv3',max);card.querySelector('.upgrade-btn').classList.toggle('maxed',max);card.querySelector('.upgrade-btn').classList.toggle('poor',!max&&g.energy<cost);summon.classList.toggle('poor',g.energy<u.cost);});
+  const alive=g.units.filter(x=>x.side==='my'&&!x.dead).length;if($('army-count'))$('army-count').textContent=`출전 ${alive} / ${MAX_MY_UNITS} · 종료 시 정예 3명 귀환`;if($('classroom-army'))$('classroom-army').textContent=`출전 ${alive}/${MAX_MY_UNITS}`;
 }
 function flashPoor(key){const b=[...document.querySelectorAll('.unit-card')].find(x=>x.dataset.key===key);if(b){b.style.transform='translateX(-3px)';runLater(()=>b.style.transform='',120);}}
 
@@ -788,6 +879,7 @@ async function nextQuestion(){
   const box=$('opts');box.innerHTML='';
   if (SoloInput.matches(q)) SoloInput.render(box, q, (value, button) => answer(button, value));
   else shuffled(q.opts).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(b,o);box.appendChild(b);});
+  if(classroomOn())classroom.questionShown?.(q);
 }
 async function answer(btn,val){
   const g=GS;if(!g||g.over||g.locked)return;g.locked=true;
@@ -808,7 +900,7 @@ async function answer(btn,val){
     g.energy=Math.min(g.energyMax,g.energy+gain);sfx.ok();
     $('q-reward').innerHTML='⚡+'+gain+(g.combo>=3?' <span style="color:#fde68a">'+g.combo+'콤보!</span>':'');
   }else{g.combo=0;g.energy=Math.min(g.energyMax,g.energy+4);sfx.ng();$('q-reward').innerHTML='<span style="color:#fca5a5">정답: '+correctAnswer+'</span> <span style="color:#fde68a">⚡+4</span>';}
-  if(result)$('q-reward').innerHTML+=' <span style="color:#67e8f9">경기 '+classroomScore+'점</span>';
+  if(result)$('q-reward').innerHTML+=' <span style="color:#67e8f9">교실 점수 '+classroomScore+'점</span>';
   updateHud();
   const questionCadence=correct?550:1250;
   runLater(()=>{if(!GS.over)nextQuestion();},Math.round(questionCadence/(classroomOn()?1:g.speed)),g.runId);
@@ -842,8 +934,8 @@ function gameOver(){
 }
 $('btn-retry').onclick=()=>requestRun(GS.scope);
 $('spd-btn').onclick=()=>{if(classroomOn()||!GS||GS.over)return;GS.speed=GS.speed===1?2:1;$('spd-btn').textContent=GS.speed===2?'▶▶ 2x':'▶ 1x';};
-$('bgm-btn').onclick=()=>{if(bgmOn&&bgmNeedsGesture){bgmPlay();return;}bgmOn=!bgmOn;localStorage.setItem('egmGR.bgm',bgmOn?'on':'off');bgmNeedsGesture=false;syncAudioButtons();if(bgmOn&&GS&&!GS.over)bgmPlay();else bgm.pause();};
-$('sfx-btn').onclick=()=>{sfxOn=!sfxOn;localStorage.setItem('egmGR.sfx',sfxOn?'on':'off');syncAudioButtons();if(sfxOn)sfx.coin();};
+$('bgm-btn').onclick=()=>{if(bgmOn&&bgmNeedsGesture){bgmPlay();return;}bgmOn=!bgmOn;try{localStorage.setItem('egmGR.bgm',bgmOn?'on':'off');}catch(e){}bgmNeedsGesture=false;syncAudioButtons();if(bgmOn&&GS&&!GS.over)bgmPlay();else bgm.pause();};
+$('sfx-btn').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('egmGR.sfx',sfxOn?'on':'off');}catch(e){}syncAudioButtons();if(sfxOn)sfx.coin();};
 syncAudioButtons();
 
 // 재생 정책으로 막힌 경우 다음 실제 터치에서 다시 시도한다.
@@ -887,11 +979,9 @@ if(!classroomOn()&&validUnitParam){
 }
 if(classroomOn()){
   classroom.onFinish(stopForClassroomFinish);
-  classroom.ready.then(()=>{if(!classroomFinished)requestRun(gateScope);}).catch(()=>{
-    document.documentElement.removeAttribute('data-solo-launch');
-    $('gate').style.display='flex';
-    $('gate-go').textContent='연결을 확인한 뒤 다시 시도';
-  });
+  classroom.onConnection?.(connected=>{classroomConnected=connected;if(connected&&GS&&classroom.remainingMs()>0)startLoop();else stopLoop();});
+  setupClassroomDock();
+  requestRun(gateScope);
 }
 </script>
 </body>

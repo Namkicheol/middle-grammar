@@ -796,3 +796,85 @@ body:has(#app .student-play) #app {
   #app .arena-game .arena-answers .answer-button { min-height: 52px; padding: 8px 10px; font-size: 17px; }
   #app .arena-game .arena-ranking > summary { min-height: 44px; }
 }
+
+/* Score race: keep the timer and every answer within reach at tablet/phone sizes. */
+#app .arena-game[data-mode="score_race"] .arena-scoreboard {
+  position:sticky; top:0;
+  min-height:58px;
+  padding:calc(6px + env(safe-area-inset-top)) clamp(10px,2vw,24px) 6px;
+  gap:8px;
+}
+#app .arena-game[data-mode="score_race"] .arena-floor {
+  min-height:calc(100svh - 58px - env(safe-area-inset-top));
+  padding:clamp(12px,3vh,24px) clamp(10px,3vw,32px) calc(16px + env(safe-area-inset-bottom));
+  gap:12px;
+  background:#102d3a;
+  overflow:visible;
+}
+#app .arena-game[data-mode="score_race"] .arena-question-console {
+  width:min(100%,960px);
+  margin-inline:auto;
+  gap:12px;
+}
+#app .arena-game[data-mode="score_race"] .arena-projection {
+  width:100%;
+  min-height:clamp(120px,28svh,240px);
+  padding:clamp(14px,2.7vw,28px);
+  aspect-ratio:auto;
+  box-shadow:none;
+}
+#app .arena-game[data-mode="score_race"] .question-console-top { margin-bottom:8px; }
+#app .arena-game[data-mode="score_race"] .question-kicker { font-size:14px; }
+#app .arena-game[data-mode="score_race"] .arena-mode-meta { font-size:12px; max-width:65%; }
+#app .arena-game[data-mode="score_race"] .question-kor { font-size:clamp(14px,1.8vw,21px); line-height:1.45; margin-bottom:8px; }
+#app .arena-game[data-mode="score_race"] .question-eng { font-size:clamp(24px,4.1vw,43px); line-height:1.24; text-align:left; text-wrap:pretty; }
+#app .arena-game[data-mode="score_race"] .question-eng.long-question { font-size:clamp(20px,3.1vw,34px); }
+#app .arena-game[data-mode="score_race"] .question-image { max-height:clamp(70px,16svh,160px); }
+#app .arena-game[data-mode="score_race"] .arena-answers { width:100%; margin:0; gap:9px; }
+#app .arena-game[data-mode="score_race"] .arena-answers .answer-button {
+  min-height:clamp(60px,11.5svh,96px);
+  padding:10px 12px;
+  gap:8px;
+  grid-template-columns:27px minmax(0,1fr);
+  font-size:clamp(17px,2.4vw,26px);
+  line-height:1.2;
+  touch-action:manipulation;
+  border-radius:10px;
+}
+#app .arena-game[data-mode="score_race"] .arena-answers .answer-key { width:26px; height:26px; font-size:12px; }
+#app .arena-game[data-mode="score_race"] .arena-answer-status:has(> *) { min-height:0; }
+#app .arena-game[data-mode="score_race"] .arena-answer-status .feedback { border-radius:8px; width:100%; text-align:center; box-shadow:none; }
+#app .arena-game[data-mode="score_race"] .arena-ranking {
+  position:relative;
+  inset:auto;
+  width:min(100%,960px);
+  margin:0 auto;
+}
+#app .arena-game[data-mode="score_race"] .arena-ranking > summary { margin:0; border:1px solid #627c8b; border-radius:10px; color:#e6f1f6; background:#173c4c; box-shadow:none; }
+#app .arena-game[data-mode="score_race"] .arena-floor > .team-summary { position:static; margin-inline:auto; }
+@media (max-width:780px) {
+  #app .arena-game[data-mode="score_race"] .arena-scoreboard-brand { display:none; }
+  #app .arena-game[data-mode="score_race"] .arena-answers { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #app .arena-game[data-mode="score_race"] .arena-answers[data-option-count="1"] { grid-template-columns:1fr; }
+}
+@media (max-height:650px) {
+  #app .arena-game[data-mode="score_race"] .arena-floor { padding-top:9px; gap:8px; }
+  #app .arena-game[data-mode="score_race"] .arena-question-console { gap:8px; }
+  #app .arena-game[data-mode="score_race"] .arena-projection { padding:12px 15px; }
+  #app .arena-game[data-mode="score_race"] .question-kor { margin-bottom:5px; font-size:clamp(13px,1.7vw,18px); }
+  #app .arena-game[data-mode="score_race"] .question-eng { font-size:clamp(21px,3.7vw,36px); }
+  #app .arena-game[data-mode="score_race"] .question-eng.long-question { font-size:clamp(18px,2.9vw,29px); }
+  #app .arena-game[data-mode="score_race"] .arena-answers .answer-button { min-height:clamp(56px,11.5svh,80px); }
+}
+@media (max-height:440px) and (min-width:680px) {
+  #app .arena-game[data-mode="score_race"] .arena-scoreboard { min-height:46px; padding-block:3px; }
+  #app .arena-game[data-mode="score_race"] .arena-answers { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #app .arena-game[data-mode="score_race"] .arena-answers[data-option-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #app .arena-game[data-mode="score_race"] .arena-answers[data-option-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #app .arena-game[data-mode="score_race"] .arena-answers[data-option-count="1"] { grid-template-columns:1fr; }
+}
+@media (max-width:480px) {
+  #app .arena-game[data-mode="score_race"] .arena-score-item.arena-player { display:none; }
+  #app .arena-game[data-mode="score_race"] .arena-score-item > span { font-size:11px; }
+  #app .arena-game[data-mode="score_race"] .arena-score-item > strong { font-size:16px; }
+}

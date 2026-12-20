@@ -160,7 +160,7 @@ let board=Array(SIZE*SIZE).fill(null), tray=[], selected=-1;
 let score=0, lines=0, combo=0, bestCombo=0, grammarCorrect=0, grammarTotal=0, grammarStreak=0;
 let rescuesRemaining=FREE_RESCUES, rescueUses=0, emergencyRescues=0;
 let challengeLeft=CHALLENGE_SECONDS, currentQuestion=null, currentSentence='', challengeKind='arrange', chosen=[], locked=false, timerId=null, dragState=null;
-let classroomFinished=false, stopClassroomFinish=null;
+let classroomFinished=false, classroomPlayStarted=!classroomMode, stopClassroomFinish=null;
 let challengeRunId=0;
 let lastHUDState='', lastChallengeTime=-1;
 const usedSentenceIds=new Set();
@@ -354,6 +354,7 @@ function updateHUD(){
   lastHUDState=state;$('score').textContent=score.toLocaleString();$('lines').textContent=lines;$('combo').textContent=combo;$('grammar').textContent=grammar;$('rescue-left').textContent=rescuesRemaining;$('time').textContent=displayTime;$('time').classList.toggle('crit',(classroomMode||duration>0)&&remaining<=20);$('phase-fill').style.width=pct+'%';$('phase-label').textContent=label;
 }
 function tick(){
+  if(!classroomPlayStarted)return;
   if(phase==='play'){
     reconcilePlayClock();updateHUD();
     if(remainingMs<=0){finish();return}
@@ -433,7 +434,7 @@ function finish(){if(phase==='over')return;challengeRunId++;cancelDrag();$('chal
 
 $('check-btn').onclick=checkSentence;$('reset-btn').onclick=resetWords;
 $('unit-label').textContent=(unit&&unit.label?unit.label:'전체 랜덤')+' · 줄을 완성해요';
-async function boot(){if(classroomMode){stopClassroomFinish=ClassroomMatch.onFinish(finish);const cfg=await ClassroomMatch.ready;if(!ClassroomMatch.isActive()){finish();return}remainingMs=Math.max(0,cfg.deadlineAt-Date.now());remaining=Math.ceil(remainingMs/1000);phaseRemaining=0;phaseRemainingMs=0}renderBoard();newTray();resumePlayClocks();updateHUD();timerId=setInterval(tick,250)}
+async function boot(){if(classroomMode){stopClassroomFinish=ClassroomMatch.onFinish(finish);const cfg=await ClassroomMatch.ready;if(!ClassroomMatch.isActive()){finish();return}classroomPlayStarted=true;remainingMs=Math.max(0,cfg.deadlineAt-Date.now());remaining=Math.ceil(remainingMs/1000);phaseRemaining=0;phaseRemainingMs=0}renderBoard();newTray();resumePlayClocks();updateHUD();timerId=setInterval(tick,250)}
 boot().catch(()=>finish());
 </script>
 </body>

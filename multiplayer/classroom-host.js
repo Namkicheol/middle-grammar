@@ -51,13 +51,25 @@ export function classroomGameUrl(mode) {
 }
 
 export class ClassroomHost {
-  constructor({ mount, mode, submitAnswer, retryConnection, leaveRoom }) {
+  constructor({ mount, mode, submitAnswer, retryConnection, leaveRoom, prepare, markReady, requestQuestion, sessionKey }) {
     this.mount = mount;
     this.mode = mode;
     this.submitAnswer = submitAnswer;
     this.retryConnection = retryConnection;
     this.leaveRoom = leaveRoom;
     this.connectionState = "connecting";
+    this.prepare = prepare;
+    this.markReady = markReady;
+    this.requestQuestion = requestQuestion;
+    this.sessionKey = String(sessionKey || "");
+    this.bridgeReady = false;
+    this.childReady = false;
+    this.registered = false;
+    this.registeredReady = false;
+    this.questionRequestedAt = 0;
+    this.started = false;
+    this.loadStartedAt = Date.now();
+    this.status = "waiting";
     this.url = classroomGameUrl(mode);
     this.childOrigin = this.url.origin;
     this.question = null;
@@ -70,17 +82,21 @@ export class ClassroomHost {
     this.onMessage = this.onMessage.bind(this);
     window.addEventListener("message", this.onMessage);
     this.renderShell();
-    this.clock = window.setInterval(() => this.updateTimer(), 1000);
+    this.clock = window.setInterval(() => {
+      this.updateTimer();
+      this.syncLaunch();
+      this.requestWaitingQuestion();
+    }, 250);
   }
 
   renderShell() {
     const title = escapeHtml(GAME_LABELS[this.mode] || "교실 게임");
     this.mount.innerHTML = `<section class="screen classroom-host" aria-label="${title}">
-      <header class="classroom-hud"><div><small>대회 점수</small><strong data-classroom-score>0점</strong></div><div><small>현재 순위</small><strong data-classroom-rank>-위</strong></div><div><small>남은 시간</small><strong data-classroom-time>0:00</strong></div><button class="game-sound-toggle in-game" type="button" data-game-sound-toggle aria-pressed="false">🔊 소리</button></header>
-      <p class="classroom-score-note">게임마다 승리 조건을 확인하고 시작하세요.</p>
-      <div class="classroom-frame-wrap"><iframe class="classroom-frame" title="${title} 교실 경기" src="${this.url.href}" allow="autoplay; fullscreen" referrerpolicy="strict-origin"></iframe>
-        <div class="classroom-connection" data-classroom-connection hidden>
-          <div class="classroom-connection-card" role="status" aria-live="polite"><strong data-connection-title></strong><p data-connection-detail></p><button type="button" data-connection-action hidden></button></div>
+      <header class="classroom-hud"><div><small>교실 정답 점수</small><strong data-classroom-score>0점</strong></div><div><small>현재 순위</small><strong data-classroom-rank>-위</strong></div><div><small>남은 시간</small><strong data-classroom-time>0:00</strong></div><button class="game-sound-toggle in-game" type="button" data-game-sound-toggle aria-pressed="false">🔊 소리</button></header>
+      <p class="classroom-score-note">게임 안의 점수와 교실 정답 점수는 별도예요.</p>
+      <div class="classroom-frame-wrap classroom-loading"><iframe class="classroom-frame" title="${title} 교실 경기" src="${this.url.href}" allow="autoplay; fullscreen" referrerpolicy="strict-origin"></iframe>
+        <div class="classroom-connection" data-classroom-connection>
+          <div class="classroom-connection-card" role="status" aria-live="polite"><strong data-connection-title>게임 준비 중</strong><p data-connection-detail>게임 화면을 불러오고 있어요.</p><button type="button" data-connection-action hidden></button><button class="classroom-leave" type="button" data-classroom-leave>방 나가기</button></div>
         </div>
       </div>
       ${this.mode === "sentence_blast"
@@ -90,8 +106,93 @@ export class ClassroomHost {
     this.iframe = this.mount.querySelector(".classroom-frame");
     this.mount.querySelector("[data-connection-action]")?.addEventListener?.("click", () => {
       if (this.connectionState === "rejected") this.leaveRoom?.();
+      else if (!this.childReady && this.connectionState === "connected") this.reloadChild();
       else this.retryConnection?.();
     });
+    this.mount.querySelector("[data-classroom-leave]")?.addEventListener?.("click", () => this.leaveRoom?.());
+  }
+
+  reloadChild() {
+    this.bridgeReady = false;
+    this.childReady = false;
+    this.started = false;
+    this.loadStartedAt = Date.now();
+    this.waitingQuestions = [];
+    this.questionRequestedAt = 0;
+    this.iframe.src = this.url.href;
+    this.syncLaunch();
+  }
+
+  nativeState() {
+    try { return JSON.parse(sessionStorage.getItem("mg.classroom.native." + this.sessionKey) || "null"); }
+    catch { return null; }
+  }
+
+  saveNativeState(value) {
+    if (!this.sessionKey || this.mode !== "tower_race") return;
+    try {
+      const data = JSON.stringify(value);
+      if (data && data.length <= 32768) sessionStorage.setItem("mg.classroom.native." + this.sessionKey, data);
+    } catch {}
+  }
+
+  syncLaunch() {
+    if (!this.active || !this.config) return;
+    const connected = this.connectionState === "connected";
+    if (connected && !this.registered && this.prepare) {
+      try { this.prepare(); this.registered = true; } catch {}
+    }
+    if (connected && this.registered && this.childReady && !this.registeredReady && this.markReady) {
+      try { this.markReady(); this.registeredReady = true; } catch {}
+    }
+    const canStart = connected && this.childReady && this.status === "playing" && Date.now() >= this.config.startedAt;
+    if (canStart && !this.started) {
+      this.started = true;
+      this.post({ type: "config", value: { mode: this.mode, deadlineAt: this.config.deadlineAt,
+        started: true, sessionKey: this.sessionKey, nativeState: this.nativeState() } });
+    }
+    const showGame = connected && this.started;
+    const notice = this.mount.querySelector("[data-classroom-connection]");
+    if (!notice) return;
+    notice.hidden = showGame;
+    if (this.iframe) {
+      this.iframe.inert = !showGame;
+      this.iframe.closest?.(".classroom-frame-wrap")?.classList.toggle("classroom-loading", !this.started);
+    }
+    if (showGame) return;
+    const title = this.mount.querySelector("[data-connection-title]");
+    const detail = this.mount.querySelector("[data-connection-detail]");
+    const button = this.mount.querySelector("[data-connection-action]");
+    const leave = this.mount.querySelector("[data-classroom-leave]");
+    const terminal = ["exhausted", "rejected"].includes(this.connectionState);
+    const loadingSlow = !this.childReady && Date.now() - this.loadStartedAt >= 12000;
+    const identity = this.nickname ? `${this.nickname} · 방 ${this.roomCode}` : "";
+    if (!connected) {
+      title.textContent = this.connectionState === "rejected" ? "참가 정보가 만료됐어요" : terminal ? "연결이 끊겼어요" : "서버에 다시 연결 중";
+      detail.textContent = this.connectionState === "rejected" ? "선생님에게 새 방 번호를 확인해 주세요." : "연결하면 같은 경기로 돌아와요. 시작된 경기 시간은 계속 진행돼요.";
+      button.hidden = !terminal;
+      button.textContent = this.connectionState === "rejected" ? "나가기" : "다시 연결";
+    } else if (this.status === "waiting") {
+      title.textContent = "선생님을 기다리는 중";
+      detail.textContent = `${identity} · ${this.childReady ? "게임 준비 완료" : loadingSlow ? "게임 로딩이 지연되고 있어요." : "게임 준비 중"}`;
+      button.hidden = !loadingSlow;
+      button.textContent = "게임 다시 불러오기";
+    } else {
+      title.textContent = this.childReady ? "친구들의 게임 준비를 기다리는 중" : "게임 준비 중";
+      detail.textContent = this.config.startedAt > Date.now()
+        ? "공통 경기 시간이 시작되기 전까지 최대 20초 준비해요."
+        : "경기가 이미 시작됐어요. 로딩이 끝나면 남은 시간부터 참여해요.";
+      button.hidden = !loadingSlow;
+      button.textContent = "게임 다시 불러오기";
+    }
+    if (leave) leave.hidden = this.connectionState === "rejected";
+  }
+
+  requestWaitingQuestion() {
+    if (!this.waitingQuestions.length || !this.started || this.connectionState !== "connected" ||
+      Date.now() - this.questionRequestedAt < 1500) return;
+    this.questionRequestedAt = Date.now();
+    try { this.requestQuestion?.(); } catch { this.questionRequestedAt = 0; }
   }
 
   post(message) {
@@ -107,10 +208,21 @@ export class ClassroomHost {
     const message = event.data;
     if (!message || message.channel !== CHANNEL) return;
     if (message.type === "ready") {
-      this.post({ type: "config", value: this.config || { mode: this.mode, deadlineAt: 0 } });
+      this.bridgeReady = true;
+      this.post({ type: "connection", connected: this.connectionState === "connected" });
+      this.post({ type: "config", value: { mode: this.mode, deadlineAt: 0, started: false, sessionKey: this.sessionKey } });
+      this.syncLaunch();
+    } else if (message.type === "prepared") {
+      this.childReady = true;
+      this.syncLaunch();
+    } else if (message.type === "native-state") {
+      this.saveNativeState(message.value);
     } else if (message.type === "get-question") {
-      if (this.question) this.respond(message.requestId, true, this.question);
-      else this.waitingQuestions.push(message.requestId);
+      if (!this.requestQuestion && this.question) this.respond(message.requestId, true, this.question);
+      else {
+        this.waitingQuestions.push(message.requestId);
+        this.requestWaitingQuestion();
+      }
     } else if (message.type === "answer") {
       this.acceptAnswer(message);
     }
@@ -133,9 +245,12 @@ export class ClassroomHost {
     }
   }
 
-  update({ question, deadlineAt, score, rank, leaderboard, connected, lastAnswer }) {
+  update({ question, deadlineAt, startedAt = 0, status = "playing", nickname = "", roomCode = "", score, rank, leaderboard, connected, lastAnswer }) {
     if (!this.active) return;
-    this.config = { mode: this.mode, deadlineAt: Number(deadlineAt) || 0 };
+    this.config = { mode: this.mode, deadlineAt: Number(deadlineAt) || 0, startedAt: Number(startedAt) || 0 };
+    this.status = status;
+    this.nickname = nickname;
+    this.roomCode = roomCode;
     if (lastAnswer) this.answerResult(lastAnswer);
     const next = safeQuestion(question);
     const nextKey = next ? `${next.occurrenceIndex}:${next.id}` : "";
@@ -160,7 +275,8 @@ export class ClassroomHost {
     if (nextKey && nextKey !== this.questionKey && !this.completedKeys.has(nextKey)) {
       this.question = next;
       this.questionKey = nextKey;
-      for (const requestId of this.waitingQuestions.splice(0)) this.respond(requestId, true, next);
+      this.questionRequestedAt = 0;
+      if (!this.requestQuestion) for (const requestId of this.waitingQuestions.splice(0)) this.respond(requestId, true, next);
     } else if (!nextKey || this.completedKeys.has(nextKey) || this.uncertainKeys.has(nextKey)) {
       this.question = null;
     }
@@ -176,27 +292,32 @@ export class ClassroomHost {
       ranks.innerHTML = (leaderboard || []).slice(0, 5).map((entry) => `<li><span>${escapeHtml(entry.name || entry.nickname || "학생")}</span><strong>${Number(entry.score || 0).toLocaleString()}점</strong></li>`).join("");
     }
     if (connected === false) this.connectionChanged(false);
+    this.syncLaunch();
+    this.requestWaitingQuestion();
+  }
+
+  questionReleased(question) {
+    const next = safeQuestion(question);
+    if (!next) return;
+    const key = `${next.occurrenceIndex}:${next.id}`;
+    if (this.completedKeys.has(key) || this.uncertainKeys.has(key)) return;
+    this.question = next;
+    this.questionKey = key;
+    this.questionRequestedAt = 0;
+    for (const id of this.waitingQuestions.splice(0)) this.respond(id, true, next);
   }
 
   setConnectionState(name) {
     if (!this.active) return;
     const previous = this.connectionState;
     this.connectionState = name;
-    const connected = name === "connected";
-    if (this.iframe) this.iframe.inert = !connected;
-    const notice = this.mount.querySelector("[data-classroom-connection]");
-    if (!notice) return;
-    notice.hidden = connected;
-    if (connected) return;
-    const title = this.mount.querySelector("[data-connection-title]");
-    const detail = this.mount.querySelector("[data-connection-detail]");
-    const button = this.mount.querySelector("[data-connection-action]");
-    const terminal = name === "exhausted" || name === "rejected";
-    title.textContent = name === "rejected" ? "참가 정보가 만료됐어요" : terminal ? "연결이 끊겼어요" : "서버에 다시 연결 중";
-    detail.textContent = name === "rejected" ? "선생님에게 새 방 번호를 확인해 주세요." : "연결이 복구되면 같은 경기로 돌아와요. 교실 경기 시간은 계속 진행돼요.";
-    button.hidden = !terminal;
-    button.textContent = name === "rejected" ? "나가기" : "다시 연결";
-    if (terminal && previous !== name) button.focus({ preventScroll: true });
+    if (this.bridgeReady && previous !== name) this.post({ type: "connection", connected: name === "connected" });
+    if (previous !== name && name !== "connected") {
+      this.registered = false;
+      this.registeredReady = false;
+      this.questionRequestedAt = 0;
+    }
+    this.syncLaunch();
   }
 
   connectionChanged(connected) {
@@ -207,9 +328,10 @@ export class ClassroomHost {
   }
 
   updateTimer() {
-    const remaining = Math.max(0, Math.ceil((Number(this.config?.deadlineAt || 0) - Date.now()) / 1000));
+    const now = Date.now();
+    const remaining = Math.max(0, Math.ceil((Number(this.config?.deadlineAt || 0) - Math.max(now, Number(this.config?.startedAt || 0))) / 1000));
     const timer = this.mount.querySelector("[data-classroom-time]");
-    if (timer) timer.textContent = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+    if (timer) timer.textContent = this.status === "waiting" ? "대기 중" : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
   }
 
   answerResult(result) {

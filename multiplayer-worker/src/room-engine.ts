@@ -31,6 +31,7 @@ export interface AnswerRecord {
   occurrenceIndex: number;
   questionId: string;
   correct: boolean;
+  selectedAnswer?: string;
   responseTimeMs: number;
   scoreGain: number;
   submittedAt: number;
@@ -44,6 +45,10 @@ export type RoomMode = typeof ROOM_MODES[number];
 export function isClassroomMode(mode: RoomMode): boolean {
   return (CLASSROOM_MODES as readonly string[]).includes(mode);
 }
+export function isIframeClassroomMode(mode: RoomMode): boolean {
+  return isClassroomMode(mode) && mode !== "space_raiders";
+}
+export const CLASSROOM_PREPARE_MS = 20_000;
 export type PlayStyle = "individual" | "team";
 export type TreasureOutcomeKind = "safe_bonus" | "loot" | "share" | "trap";
 export type TreasureEventKind = TreasureOutcomeKind | "double" | "triple" | "donate" | "gift" | "angel" | "global_bomb";
@@ -308,6 +313,8 @@ export interface PlayerState {
   optionOrders: Record<string, string[]>;
   questionIndex: number;
   questionStartedAt?: number;
+  classroomPrepared?: boolean;
+  classroomReady?: boolean;
   pendingTreasureChoices?: TreasureChoice[];
   consumedTreasureChoiceIds?: string[];
   starDust: number;
@@ -411,6 +418,7 @@ export interface JoinPlayerInput {
   nickname: string;
   kartDesign?: string;
   kartColor?: string;
+  classroomPrepare?: boolean;
   resumeTokenHash: string;
   joinedAt: number;
 }
@@ -581,7 +589,7 @@ export interface PublicRoomView {
   self?: TeacherLeaderboardEntry & {
     streak: number;
     currentQuestion?: SafeQuestion;
-    lastAnswer?: AnswerRecord & { correctAnswer: string };
+    lastAnswer?: AnswerRecord & { correctAnswer: string; prompt?: string };
     answeredQuestionIds: string[];
     treasureChoices?: TreasureChoiceView[];
     vaultRun?: VaultRunState;
@@ -723,7 +731,9 @@ export function joinPlayer(
     questionOrder,
     optionOrders,
     questionIndex: 0,
-    questionStartedAt: state.status === "playing" ? input.joinedAt : undefined,
+    questionStartedAt: state.status === "playing" && !(isIframeClassroomMode(state.mode) && input.classroomPrepare)
+      ? Math.max(input.joinedAt, state.startedAt ?? input.joinedAt) : undefined,
+    ...(isIframeClassroomMode(state.mode) && input.classroomPrepare ? { classroomPrepared: true, classroomReady: false } : {}),
     starDust: 0,
     vaultRun: state.mode === "treasure_heist" ? { unbanked: 0, depth: 0, shield: 1, switchCharge: 0 } : undefined,
     teamId: state.playStyle === "team" ? chooseTeamId(state) : undefined,
@@ -758,20 +768,66 @@ export function startRoom(state: RoomState, startedAt: number): RoomState {
   if (!Number.isFinite(startedAt) || startedAt < state.createdAt) {
     throw new EngineError("INVALID_START_TIME", "The room start time is invalid.");
   }
+  // A browser student preloads its child in the lobby. A bounded common
+  // start barrier gives slow devices time to finish, without moving the clock
+  // after the match has started or allowing one device to block it indefinitely.
+  const waiting = isIframeClassroomMode(state.mode) &&
+    Object.values(state.players).some(player => player.classroomPrepared && !player.classroomReady);
+  const startAt = startedAt + (waiting ? CLASSROOM_PREPARE_MS : 0);
   const players = Object.fromEntries(
     Object.entries(state.players).map(([playerId, player]) => [
       playerId,
       {
         ...player,
         questionIndex: 0,
-        questionStartedAt: startedAt,
+        questionStartedAt: player.classroomPrepared ? undefined : startAt,
         maze: player.maze ? { ...player.maze } : undefined,
         space: player.space ? cloneSpaceState(player.space) : undefined,
         kart: player.kart ? createKart(startedAt, player.kart.design, player.kart.color, state.kartLaps ?? 1) : undefined,
       },
     ]),
   );
-  return { ...state, status: "playing", startedAt, players };
+  return { ...state, status: "playing", startedAt: startAt, players };
+}
+
+export function prepareClassroomPlayer(state: RoomState, playerId: string, now: number, ready = false): RoomState {
+  const player = state.players[playerId];
+  if (!isIframeClassroomMode(state.mode) || !player || state.status === "finished") {
+    throw new EngineError("ROOM_NOT_PLAYING", "Classroom game is unavailable.");
+  }
+  const resettingLobbyReady = state.status === "lobby" && player.classroomPrepared && player.classroomReady && !ready;
+  if (player.classroomPrepared && !resettingLobbyReady && (!ready || player.classroomReady)) return state;
+  const next = {
+    ...state,
+    players: { ...state.players, [playerId]: {
+      ...player,
+      classroomPrepared: true,
+      classroomReady: resettingLobbyReady ? false : Boolean(player.classroomReady || ready),
+      // First enlistment suppresses the next question until the child requests it.
+      questionStartedAt: player.classroomPrepared ? player.questionStartedAt : undefined,
+    } },
+  };
+  if (next.status === "playing" && next.startedAt !== undefined && now < next.startedAt &&
+    Object.values(next.players).every(p => !p.classroomPrepared || p.classroomReady)) {
+    // The barrier is still open. Release everyone on the same server timestamp.
+    return { ...next, startedAt: now, players: Object.fromEntries(Object.entries(next.players).map(([id, p]) =>
+      [id, { ...p, questionStartedAt: p.classroomPrepared ? undefined : now }])) };
+  }
+  return next;
+}
+
+export function releaseClassroomQuestion(state: RoomState, playerId: string, serverNow: number): RoomState {
+  const player = state.players[playerId];
+  if (!isIframeClassroomMode(state.mode) || !player?.classroomPrepared || !player.classroomReady ||
+    state.status !== "playing" || state.startedAt === undefined || serverNow < state.startedAt) {
+    throw new EngineError("ROOM_NOT_PLAYING", "Wait for the classroom game to begin.");
+  }
+  if (serverNow >= state.startedAt + state.durationSeconds * 1000) {
+    throw new EngineError("ROOM_EXPIRED", "The room time has expired.");
+  }
+  // Retries, reconnects and duplicate requests must never reset exposure time.
+  if (player.questionStartedAt !== undefined) return state;
+  return { ...state, players: { ...state.players, [playerId]: { ...player, questionStartedAt: serverNow } } };
 }
 
 export function submitAnswer(
@@ -846,7 +902,7 @@ export function submitAnswer(
     !Number.isFinite(input.serverNow) ||
     state.startedAt === undefined ||
     player.questionStartedAt === undefined ||
-    input.serverNow < player.questionStartedAt
+    input.serverNow < player.questionStartedAt || input.serverNow < state.startedAt
   ) {
     throw new EngineError("INVALID_SUBMISSION_TIME", "The submission time is invalid.");
   }
@@ -863,6 +919,7 @@ export function submitAnswer(
     occurrenceIndex: input.occurrenceIndex,
     questionId: input.questionId,
     correct,
+    selectedAnswer: input.answer,
     responseTimeMs,
     scoreGain,
     submittedAt: input.serverNow,
@@ -892,7 +949,7 @@ export function submitAnswer(
     lastSeenAt: input.serverNow,
     lastAnswer: answerRecord,
     questionIndex: player.questionIndex + 1,
-    questionStartedAt: input.serverNow,
+    questionStartedAt: player.classroomPrepared ? undefined : input.serverNow,
     starDust: player.starDust ?? 0,
     maze: nextMaze,
     vaultRun: nextVaultRun,
@@ -1761,6 +1818,7 @@ export function publicRoomState(
       : {}),
   }));
   const viewer = viewerPlayerId ? state.players[viewerPlayerId] : undefined;
+  const lastQuestion = viewer?.lastAnswer && state.questions.find(q => q.id === viewer.lastAnswer!.questionId);
 
   return {
     code: state.code,
@@ -1789,8 +1847,9 @@ export function publicRoomState(
           streak: viewer.streak,
           currentQuestion: state.mode === "grammar_kart" && viewer.kart && kartViewFor(state, viewer)?.finishedAt ? undefined : currentSafeQuestion(state, viewer),
           ...(state.mode === "grammar_kart" && viewer.kart ? { kart: kartViewFor(state, viewer) } : {}),
-          ...(isClassroomMode(state.mode) && viewer.lastAnswer ? {
-            lastAnswer: { ...viewer.lastAnswer, correctAnswer: state.questions.find((q) => q.id === viewer.lastAnswer!.questionId)!.ans },
+          ...((isClassroomMode(state.mode) || (state.status === "finished" && (state.mode === "score_race" || state.mode === "grammar_kart"))) &&
+            viewer.lastAnswer && lastQuestion ? {
+            lastAnswer: { ...viewer.lastAnswer, correctAnswer: lastQuestion.ans, prompt: lastQuestion.eng },
           } : {}),
           answeredQuestionIds: answeredQuestionIdsInCurrentCycle(state, viewer),
           treasureChoices: viewer.pendingTreasureChoices?.map(toTreasureChoiceView),
@@ -1876,6 +1935,7 @@ function mazePlayerView(state: RoomState, player: PlayerState, now: number): Maz
 
 function currentSafeQuestion(state: RoomState, player: PlayerState): SafeQuestion | undefined {
   if (state.status !== "playing") return undefined;
+  if (isIframeClassroomMode(state.mode) && player.classroomPrepared && player.questionStartedAt === undefined) return undefined;
   if (state.mode === "grammar_kart" && (!player.kart ||
     (kartViewFor(state, player)?.distance ?? 0) < kartQuestionMark(player.questionIndex, state.kartLaps))) return undefined;
   if (state.mode === "grammar_escape" && escapeRunForPlayer(state, player)?.escapedAt !== undefined) {

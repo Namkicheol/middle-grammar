@@ -203,3 +203,103 @@ body:has(#app .results-stage) .results-stage { margin:0 0 16px; border-radius:0 
   .results-podium-place-1 .results-podium-person strong { font-size:27px; }
   .results-podium-place-1 .results-podium-person span { font-size:20px; }
 }
+
+/* A student needs their own learning record and next action immediately. */
+body:has(#app .student-result-summary) { background:#f0f4f8; color:#172d46; }
+body:has(#app .student-result-summary) > .site-header,
+body:has(#app .student-result-summary) > .status-message { display:none; }
+body:has(#app .student-result-summary) #app {
+  width:min(100%,720px);
+  padding:clamp(8px,2vw,24px) clamp(10px,3vw,24px) 16px;
+  min-height:100svh;
+}
+#app .student-result-summary {
+  animation:none;
+  display:grid;
+  gap:12px;
+  padding:clamp(12px,3vw,24px);
+  border:1px solid #d5dee9;
+  border-radius:16px;
+  background:#fff;
+  color:#172d46;
+  box-shadow:0 5px 18px #1733500d;
+}
+.student-result-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.student-result-header > div { min-width:0; }
+.student-result-header p { margin:0 0 4px; color:#52657a; font-size:13px; font-weight:750; }
+.student-result-header h1 { margin:0; color:#172d46; font-size:clamp(19px,4.8vw,27px); line-height:1.24; overflow-wrap:anywhere; }
+.student-result-header h1:focus { outline:none; }
+.student-result-sound,.student-result-replay {
+  flex:0 0 auto;
+  min-height:44px;
+  padding:8px 11px;
+  border:1px solid #a9bbcf;
+  border-radius:10px;
+  background:#fff;
+  color:#233b56;
+  font:inherit;
+  font-size:13px;
+  font-weight:750;
+  cursor:pointer;
+}
+.student-result-record {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);
+  gap:10px;
+  padding:14px 16px;
+  border:1px solid #284d6e;
+  border-radius:12px;
+  background:#17344f;
+  color:#fff;
+}
+.student-result-record > div:not(.student-team-record) { display:grid; gap:4px; align-content:center; }
+.student-result-record > div > span { color:#c7d9e8; font-size:13px; font-weight:700; }
+.student-result-record strong { font-size:clamp(26px,6vw,38px); line-height:1.1; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.student-record-rank { border-right:1px solid #52718a; }
+.student-record-rank small { font-size:17px; margin-left:2px; font-weight:750; }
+.student-team-record { grid-column:1/-1; font-size:13px; color:#d9ebf9; }
+.student-result-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border:1px solid #d7e1ec; border-radius:12px; background:#f7f9fc; }
+.student-result-stats > div { min-width:0; display:grid; align-content:center; justify-items:center; gap:4px; padding:10px 4px; }
+.student-result-stats > div + div { border-left:1px solid #d7e1ec; }
+.student-result-stats strong { color:#172d46; font-size:clamp(19px,4.8vw,29px); font-variant-numeric:tabular-nums; line-height:1.15; white-space:nowrap; }
+.student-result-stats strong small { color:#465d75; font-size:.74em; font-weight:700; }
+.student-result-stats span { color:#4c6075; font-size:12px; font-weight:700; }
+.student-last-answer { display:grid; gap:5px; padding:11px 12px; border:1px solid #d5e2ed; border-left:4px solid #348265; border-radius:9px; background:#f5faf7; }
+.student-last-answer.is-wrong { background:#fff7f6; border-color:#e8c9c6; border-left-color:#b6493b; }
+.student-last-answer-heading { display:flex; justify-content:space-between; align-items:center; color:#284760; font-size:13px; }
+.student-last-answer-heading span { color:#176b43; font-weight:850; }
+.student-last-answer.is-wrong .student-last-answer-heading span { color:#a1302f; }
+.student-last-question { margin:0; font-size:15px; line-height:1.35; font-weight:750; color:#1c324c; overflow-wrap:anywhere; }
+.student-answer-review { display:flex; flex-wrap:wrap; gap:6px 18px; color:#485d73; font-size:13px; line-height:1.4; }
+.student-answer-review b { color:#1b344c; }
+.student-result-review-note { margin:0; color:#455b70; font-size:14px; line-height:1.45; }
+.student-result-actions { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:8px; }
+.student-result-actions .button,.student-result-actions button {
+  min-height:48px; display:flex; align-items:center; justify-content:center; padding:9px 8px; border-radius:10px; font-size:15px; text-decoration:none; text-align:center;
+}
+.student-result-actions .primary-button { color:white; background:#1b5779; border-color:#1b5779; box-shadow:none; }
+.student-result-actions .secondary-button { background:#f2f6fa; color:#244462; border:1px solid #a9bbcf; }
+.student-result-summary button:focus-visible,.student-result-summary a:focus-visible { outline:3px solid #065a9b; outline-offset:2px; }
+.student-result-ranking { display:grid; gap:8px; border-top:1px solid #d5dee9; padding-top:9px; }
+.student-result-ranking-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.student-result-ranking-heading h2 { margin:0; font-size:18px; }
+.student-result-summary .rank-row { border:1px solid #e0e7ef; background:#f7f9fc; min-height:44px; padding:8px; }
+.student-result-summary .rank-row.me { background:#e6f1fc; border-color:#82aacb; color:#173b60; box-shadow:none; }
+.student-result-summary .rank-number,.student-result-summary .rank-name,.student-result-summary .rank-score { font-size:14px; }
+.student-result-retention { margin:0; font-size:12px; color:#53677a; line-height:1.4; }
+@media(max-height:620px) and (max-width:850px) {
+  #app .student-result-summary { gap:9px; padding:12px; }
+  .student-result-record { padding:10px 12px; }
+  .student-result-stats > div { padding-block:8px; }
+  .student-last-answer { padding:8px 10px; }
+}
+@media (max-height:440px) and (min-width:560px) {
+  body:has(#app .student-result-summary) #app { padding:8px 12px 12px; }
+  #app .student-result-summary { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; padding:10px 12px; }
+  .student-result-header,.student-last-answer,.student-result-review-note,.student-result-actions,.student-result-ranking,.student-result-retention { grid-column:1/-1; }
+  .student-result-record { padding:9px 12px; }
+  .student-result-record strong { font-size:25px; }
+  .student-result-stats strong { font-size:21px; }
+  .student-result-stats > div { padding:7px 3px; }
+  .student-last-answer { padding:7px 10px; }
+}

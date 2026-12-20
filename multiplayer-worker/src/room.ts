@@ -5,6 +5,8 @@ import {
   normalizeNickname,
   publicRoomState,
   startRoom,
+  prepareClassroomPlayer,
+  releaseClassroomQuestion,
   submitAnswer,
   chooseTreasure,
   spaceAction,
@@ -118,7 +120,11 @@ export class GameRoom implements DurableObject {
           await this.broadcastState(record);
           await this.ctx.storage.setAlarm(this.nextAlarmAt(Math.min(deadline, now + 1000)));
         }
-      } else await this.ctx.storage.setAlarm(this.nextAlarmAt(deadline));
+      } else {
+        // A preparation barrier's first alarm also publishes the common start.
+        await this.broadcastState(record);
+        await this.ctx.storage.setAlarm(this.nextAlarmAt(deadline));
+      }
       return;
     }
     if (!record.reportStored) {
@@ -148,6 +154,25 @@ export class GameRoom implements DurableObject {
       }
       record = await this.requireRecord();
       this.assertPlayerHash(record.state, attachment.playerId, attachment.resumeTokenHash);
+      if (payload.type === "classroom_prepare" || payload.type === "classroom_ready") {
+        const previous = record.state;
+        record.state = prepareClassroomPlayer(previous, attachment.playerId, Date.now(), payload.type === "classroom_ready");
+        if (record.state !== previous) {
+          await this.putRecord(record);
+          if (record.state.status === "playing" && previous.startedAt !== record.state.startedAt) {
+            await this.ctx.storage.setAlarm(this.nextAlarmAt(record.state.startedAt! + record.state.durationSeconds * 1000));
+            await this.broadcastState(record);
+          }
+        }
+        return;
+      }
+      if (payload.type === "classroom_question") {
+        const previous = record.state;
+        record.state = releaseClassroomQuestion(previous, attachment.playerId, Date.now());
+        if (record.state !== previous) await this.putRecord(record);
+        socket.send(JSON.stringify({ type: "classroom_question", state: studentView(record, attachment.playerId) }));
+        return;
+      }
       if (payload.type === "treasure_choice") {
         if (typeof payload.choiceId !== "string" || !payload.choiceId) {
           throw new EngineError("TREASURE_NOT_AVAILABLE", "Invalid treasure choice.");
@@ -342,7 +367,7 @@ export class GameRoom implements DurableObject {
     return json({ state: teacherView(record) }, 201);
   }
 
-  private async join(body: { nickname: string; kartDesign?: string; kartColor?: string }): Promise<Response> {
+  private async join(body: { nickname: string; kartDesign?: string; kartColor?: string; classroomPrepare?: boolean }): Promise<Response> {
     if (typeof body.nickname !== "string") {
       throw new ResponseError(400, "INVALID_NICKNAME", "Enter a nickname.");
     }
@@ -362,6 +387,7 @@ export class GameRoom implements DurableObject {
       nickname,
       kartDesign: body.kartDesign,
       kartColor: body.kartColor,
+      classroomPrepare: body.classroomPrepare === true,
       resumeTokenHash,
       joinedAt: Date.now(),
     });
@@ -422,7 +448,8 @@ export class GameRoom implements DurableObject {
     record.state = startRoom(record.state, startedAt);
     await this.ctx.storage.transaction(async (transaction) => {
       await transaction.put(RECORD_KEY, record);
-      await transaction.setAlarm(this.nextAlarmAt(record.state.mode === "grammar_kart" ? startedAt + 1000 : startedAt + record.state.durationSeconds * 1_000));
+      await transaction.setAlarm(this.nextAlarmAt(record.state.mode === "grammar_kart" ? startedAt + 1000 :
+        record.state.startedAt! > startedAt ? record.state.startedAt! : record.state.startedAt! + record.state.durationSeconds * 1_000));
     });
     await this.broadcast("start", record);
     return json({ state: teacherView(record) });

@@ -1,0 +1,56 @@
+/* Classroom uses the solo race skin and renderer, with four server-owned item controls. */
+body .shell.classroom-race { width:100%; max-width:1180px; padding:6px 8px max(6px,env(safe-area-inset-bottom)); }
+body .classroom-race main { grid-template-rows:auto minmax(0,1fr) 4px auto auto; gap:5px 8px; }
+body .classroom-race .race-top { margin:2px 0; }
+body .classroom-race .race-title { letter-spacing:.025em; }
+body .classroom-race .controls { grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:0; }
+body .classroom-race .controls .control { min-height:54px; padding-inline:4px; font-size:12px; touch-action:manipulation; }
+body .classroom-race .controls .control:disabled { opacity:1; color:#acbacb; }
+body .classroom-race .controls .control[data-cooling] { opacity:1; color:#e3f1fa; }
+body .classroom-race .controls .control[data-cooling] { border-color:#e7bf78; }
+body .classroom-race .hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:3px 12px; min-height:0; padding:0; margin:0; color:#e9f2ff; font-size:12px; line-height:1.25; }
+body .classroom-race .hint::after { display:none; }
+body .classroom-race #item-status { color:#ffe2a3; }
+body .classroom-race .question:not([hidden]) { display:flex; flex-direction:column; gap:7px; padding:12px; overflow:auto; }
+body .classroom-race .question .question-head { flex-wrap:wrap; gap:3px 8px; margin:0; font-size:12px; }
+body .classroom-race .question .question-timer { font-size:12px; line-height:1.3; }
+body .classroom-race .question h2 { margin:0; font-size:clamp(17px,2.3vw,22px); line-height:1.25; color:#fff; overflow-wrap:break-word; }
+body .classroom-race .question p { margin:0; font-size:14px; line-height:1.25; color:#c6d9e9; }
+body .classroom-race .question .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+body .classroom-race .question .choices button { min-height:48px; padding:7px 8px; white-space:normal; overflow-wrap:anywhere; line-height:1.2; font-size:15px; touch-action:manipulation; }
+body .classroom-race .question .choices button:disabled { opacity:1; }
+body .classroom-race .track-wrap > #left, body .classroom-race .track-wrap > #right { width:64px; height:60px; bottom:10px; touch-action:none; }
+body .classroom-race .question .choices button:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+body .classroom-race .question .choices button.lane-selected:not(.correct):not(.wrong) { border-style:solid; }
+@media (max-width:760px) and (min-height:521px) {
+  body .classroom-race main { grid-template-rows:auto minmax(206px,max-content) minmax(120px,1fr) 4px auto auto; }
+  body .classroom-race .question:not([hidden]) { padding:8px; gap:5px; max-height:calc(100dvh - 225px); }
+}
+@media (max-width:559px) and (max-height:520px) {
+  body .classroom-race main { grid-template-rows:auto minmax(186px,max-content) minmax(100px,1fr) 4px auto auto; }
+  body .classroom-race .question:not([hidden]) { padding:7px; gap:4px; max-height:calc(100dvh - 196px); }
+  body .classroom-race .question .choices button { min-height:44px; font-size:14px; }
+  body .classroom-race .controls .control { min-height:46px; }
+  body .classroom-race .hint { font-size:11px; }
+}
+@media (min-width:560px) and (max-height:520px) {
+  body .classroom-race main { grid-template-columns:minmax(0,1.2fr) minmax(246px,1fr); grid-template-rows:auto minmax(0,1fr) 4px auto auto; grid-template-areas:'top top' 'track question' 'progress progress' 'bottom bottom' 'hint hint'; }
+  body .classroom-race .question:not([hidden]) { padding:8px; gap:5px; }
+  body .classroom-race .question h2 { font-size:17px; }
+  body .classroom-race .question p { font-size:12px; }
+  body .classroom-race .question .choices button { min-height:44px; font-size:14px; }
+  body .classroom-race .controls .control { min-height:47px; }
+}
+/* Long sentence alternatives still need all four targets on a short phone. */
+@media(max-width:430px) {
+  body .classroom-race .question .choices button { font-size:14px; line-height:1.18; padding:6px; }
+}
+@media (max-width:760px) and (min-height:521px) {
+  body .classroom-race main { grid-template-rows:auto minmax(206px,max-content) minmax(108px,1fr) 4px auto auto; }
+}
+
+@media (min-width:560px) and (max-height:520px) {
+  body .classroom-race main:has(.long-options:not([hidden])) { grid-template-columns:minmax(0,.86fr) minmax(250px,1.14fr); }
+  body .classroom-race .question.long-options { padding:6px; gap:4px; }
+  body .classroom-race .question.long-options .choices button { padding:5px; }
+}
